@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AnimAL – Trickfilme mit Gelenkfiguren</title>
+<meta name="description" content="Ein Animationsprogramm für Schulkinder: Gelenkfiguren, Stimme mit sprechendem Mund, Film als MP4 oder WebM. Läuft im Browser, ohne Installation.">
+<meta property="og:title" content="AnimAL">
+<meta property="og:description" content="Trickfilme mit Gelenkfiguren, Stimme und automatischem Mund – direkt im Browser.">
+<meta property="og:image" content="https://schule-al.github.io/AnimAL/docs/bilder/titelbild.jpg">
+<link rel="icon" href="docs/bilder/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--ink:#231c33;--soft:#6b6380;--line:#ece3d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.hero img{width:130px;height:130px}
+h1{font-size:clamp(38px,6vw,58px);font-weight:600;margin:0;line-height:1.05}
+.lead{font-size:20px;color:var(--soft);margin:6px 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;border-radius:14px;padding:12px 22px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+a.btn.pri{background:#ffd23f;border-color:#ffd23f}
+.ver{font-size:14px;color:var(--soft);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 26px}
+.steps div{border-radius:16px;padding:14px 16px;font-weight:500}
+.steps span{display:block;font-size:14px;font-weight:400;opacity:.85}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 6px 20px rgba(35,28,51,.06)}
+figure img{width:100%;border-radius:10px;display:block}
+figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-top:22px}
+.card h2{font-size:21px;font-weight:600;margin:0 0 6px}
+.card ul,.card ol{margin:6px 0;padding-left:22px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="docs/bilder/logo.svg" alt="AnimAL-Logo">
+    <div>
+      <h1>AnimAL</h1>
+      <p class="lead">Trickfilme mit Gelenkfiguren – mit eigener Stimme, sprechendem Mund und fertigem Film zum Abgeben.</p>
+      <div class="btns">
+        <a class="btn pri" href="dist/AnimAL.html">App öffnen</a>
+        <a class="btn" href="dist/AnimAL.html" download>Herunterladen</a>
+      </div>
+      <div class="ver" id="ver">Version wird geladen …</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div style="background:#e3edff">1 · Bühne<span>Ort wählen, Figuren und Dinge hinstellen</span></div>
+    <div style="background:#efe7ff">2 · Bewegen<span>ziehen und aufnehmen, Gelenke, Posen</span></div>
+    <div style="background:#dcf5ea">3 · Sprechen<span>Stimme aufnehmen, der Mund bewegt sich mit</span></div>
+    <div style="background:#fff1d6">4 · Film speichern<span>als MP4 oder WebM</span></div>
+  </div>
+  <div class="shots">
+    <figure><img src="docs/bilder/start.png" alt="Die Bühne"><figcaption>Figuren im Papier-Stil auf der Bühne, unten die Zeitleiste</figcaption></figure>
+    <figure><img src="docs/bilder/gelenke.png" alt="Gelenke"><figcaption>Gelenke: Arme, Kopf und Beine einzeln drehen</figcaption></figure>
+    <figure><img src="docs/bilder/stimme.png" alt="Stimme"><figcaption>Stimme aufnehmen: Der Mund der Figur bewegt sich automatisch</figcaption></figure>
+    <figure><img src="docs/bilder/lernpfad.png" alt="Lernpfad"><figcaption>Lernpfad mit 9 Stufen, Tutorial und Aufgabe</figcaption></figure>
+    <figure><img src="docs/bilder/baukasten.png" alt="Baukasten"><figcaption>Baukasten für eigene Figuren</figcaption></figure>
+    <figure><img src="docs/bilder/export.png" alt="Film speichern"><figcaption>Film speichern als MP4 oder WebM</figcaption></figure>
+  </div>
+  <div class="card">
+    <h2>Lernpfad</h2>
+    <ol>
+      <li><b>Die Bühne:</b> Orte, Figuren und Dinge hinstellen</li>
+      <li><b>Ziehen und aufnehmen:</b> Solange man zieht, läuft die Zeit</li>
+      <li><b>Gelenke:</b> Arme, Beine und Kopf einzeln drehen</li>
+      <li><b>Stimme und Mund:</b> mit dem Mikrofon sprechen, der Mund bewegt sich mit</li>
+      <li><b>Gesicht und Dialog:</b> fröhlich, traurig, wütend, erstaunt</li>
+      <li><b>Zeitleiste:</b> Töne verschieben und kürzen, Filmlänge</li>
+      <li><b>Fertige Bewegungen:</b> Gehen, Winken, Springen, Jubeln</li>
+      <li><b>Posen:</b> wie die Profis animieren</li>
+      <li><b>Figuren bauen:</b> eigene Figuren im Baukasten</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Gut zu wissen</h2>
+    <ul>
+      <li>Am besten in <b>Chrome oder Edge</b> öffnen. Keine Installation, kein Konto. Das Mikrofon ist das Standardmikrofon des Computers.</li>
+      <li>AnimAL sichert den Film automatisch im Browser. Am Ende der Lektion trotzdem <b>speichern</b> (.animal), z.B. in OneDrive.</li>
+      <li>Zum Abgeben: <b>Film speichern</b> als MP4 (läuft fast überall) oder WebM.</li>
+      <li>Lehrpersonen schalten im Lernpfad unter «Lehrperson» mit PIN alle Stufen frei. Den PIN gibt es beim Schulhaus Altstetterstrasse.</li>
+      <li>Frei nutzbar für Schulen (CC BY-NC 4.0).</li>
+    </ul>
+  </div>
+  <footer>Entwickelt am Schulhaus Altstetterstrasse, Zürich · <a href="../">Alle Apps</a></footer>
+</main>
+<script>
+fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?'Aktuelle Version: '+m[1]:'';}).catch(()=>{document.getElementById('ver').textContent='';});
+</script>
+</body>
+</html>

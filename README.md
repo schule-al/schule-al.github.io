@@ -9,10 +9,12 @@
 | Medien und Informatik | AL3Dprint | https://schule-al.github.io/AL3Dprint/ |
 | Musik | AL-DAW | https://schule-al.github.io/AL-DAW/ |
 | Bildnerisches Gestalten | DrAwL | https://schule-al.github.io/DrAwL/ |
+| Bildnerisches Gestalten | AnimAL | https://schule-al.github.io/AnimAL/ |
 
 - `index.html`: die Seite. Die Versionsnummern liest sie selbst aus dem Changelog jeder App, sie muss bei neuen Versionen nicht angepasst werden.
 - `bilder/`: Bildschirmfotos der Apps.
 - `DrAwL/`: das Zeichenprogramm DrAwL. Es liegt direkt in diesem Repository (nicht in einem eigenen).
+- `AnimAL/`: das Animationsprogramm AnimAL. Es liegt ebenfalls direkt in diesem Repository.
 - Neue App dazu: eine Fläche (`<article class="tile">`) in die passende Fach-Gruppe kopieren, Texte, Links und Bild anpassen, im Reiter-Menü oben eintragen.
 
 **Frei nutzbar für Schulen:** [CC BY-NC 4.0](LICENSE). Name und Logo des Schulhauses Altstetterstrasse sind ausgenommen.
