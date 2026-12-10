@@ -187,7 +187,45 @@ select.sel{border:1px solid var(--line2);border-radius:9px;padding:5px 8px;backg
 #coach p{margin:4px 0 8px;font-weight:500}
 #coach.done{border-color:var(--green);background:var(--green-l)}
 #coach.done .k{color:var(--green)}
-#coach .cbtn{display:flex;gap:6px}
+#coach .cbtn{display:flex;gap:6px;flex-wrap:wrap}
+#coach .qt{display:block;font-size:17px;font-weight:600;margin-top:2px}
+#coach p{margin:2px 0 6px;font-weight:400;font-size:14px;color:var(--soft)}
+.qs{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:5px}
+.qs li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.3}
+.qs li em{font-style:normal;font-weight:600;color:var(--brand)}
+.qs .qb{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line2);display:grid;place-items:center;background:#fff;color:#fff;margin-top:-1px}
+.qs li.ok{color:var(--soft);text-decoration:line-through}
+.qs li.ok .qb{background:var(--green);border-color:var(--green)}
+#coach.min{width:auto;padding:0;border:0;background:none;box-shadow:none}
+.cpill{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.coderow{display:flex;gap:8px;margin:0 0 12px;padding:10px;background:var(--yellow-l);border:2px solid var(--yellow);border-radius:14px;align-items:center;flex-wrap:wrap}
+.coderow label{font-weight:600;font-size:14px}
+.coderow input{flex:1;min-width:120px;border:1px solid var(--line2);border-radius:10px;padding:7px 10px;font-size:17px;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+.feat.locked{opacity:.62;background:#faf8f4}
+.feat.locked .fi{background:#eee9df;color:var(--soft)}
+.lockt{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--soft)}
+.dlg.teach h3{font-size:16px;margin:18px 0 4px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:8px 0}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;border-bottom:1px solid var(--line);padding:3px 0}
+.trow em{font-style:normal;color:var(--brand);font-size:12px}
+.seg3{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;flex:none}
+.seg3 button{border:0;background:#fff;padding:4px 8px;font-size:12px}
+.seg3 button+button{border-left:1px solid var(--line2)}
+.seg3 button.on{background:var(--ink);color:#fff}
+.tsel{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}
+.tsel .chk{margin:3px 0;font-size:13px}
+.codebox{background:var(--yellow-l);border:2px solid var(--yellow);border-radius:14px;padding:12px;margin-top:8px;text-align:center}
+.codebox b{display:block;font-size:40px;letter-spacing:6px}
+.codebox span{display:block;font-size:12px;color:var(--soft);word-break:break-all;margin:4px 0}
+.codebox .btnrow{justify-content:center}
+.tcodes{display:grid;grid-template-columns:1fr auto 1fr auto;gap:2px 12px;font-size:13px}
+.tcodes b{letter-spacing:1px}
+.pin{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:18px;letter-spacing:3px;width:100%}
+.btnrow .pin{width:160px}
+.modal.big{z-index:95}
+.bigcode{font-size:clamp(60px,14vw,150px);font-weight:600;letter-spacing:10px;text-align:center;line-height:1.1;margin:10px 0}
+.modal.big .dlg{width:min(900px,100%);text-align:center}
+@media(max-width:800px){.tgrid,.tsel{grid-template-columns:1fr}}
 
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;transition:opacity .25s}
 
@@ -320,11 +358,12 @@ body.helpmode #helpBtn,body.helpmode #featBtn{cursor:pointer!important}
 
 <div id="featMenu" class="hidden" role="dialog" aria-label="Funktionen">
   <h2>Funktionen</h2>
-  <p class="sub">Lerne neue Werkzeuge kennen. Jede Funktion hat ein kurzes Tutorial und eine kleine Aufgabe.</p>
+  <p class="sub">Lerne neue Werkzeuge kennen. Nach jedem Tutorial gibt es eine Aufgabe für 3 bis 5 Minuten. Wenn du sie geschafft hast, hast du die Funktion gelernt.</p>
+  <div class="coderow" data-h="Code eingeben|Deine Lehrperson gibt dir einen Code. Damit schaltest du neue Funktionen frei."><label for="codeIn">Code:</label><input type="text" id="codeIn" placeholder="z.B. ABC-DE" maxlength="8" autocomplete="off" spellcheck="false"><button class="btn pri" id="codeOk">Freischalten</button></div>
   <div id="featList"></div>
   <div class="fm-foot">
-    <button id="fmAll" data-h="Alle einschalten|Für Lehrpersonen: schaltet alle Funktionen ohne Tutorial ein.">Alle einschalten</button>
-    <button id="fmReset" data-h="Zurück zum Anfang|Schaltet alle Funktionen wieder aus. DrAwL ist dann wieder ganz einfach.">Zurück zum Anfang</button>
+    <button id="fmTeach" data-h="Lehrperson|Für Lehrpersonen, mit PIN: Funktionen freischalten, sperren oder direkt einschalten und Codes für die Klasse erstellen.">Lehrperson</button>
+    <button id="fmReset" data-h="Alles ausschalten|Schaltet alle Funktionen aus. DrAwL ist dann wieder ganz einfach. Gelernte Funktionen kannst du jederzeit wieder einschalten.">Alles ausschalten</button>
   </div>
 </div>
 
@@ -481,8 +520,8 @@ function bbRect(){const x=clamp(Math.floor(BB.x0),0,D.w),y=clamp(Math.floor(BB.y
    Verlauf (Rückgängig / Wiederholen)
    ===================================================================== */
 const HIST=[],REDO=[];const HMAX=40;
-function pushHist(h){HIST.push(h);if(HIST.length>HMAX)HIST.shift();REDO.length=0;updUndo();dirty();tlSnap();}
-function undo(){if(F.on){cancelFloat();return;}endText(true);const h=HIST.pop();if(!h)return;h.undo();REDO.push(h);updUndo();afterChange();tlSnap();}
+function pushHist(h){HIST.push(h);if(HIST.length>HMAX)HIST.shift();REDO.length=0;updUndo();dirty();tlSnap();emit('hist');}
+function undo(){if(F.on){cancelFloat();return;}endText(true);const h=HIST.pop();if(!h)return;h.undo();REDO.push(h);updUndo();afterChange();tlSnap();emit('undo');}
 function redo(){const h=REDO.pop();if(!h)return;h.redo();HIST.push(h);updUndo();afterChange();tlSnap();}
 function updUndo(){$('#bUndo').disabled=!HIST.length&&!F.on;$('#bRedo').disabled=!REDO.length;}
 function pixHist(layer,r,before){const after=layer.ctx.getImageData(r.x,r.y,r.w,r.h);const id=layer.id;
@@ -689,7 +728,7 @@ view.addEventListener('pointerdown',e=>{if(HP.on)return;if(A.playing)stopAnim();
   if(e.button===1||SPACE||S.tool==='hand'||e.button===2&&false){startPan(p);return;}
   if(e.button!==0&&e.pointerType==='mouse')return;
   const hh=hitHandle(p);if(hh){HD={h:hh,p0:p,a:{...S.rul?.a},b:{...S.rul?.b}};return;}
-  ST.ptr=p;toolDown(p,e);});
+  ST.ptr=p;if(COACH&&!COACH.done&&!COACH.min){COACH.min=true;showCoach();}toolDown(p,e);});
 view.addEventListener('pointermove',e=>{const p=evPt(e);ST.ptr=p;ST.over=true;
   if(PTR.has(e.pointerId))PTR.set(e.pointerId,{...p,type:e.pointerType});
   if(PINCH){movePinch();return;}
@@ -736,14 +775,14 @@ function startStroke(p){const er=S.tool==='eraser';const type=er?'eraser':(featO
   SK={type,size:er?S.size.eraser:S.size.brush,color:er?'#000':S.color,last:{...p},sm:{...p},st:{carry:0},n:0,layer:l.id};
   if(type==='wasser'){SK.wet=mk(D.w,D.h);}
   const m=SK.size*1.3+4;bbAdd(p.x,p.y,m);
-  if(rulerNear(p)){SK.lock={o:{x:p.x,y:p.y},d:rulerDir()};SK.ruler=true;}else if(perspActive()){SK.pend={x:p.x,y:p.y};}
+  if(rulerNear(p)){SK.lock={o:projL({o:S.rul.a,d:rulerDir()},p),d:rulerDir()};SK.ruler=true;SK.tmin=0;SK.tmax=0;p=projL(SK.lock,p);SK.last={...p};SK.sm={...p};}else if(perspActive()){SK.pend={x:p.x,y:p.y};}
   brushSeg(scx,type,p,p,SK.size,SK.color,SK.st);
   if(type==='spray'){SK.timer=setInterval(()=>{if(!SK)return;sprayAt(scx,SK.last,SK.size,SK.st);bbAdd(SK.last.x,SK.last.y,SK.size*1.3+4);render();},40);}
   render();}
 function moveStroke(p){const sm=featOn('smooth')&&S.smooth>0?S.smooth:0;let q=p;
   if(sm){const f=1-Math.min(.92,sm*.088);SK.sm={x:SK.sm.x+(p.x-SK.sm.x)*f,y:SK.sm.y+(p.y-SK.sm.y)*f,p:p.p};q=SK.sm;}
-  if(SK.pend){if(Math.hypot(q.x-SK.pend.x,q.y-SK.pend.y)*V.z<14)return;SK.lock={o:SK.pend,d:perspDir(SK.pend,q)};SK.persp=true;SK.pend=null;}
-  if(SK.lock)q=projL(SK.lock,q);
+  if(SK.pend){if(Math.hypot(q.x-SK.pend.x,q.y-SK.pend.y)*V.z<14)return;SK.lock={o:SK.pend,d:perspDir(SK.pend,q)};SK.pdir=SK.lock.d.k;SK.persp=true;SK.pend=null;SK.tmin=0;SK.tmax=0;}
+  if(SK.lock){q=projL(SK.lock,q);const t=(q.x-SK.lock.o.x)*SK.lock.d.x+(q.y-SK.lock.o.y)*SK.lock.d.y;SK.tmin=Math.min(SK.tmin,t);SK.tmax=Math.max(SK.tmax,t);}
   const a=SK.last;if(Math.hypot(q.x-a.x,q.y-a.y)<.4&&SK.type!=='spray')return;
   brushSeg(scx,SK.type,a,q,SK.size,SK.color,SK.st);bbAdd(q.x,q.y,SK.size*1.3+4);SK.last={...q};SK.n++;render();}
 function endStroke(){if(!SK)return;if(SK.timer)clearInterval(SK.timer);
@@ -752,7 +791,7 @@ function endStroke(){if(!SK)return;if(SK.timer)clearInterval(SK.timer);
   const l=layerById(SK.layer);const r=bbRect();
   if(l&&r){const b4=l.ctx.getImageData(r.x,r.y,r.w,r.h);
     l.ctx.save();l.ctx.globalAlpha=ST.strokeAlpha;l.ctx.globalCompositeOperation=ST.strokeOp;l.ctx.drawImage(sc,0,0);l.ctx.restore();pixHist(l,r,b4);}
-  const info={tool:S.tool,brush:SK.type,sym:featOn('sym')?S.sym:'aus',smooth:featOn('smooth')?S.smooth:0,n:SK.n,ruler:!!SK.ruler,persp:!!SK.persp};
+  const info={tool:S.tool,brush:SK.type,sym:featOn('sym')?S.sym:'aus',smooth:featOn('smooth')?S.smooth:0,n:SK.n,ruler:!!SK.ruler,persp:!!SK.persp,pdir:SK.pdir||'',len:SK.lock?Math.round((SK.tmax-SK.tmin)/CM*10)/10:0,rang:SK.ruler?Math.atan2(SK.lock.d.y,SK.lock.d.x)*180/Math.PI:0};
   SK=null;ST.stroking=false;scx.clearRect(0,0,D.w,D.h);thumb();render();emit('stroke',info);}
 function cancelStroke(){if(!SK)return;if(SK.timer)clearInterval(SK.timer);SK=null;ST.stroking=false;scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,D.w,D.h);render();}
 
@@ -760,7 +799,7 @@ function cancelStroke(){if(!SK)return;if(SK.timer)clearInterval(SK.timer);SK=nul
 function startShape(p){scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,D.w,D.h);const l=curL();ST.stroking=true;ST.strokeOp=l.lock?'source-atop':'source-over';ST.strokeAlpha=S.opacity/100;
   const q=snapPt(p);SK={shape:S.tool==='shape'?S.shapeType:S.tool,a:{...q},b:{...q},layer:l.id};render();}
 function moveShape(p,e){let b=snapPt({x:p.x,y:p.y});const a=SK.a;
-  if(SK.shape==='line'&&perspActive()&&!e.shiftKey&&Math.hypot(b.x-a.x,b.y-a.y)*V.z>14){b=projL({o:a,d:perspDir(a,b)},b);SK.persp=true;}
+  if(SK.shape==='line'&&perspActive()&&!e.shiftKey&&Math.hypot(b.x-a.x,b.y-a.y)*V.z>14){const pd=perspDir(a,b);b=projL({o:a,d:pd},b);SK.persp=true;SK.pdir=pd.k;}
   if(e.shiftKey){const dx=b.x-a.x,dy=b.y-a.y;if(SK.shape==='line'){const ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);const L=Math.hypot(dx,dy);b={x:a.x+Math.cos(ang)*L,y:a.y+Math.sin(ang)*L};}
     else{const m=Math.max(Math.abs(dx),Math.abs(dy));b={x:a.x+Math.sign(dx||1)*m,y:a.y+Math.sign(dy||1)*m};}}
   SK.b=b;scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,D.w,D.h);drawShape(scx,SK.shape,a,b);render();}
@@ -785,7 +824,7 @@ function endShape(){const s=SK;SK=null;ST.stroking=false;if(Math.hypot(s.b.x-s.a
   const pad=s.shape==='arrow'?Math.max(S.size.shape*2.2,Math.hypot(x1-x0,y1-y0)*.2)+m:m;
   bbAdd(x0,y0,pad);bbAdd(x1,y1,pad);bbAdd(x0,y1,pad);bbAdd(x1,y0,pad);const r=bbRect();
   if(l&&r){const b4=l.ctx.getImageData(r.x,r.y,r.w,r.h);l.ctx.save();l.ctx.globalAlpha=ST.strokeAlpha;l.ctx.globalCompositeOperation=ST.strokeOp;l.ctx.drawImage(sc,0,0);l.ctx.restore();pixHist(l,r,b4);}
-  scx.clearRect(0,0,D.w,D.h);thumb();render();emit('shape',{shape:s.shape,fill:featOn('shapes')?S.fillMode:'stroke',sym:featOn('sym')?S.sym:'aus',persp:!!s.persp});}
+  scx.clearRect(0,0,D.w,D.h);thumb();render();emit('shape',{shape:s.shape,fill:featOn('shapes')?S.fillMode:'stroke',sym:featOn('sym')?S.sym:'aus',persp:!!s.persp,pdir:s.pdir||'',w:Math.abs(s.b.x-s.a.x),h:Math.abs(s.b.y-s.a.y),snap:featOn('guides')&&S.grid&&S.snap});}
 
 /* ---- Pipette ---- */
 function pickColor(p){const x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=D.w||y>=D.h)return;composeDoc(false);const d=cx.getImageData(x,y,1,1).data;
@@ -839,21 +878,21 @@ function liftSel(x,y,w,h){const l=curL();const cv=mk(w,h);cv.getContext('2d').dr
   const backup=mk(D.w,D.h);backup.getContext('2d').drawImage(l.cv,0,0);l.ctx.clearRect(x,y,w,h);
   Object.assign(F,{on:true,cv,x,y,w,h,src:{x,y,w,h},layer:l.id,backup,newLayer:false,drag:null,moved:false,ext:[]});renderOpts();updUndo();render();}
 function commitFloat(){if(!F.on)return;const f={...F};F.on=false;
-  if(f.newLayer){const nl=newLayer(f.name||'Bild');nl.ctx.imageSmoothingQuality='high';nl.ctx.drawImage(f.cv,f.x,f.y,f.w,f.h);const idx=D.cur+1;D.layers.splice(idx,0,nl);D.cur=idx;
+  if(f.newLayer){const nl=newLayer(f.name||'Bild');nl.img=true;nl.ctx.imageSmoothingQuality='high';nl.ctx.drawImage(f.cv,f.x,f.y,f.w,f.h);const idx=D.cur+1;D.layers.splice(idx,0,nl);D.cur=idx;
     pushHist({undo(){const i=D.layers.indexOf(nl);if(i>=0)D.layers.splice(i,1);D.cur=Math.min(D.cur,D.layers.length-1);},redo(){D.layers.splice(Math.min(idx,D.layers.length),0,nl);D.cur=D.layers.indexOf(nl);}});
     emit('placed',{});}
   else{const l=layerById(f.layer);if(l){l.ctx.save();l.ctx.imageSmoothingQuality='high';l.ctx.drawImage(f.cv,f.x,f.y,f.w,f.h);l.ctx.restore();
       const rs=[f.src,{x:f.x,y:f.y,w:f.w,h:f.h},...(f.ext||[])].filter(q=>q.w>0);const x0=Math.max(0,Math.floor(Math.min(...rs.map(q=>q.x)))),y0=Math.max(0,Math.floor(Math.min(...rs.map(q=>q.y))));const x1=Math.min(D.w,Math.ceil(Math.max(...rs.map(q=>q.x+q.w)))),y1=Math.min(D.h,Math.ceil(Math.max(...rs.map(q=>q.y+q.h))));
       if(x1>x0&&y1>y0){const r={x:x0,y:y0,w:x1-x0,h:y1-y0};pixHist(l,r,f.backup.getContext('2d').getImageData(r.x,r.y,r.w,r.h));}
-      if(f.moved)emit('moved',{});}}
+      if(f.moved)emit('moved',{scale:f.src&&f.src.w?f.w/f.src.w:1});}}
   afterFloat();updUndo();afterChange();}
 function cancelFloat(){if(!F.on)return;F.on=false;if(!F.newLayer){const l=layerById(F.layer);if(l){l.ctx.save();l.ctx.globalCompositeOperation='copy';l.ctx.drawImage(F.backup,0,0);l.ctx.restore();}}
   afterFloat();updUndo();thumb();render();}
 function afterFloat(){if(S.tool==='select'){if(featOn('select'))renderOpts();else setTool('brush');}}
-function flipFloat(){if(!F.on)return;const c=mk(F.cv.width,F.cv.height),x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(F.cv,0,0);F.cv=c;F.moved=true;render();}
+function flipFloat(){if(!F.on)return;const c=mk(F.cv.width,F.cv.height),x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(F.cv,0,0);F.cv=c;F.moved=true;render();emit('flip');}
 function stampFloat(){if(!F.on)return;if(F.newLayer){commitFloat();return;}const l=layerById(F.layer);if(!l)return;
   /* aktuellen Stand ablegen, Auswahl bleibt in der Hand */
-  l.ctx.drawImage(F.cv,F.x,F.y,F.w,F.h);(F.ext=F.ext||[]).push({x:F.x,y:F.y,w:F.w,h:F.h});F.moved=true;toast('Kopie abgelegt. Schiebe die Auswahl weiter.');render();}
+  l.ctx.drawImage(F.cv,F.x,F.y,F.w,F.h);(F.ext=F.ext||[]).push({x:F.x,y:F.y,w:F.w,h:F.h});F.moved=true;toast('Kopie abgelegt. Schiebe die Auswahl weiter.');render();emit('stamp');}
 function deleteFloat(){if(!F.on||F.newLayer)return;F.cv=mk(1,1);commitFloat();}
 let CLIP=null;
 function copySel(){if(!F.on){toast('Wähle zuerst etwas aus.');return;}CLIP=mk(F.cv.width,F.cv.height);CLIP.getContext('2d').drawImage(F.cv,0,0);CLIP.fw=F.w;CLIP.fh=F.h;toast('Kopiert');}
@@ -889,7 +928,7 @@ function endText(cancel){if(!TX.on)return;TX.on=false;const txt=ted.value;ted.cl
   if(!cancel&&txt.trim()){const l=layerById(TX.layer);if(l){const lines=txt.split('\n');const fs=S.textSize;const c=document.createElement('canvas').getContext('2d');const font=`${S.bold?'700':'400'} ${fs}px "${S.font}", "Trebuchet MS", sans-serif`;c.font=font;
     const w=Math.max(...lines.map(s=>c.measureText(s).width))+fs;const h=lines.length*fs*1.2+fs;const r={x:clamp(Math.floor(TX.x-fs/2),0,D.w-1),y:clamp(Math.floor(TX.y-fs/2),0,D.h-1)};r.w=Math.max(1,Math.min(D.w-r.x,Math.ceil(w+fs)));r.h=Math.max(1,Math.min(D.h-r.y,Math.ceil(h+fs)));
     const b4=l.ctx.getImageData(r.x,r.y,r.w,r.h);const x=l.ctx;x.save();x.font=font;x.fillStyle=S.color;x.globalAlpha=S.opacity/100;x.textBaseline='top';x.globalCompositeOperation=l.lock?'source-atop':'source-over';
-    lines.forEach((s,i)=>x.fillText(s,TX.x+2,TX.y+2+i*fs*1.2+fs*.08));x.restore();pixHist(l,r,b4);thumb();emit('text',{});}}
+    lines.forEach((s,i)=>x.fillText(s,TX.x+2,TX.y+2+i*fs*1.2+fs*.08));x.restore();pixHist(l,r,b4);thumb();emit('text',{font:S.font,size:S.textSize,bold:S.bold});}}
   if(S.tool==='text')renderOpts();render();}
 
 /* =====================================================================
@@ -904,7 +943,7 @@ function renderLayers(){const host=$('#layers');host.innerHTML='';
 function drawThumb(l){const c=l.thumbEl;if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const s=Math.min(c.width/D.w,c.height/D.h);const w=D.w*s,h=D.h*s;x.drawImage(l.cv,(c.width-w)/2,(c.height-h)/2,w,h);}
 let thT=0;function thumb(){clearTimeout(thT);thT=setTimeout(()=>{D.layers.forEach(drawThumb);},120);dirty();}
 $('#layers').addEventListener('click',e=>{const row=e.target.closest('.ly');if(!row)return;const i=+row.dataset.i;const l=D.layers[i];
-  if(e.target.closest('.eye')){const old=l.visible;l.visible=!l.visible;pushHist({undo(){l.visible=old;},redo(){l.visible=!old;}});renderLayers();render();return;}
+  if(e.target.closest('.eye')){const old=l.visible;l.visible=!l.visible;pushHist({undo(){l.visible=old;},redo(){l.visible=!old;}});renderLayers();render();emit('vis',{visible:l.visible,img:!!l.img});return;}
   if(e.target.closest('input'))return;if(i!==D.cur){if(F.on)commitFloat();endText(false);D.cur=i;renderLayers();updLayerPro();render();}});
 $('#layers').addEventListener('dblclick',e=>{const nm=e.target.closest('.nm');if(!nm)return;const i=+nm.parentElement.dataset.i;const l=D.layers[i];nm.innerHTML=`<input type="text" value="${esc(l.name)}" maxlength="24">`;const inp=nm.querySelector('input');inp.focus();inp.select();
   const done=()=>{const v=inp.value.trim()||l.name;const old=l.name;if(v!==old){l.name=v;pushHist({undo(){l.name=old;},redo(){l.name=v;}});}renderLayers();};inp.addEventListener('blur',done);inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')inp.blur();if(ev.key==='Escape'){inp.value=l.name;inp.blur();}});});
@@ -924,7 +963,7 @@ $('#lyMerge').onclick=()=>{if(D.cur<=0)return;if(F.on)commitFloat();const idx=D.
 $('#lyBlend').innerHTML=BLENDS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 function updLayerPro(){const l=curL();if(!l)return;$('#lyOp').value=Math.round(l.opacity*100);$('#lyOpV').textContent=Math.round(l.opacity*100)+'%';$('#lyBlend').value=l.blend;$('#lyLock').checked=l.lock;}
 let opOld=null;$('#lyOp').addEventListener('input',e=>{const l=curL();if(opOld===null)opOld=l.opacity;l.opacity=+e.target.value/100;$('#lyOpV').textContent=e.target.value+'%';render();});
-$('#lyOp').addEventListener('change',()=>{const l=curL();const o=opOld,n=l.opacity;opOld=null;if(o!==null&&o!==n)pushHist({undo(){l.opacity=o;},redo(){l.opacity=n;}});renderLayers();});
+$('#lyOp').addEventListener('change',()=>{const l=curL();const o=opOld,n=l.opacity;opOld=null;if(o!==null&&o!==n){pushHist({undo(){l.opacity=o;},redo(){l.opacity=n;}});emit('opacity',{v:n});}renderLayers();});
 $('#lyBlend').addEventListener('change',e=>{const l=curL();const o=l.blend,n=e.target.value;l.blend=n;pushHist({undo(){l.blend=o;},redo(){l.blend=n;}});renderLayers();render();emit('blend',{blend:n});});
 $('#lyLock').addEventListener('change',e=>{const l=curL();const o=l.lock,n=e.target.checked;l.lock=n;pushHist({undo(){l.lock=o;},redo(){l.lock=n;}});renderLayers();emit('lock',{lock:n});});
 
@@ -935,9 +974,9 @@ const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.ge
 const safeName=()=>($('#title').value.trim()||'Bild').replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'_')||'Bild';
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
 function prepOut(){if(F.on)commitFloat();endText(false);}
-$('#bSave').onclick=()=>{prepOut();const data={app:'DrAwL',v:1,title:$('#title').value,w:D.w,h:D.h,cur:D.cur,layers:D.layers.map(l=>({name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,lock:l.lock,png:l.cv.toDataURL('image/png')}))};
+$('#bSave').onclick=()=>{prepOut();const data={app:'DrAwL',v:1,title:$('#title').value,w:D.w,h:D.h,cur:D.cur,layers:D.layers.map(l=>({name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,lock:l.lock,img:!!l.img,png:l.cv.toDataURL('image/png')}))};
   download(new Blob([JSON.stringify(data)],{type:'application/json'}),`${safeName()}_${stamp()}.drawl`);toast('Gespeichert als Datei');};
-$('#bExport').onclick=()=>{prepOut();composeDoc(false);let out=comp;const mx=Math.max(D.w,D.h);if(mx<=256){const k=Math.floor(1024/mx);out=mk(D.w*k,D.h*k);const x=out.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(comp,0,0,out.width,out.height);}out.toBlob(b=>{download(b,`${safeName()}_${stamp()}.png`);toast('Bild gespeichert (PNG)');},'image/png');};
+$('#bExport').onclick=()=>{prepOut();composeDoc(false);let out=comp;const mx=Math.max(D.w,D.h);if(mx<=256){const k=Math.floor(1024/mx);out=mk(D.w*k,D.h*k);const x=out.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(comp,0,0,out.width,out.height);}emit('export');out.toBlob(b=>{download(b,`${safeName()}_${stamp()}.png`);toast('Bild gespeichert (PNG)');},'image/png');};
 $('#bOpen').onclick=()=>$('#fileIn').click();
 $('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   if(/\.drawl$/i.test(f.name)){f.text().then(t=>{let d;try{d=JSON.parse(t);}catch(err){toast('Diese Datei kann DrAwL nicht lesen.');return;}if(!d||d.app!=='DrAwL'){toast('Das ist keine DrAwL-Datei.');return;}loadDoc(d).then(()=>toast('Bild geöffnet'));});}
@@ -946,7 +985,7 @@ $('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.va
 function setupDoc(w,h){const same=D.w===w&&D.h===h;D.w=w;D.h=h;D.layers=[];D.cur=0;sizeBuffers();F.on=false;SK=null;ST.stroking=false;FL=null;if(A.playing)stopAnim();if(!same){S.rul=null;S.vp1=null;S.vp2=null;}ensureGuides();TL.frames=[];TL.w=0;TL.dirty=true;}
 function resetHist(){HIST.length=0;REDO.length=0;updUndo();}
 async function loadDoc(d){setupDoc(d.w,d.h);const imgs=await Promise.all(d.layers.map(L=>new Promise(res=>{const src=L.blob?URL.createObjectURL(L.blob):L.png;const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;})));
-  D.layers=d.layers.map((L,i)=>{const l=newLayer(L.name||'Ebene');if(imgs[i])l.ctx.drawImage(imgs[i],0,0);Object.assign(l,{visible:L.visible!==false,opacity:L.opacity??1,blend:L.blend||'source-over',lock:!!L.lock});return l;});
+  D.layers=d.layers.map((L,i)=>{const l=newLayer(L.name||'Ebene');if(imgs[i])l.ctx.drawImage(imgs[i],0,0);Object.assign(l,{visible:L.visible!==false,opacity:L.opacity??1,blend:L.blend||'source-over',lock:!!L.lock,img:!!L.img});return l;});
   if(!D.layers.length)D.layers=[newLayer('Hintergrund','#ffffff')];D.cur=clamp(d.cur??D.layers.length-1,0,D.layers.length-1);$('#title').value=d.title||'Mein Bild';resetHist();afterChange();fit();tlSnap();}
 const FORMATS=[['quer','Querformat',1600,1000],['hoch','Hochformat',1000,1400],['quadrat','Quadrat',1200,1200],['a4q','A4 quer',1754,1240],['a4h','A4 hoch',1240,1754],['breit','Breitbild',1920,1080]];
 $('#bNew').onclick=()=>{let fm='quer',bg='weiss';const FMS=fmList();const h=$('#modalHost');
@@ -958,14 +997,14 @@ $('#bNew').onclick=()=>{let fm='quer',bg='weiss';const FMS=fmList();const h=$('#
      if(e.target.closest('#nSave')){$('#bSave').click();return;}if(e.target.closest('#nNo')||e.target.id==='mNew'){h.innerHTML='';return;}
      if(e.target.closest('#nOk')){const F_=FMS.find(x=>x[0]===fm);newDoc(F_[2],F_[3],bg);h.innerHTML='';}};};draw();};
 function fmList(){const l=[...FORMATS];if(featOn('anim'))l.push(['film','Film klein',960,600]);if(featOn('pixel'))l.push(['px32','Pixel 32',32,32],['px64','Pixel 64',64,64],['px128','Pixel 128',128,96]);return l;}
-function newDoc(w,h,bg='weiss'){setupDoc(w,h);const base=bg==='leer'?newLayer('Hintergrund'):newLayer('Hintergrund',bg==='papier'?'#fbf6e9':'#ffffff');D.layers=[base,newLayer('Ebene 1')];D.cur=1;$('#title').value='Mein Bild';resetHist();afterChange();fit();tlSnap();}
+function newDoc(w,h,bg='weiss'){setTimeout(()=>emit('newdoc'),0);setupDoc(w,h);const base=bg==='leer'?newLayer('Hintergrund'):newLayer('Hintergrund',bg==='papier'?'#fbf6e9':'#ffffff');D.layers=[base,newLayer('Ebene 1')];D.cur=1;$('#title').value='Mein Bild';resetHist();afterChange();fit();tlSnap();}
 
 /* automatisch im Browser sichern (IndexedDB) */
 const IDB={db:null,open(){return new Promise(res=>{try{const r=indexedDB.open('DrAwL',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db);};r.onerror=()=>res(null);}catch(e){res(null);}});},
   async put(k,v){if(!this.db)await this.open();if(!this.db)return false;return new Promise(res=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);});},
   async get(k){if(!this.db)await this.open();if(!this.db)return null;return new Promise(res=>{const t=this.db.transaction('kv','readonly');const r=t.objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);});}};
 let dT=0,saving=false;function dirty(){clearTimeout(dT);$('#saveState').textContent='Nicht gesichert';dT=setTimeout(autoSave,1500);}
-async function autoSave(){if(saving||SK||F.on){dT=setTimeout(autoSave,1500);return;}saving=true;try{const layers=await Promise.all(D.layers.map(l=>new Promise(res=>l.cv.toBlob(b=>res({name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,lock:l.lock,blob:b}),'image/png'))));
+async function autoSave(){if(saving||SK||F.on){dT=setTimeout(autoSave,1500);return;}saving=true;try{const layers=await Promise.all(D.layers.map(l=>new Promise(res=>l.cv.toBlob(b=>res({name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,lock:l.lock,img:!!l.img,blob:b}),'image/png'))));
   const ok=await IDB.put('aktuell',{app:'DrAwL',v:1,title:$('#title').value,w:D.w,h:D.h,cur:D.cur,layers});if(TL.dirty){TL.dirty=false;await IDB.put('zeitraffer',{w:TL.w,h:TL.h,frames:TL.frames.slice()});}const d=new Date();$('#saveState').textContent=ok?`Im Browser gesichert ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`:'';}catch(e){}saving=false;}
 $('#title').addEventListener('input',dirty);
 $('#title').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur();});
@@ -995,81 +1034,70 @@ const ILL={
 const FEATS=[
  {id:'brushes',n:'Pinsel-Sammlung',ic:'brush',short:'Bleistift, Filzstift, Kalligrafie, Kreide, Spraydose, Sterne und Wasserfarbe.',tool:'brush',
   steps:[{t:'Neue Pinselspitzen',x:'<p>Bis jetzt hat dein Pinsel eine runde Spitze. Jetzt bekommst du sieben neue Spitzen, die ganz verschieden aussehen.</p>'},
-         {t:'So geht es',x:'<ol><li>Wähle links den <b>Pinsel</b>.</li><li>Rechts unter <b>Pinselspitze</b> siehst du alle Spitzen mit einer kleinen Vorschau.</li><li>Klicke auf eine Spitze und zeichne.</li></ol><p>Tipp: Beim <b>Filzstift</b> wird es an Stellen, wo du zweimal malst, nicht dunkler. Bei der <b>Wasserfarbe</b> schon.</p>'}],
-  task:{t:'Wähle eine neue Pinselspitze (nicht «Rund») und zeichne einen Strich damit.',ok:(ev,d)=>ev==='stroke'&&d.tool==='brush'&&d.brush!=='rund'}},
+         {t:'So geht es',x:'<ol><li>Wähle links den <b>Pinsel</b>.</li><li>Rechts unter <b>Pinselspitze</b> siehst du alle Spitzen mit einer kleinen Vorschau.</li><li>Klicke auf eine Spitze und zeichne.</li></ol><p>Tipp: Beim <b>Filzstift</b> wird es an Stellen, wo du zweimal malst, nicht dunkler. Bei der <b>Wasserfarbe</b> schon.</p>'}],},
  {id:'sym',n:'Spiegeln',ic:'sym',short:'Alles wird gespiegelt mitgezeichnet: Schmetterlinge, Gesichter, Mandalas.',tool:'brush',
   steps:[{t:'Spiegeln',x:'<p>Mit Spiegeln zeichnest du eine Seite, und DrAwL zeichnet die andere Seite gleichzeitig mit. Wie ein Spiegel, der in der Mitte deines Bildes steht.</p>'},
-         {t:'So geht es',x:'<ol><li>Rechts erscheint der Bereich <b>Spiegeln</b>.</li><li>Wähle <b>Links-rechts</b> für einen Schmetterling oder ein Gesicht.</li><li>Bei <b>Mandala</b> dreht sich dein Strich 4-, 6- oder 8-mal um die Mitte.</li></ol><p>Die blauen, gestrichelten Linien zeigen dir, wo der Spiegel steht. Sie werden nicht gespeichert.</p>'}],
-  task:{t:'Schalte rechts einen Spiegel ein und zeichne etwas.',ok:(ev,d)=>(ev==='stroke'||ev==='shape')&&d.sym&&d.sym!=='aus'}},
+         {t:'So geht es',x:'<ol><li>Rechts erscheint der Bereich <b>Spiegeln</b>.</li><li>Wähle <b>Links-rechts</b> für einen Schmetterling oder ein Gesicht.</li><li>Bei <b>Mandala</b> dreht sich dein Strich 4-, 6- oder 8-mal um die Mitte.</li></ol><p>Die blauen, gestrichelten Linien zeigen dir, wo der Spiegel steht. Sie werden nicht gespeichert.</p>'}],},
  {id:'smooth',n:'Ruhige Hand',ic:'smooth',short:'Glättet zittrige Linien. Ideal zum Nachzeichnen und für schöne Schrift.',tool:'brush',
   steps:[{t:'Ruhige Hand',x:'<p>Mit der Maus oder auf dem Tablet werden Linien oft zittrig. «Ruhige Hand» macht sie glatt und schön rund.</p>'},
-         {t:'So geht es',x:'<ol><li>Wähle den <b>Pinsel</b> oder den <b>Radierer</b>.</li><li>Rechts gibt es den Regler <b>Ruhige Hand</b> von 0 bis 10.</li><li>Je höher die Zahl, desto glatter. Der Strich läuft dann etwas hinter deinem Stift her. Das ist Absicht.</li></ol>'}],
-  task:{t:'Stelle «Ruhige Hand» auf 5 oder mehr und zeichne eine Schlangenlinie.',ok:(ev,d)=>ev==='stroke'&&d.smooth>=5}},
+         {t:'So geht es',x:'<ol><li>Wähle den <b>Pinsel</b> oder den <b>Radierer</b>.</li><li>Rechts gibt es den Regler <b>Ruhige Hand</b> von 0 bis 10.</li><li>Je höher die Zahl, desto glatter. Der Strich läuft dann etwas hinter deinem Stift her. Das ist Absicht.</li></ol>'}],},
  {id:'shapes',n:'Mehr Formen',ic:'shapes',short:'Dreieck, Stern, Pfeil, Herz und Vieleck. Formen auch gefüllt.',tool:'shape',
   steps:[{t:'Mehr Formen',x:'<p>Neben Linie, Rechteck und Ellipse bekommst du jetzt das Werkzeug <b>Formen</b> mit Dreieck, Stern, Pfeil, Herz und Vieleck.</p>'},
-         {t:'So geht es',x:'<ol><li>Wähle links <b>Formen</b>.</li><li>Rechts wählst du die Form und ob sie <b>Umriss</b>, <b>Gefüllt</b> oder <b>Beides</b> sein soll.</li><li>Ziehe auf dem Bild. Mit der Umschalttaste wird die Form gleich breit wie hoch.</li></ol><p>Die Füllung gibt es jetzt auch für Rechteck und Ellipse.</p>'}],
-  task:{t:'Zeichne einen Stern.',ok:(ev,d)=>ev==='shape'&&d.shape==='star'}},
+         {t:'So geht es',x:'<ol><li>Wähle links <b>Formen</b>.</li><li>Rechts wählst du die Form und ob sie <b>Umriss</b>, <b>Gefüllt</b> oder <b>Beides</b> sein soll.</li><li>Ziehe auf dem Bild. Mit der Umschalttaste wird die Form gleich breit wie hoch.</li></ol><p>Die Füllung gibt es jetzt auch für Rechteck und Ellipse.</p>'}],},
  {id:'select',n:'Auswählen und Verschieben',ic:'select',short:'Teile deines Bildes verschieben, vergrössern, spiegeln und kopieren.',tool:'select',
   steps:[{t:'Auswählen und Verschieben',x:'<p>Etwas ist zu klein oder am falschen Ort? Mit der <b>Auswahl</b> kannst du einen Teil deines Bildes verschieben, grösser oder kleiner machen, spiegeln und kopieren.</p>'},
-         {t:'So geht es',x:'<ol><li>Wähle links <b>Auswahl</b>.</li><li>Ziehe einen Rahmen um das, was du verschieben willst.</li><li>Ziehe in der Mitte zum Verschieben, an den runden Ecken zum Vergrössern.</li><li>Klicke auf <b>Fertig</b>.</li></ol><p>Achtung: Die Auswahl nimmt nur, was auf der <b>aktuellen Ebene</b> ist.</p>'}],
-  task:{t:'Wähle etwas aus, verschiebe es und klicke auf «Fertig».',ok:ev=>ev==='moved'}},
+         {t:'So geht es',x:'<ol><li>Wähle links <b>Auswahl</b>.</li><li>Ziehe einen Rahmen um das, was du verschieben willst.</li><li>Ziehe in der Mitte zum Verschieben, an den runden Ecken zum Vergrössern.</li><li>Klicke auf <b>Fertig</b>.</li></ol><p>Achtung: Die Auswahl nimmt nur, was auf der <b>aktuellen Ebene</b> ist.</p>'}],},
  {id:'image',n:'Bilder einfügen',ic:'imgadd',short:'Fotos und Bilder als eigene Ebene einfügen, zum Abzeichnen oder für Collagen.',tool:null,
   steps:[{t:'Bilder einfügen',x:'<p>Du kannst ein Foto oder ein Bild in deine Zeichnung holen. Es kommt auf eine eigene Ebene. So kannst du es abzeichnen, übermalen oder eine Collage machen.</p>'},
-         {t:'So geht es',x:'<ol><li>Unten bei den <b>Ebenen</b> gibt es den Knopf <b>Bild</b>.</li><li>Wähle ein Bild aus. Du kannst es auch auf DrAwL ziehen oder mit Strg + V einfügen.</li><li>Verschiebe es und mach es grösser oder kleiner. Dann <b>Fertig</b>.</li></ol><p>Tipp zum Abzeichnen: Lege eine neue Ebene darüber und zeichne dort.</p>'}],
-  task:{t:'Füge ein Bild ein und klicke auf «Fertig».',ok:ev=>ev==='placed'}},
+         {t:'So geht es',x:'<ol><li>Unten bei den <b>Ebenen</b> gibt es den Knopf <b>Bild</b>.</li><li>Wähle ein Bild aus. Du kannst es auch auf DrAwL ziehen oder mit Strg + V einfügen.</li><li>Verschiebe es und mach es grösser oder kleiner. Dann <b>Fertig</b>.</li></ol><p>Tipp zum Abzeichnen: Lege eine neue Ebene darüber und zeichne dort.</p>'}],},
  {id:'text',n:'Text',ic:'text',short:'Titel, Sprechblasen-Text und Beschriftungen in sechs Schriften.',tool:'text',
   steps:[{t:'Text',x:'<p>Mit dem Werkzeug <b>Text</b> schreibst du direkt in dein Bild: einen Titel, eine Beschriftung oder ein Geräusch wie «PENG!».</p>'},
-         {t:'So geht es',x:'<ol><li>Wähle links <b>Text</b>.</li><li>Klicke auf das Bild und schreibe.</li><li>Rechts wählst du Schrift, Grösse und Fett. Die Farbe ist die aktuelle Farbe.</li><li>Klicke daneben oder auf <b>Fertig</b>.</li></ol><p>Danach ist der Text ein Teil des Bildes. Tipp: Schreibe Text auf eine eigene Ebene, dann kannst du ihn später mit der Auswahl verschieben.</p>'}],
-  task:{t:'Schreibe einen Text in dein Bild.',ok:ev=>ev==='text'}},
+         {t:'So geht es',x:'<ol><li>Wähle links <b>Text</b>.</li><li>Klicke auf das Bild und schreibe.</li><li>Rechts wählst du Schrift, Grösse und Fett. Die Farbe ist die aktuelle Farbe.</li><li>Klicke daneben oder auf <b>Fertig</b>.</li></ol><p>Danach ist der Text ein Teil des Bildes. Tipp: Schreibe Text auf eine eigene Ebene, dann kannst du ihn später mit der Auswahl verschieben.</p>'}],},
  {id:'layerpro',n:'Ebenen für Profis',ic:'layers',short:'Deckkraft, Mischmodus, Transparenz sperren, Kopieren und Zusammenfügen.',tool:null,
   steps:[{t:'Ebenen für Profis',x:'<p>Ebenen sind wie Folien, die übereinander liegen. Jetzt bekommst du Werkzeuge, mit denen Profis arbeiten.</p><ul><li><b>Deckkraft</b>: die ganze Ebene durchsichtiger machen.</li><li><b>Mischmodus</b>: «Multiplizieren» ist super für Schatten.</li><li><b>Transparenz sperren</b>: nur dort malen, wo schon etwas ist.</li></ul>'},
-         {t:'Tipp: Ausmalen wie Profis',x:'<ol><li>Zeichne deine Linien auf eine Ebene.</li><li>Lege darunter eine neue Ebene zum Ausmalen.</li><li>Für Schatten: neue Ebene darüber, Mischmodus <b>Multiplizieren</b>, mit hellem Grau oder Violett malen.</li></ol><p>Neu sind auch die Knöpfe <b>Ebene verdoppeln</b> und <b>Nach unten zusammenfügen</b>.</p>'}],
-  task:{t:'Stelle bei einer Ebene den Mischmodus auf «Multiplizieren».',ok:(ev,d)=>ev==='blend'&&d.blend==='multiply'}},
+         {t:'Tipp: Ausmalen wie Profis',x:'<ol><li>Zeichne deine Linien auf eine Ebene.</li><li>Lege darunter eine neue Ebene zum Ausmalen.</li><li>Für Schatten: neue Ebene darüber, Mischmodus <b>Multiplizieren</b>, mit hellem Grau oder Violett malen.</li></ol><p>Neu sind auch die Knöpfe <b>Ebene verdoppeln</b> und <b>Nach unten zusammenfügen</b>.</p>'}],},
  {id:'gradient',n:'Farbverlauf',ic:'gradient',short:'Farben, die weich ineinander übergehen: für Himmel, Wasser, Sonnen und Hintergründe.',tool:'gradient',
   steps:[{t:'Farbverlauf',x:'<p>Ein Abendhimmel ist oben dunkelblau und unten orange. Mit dem <b>Verlauf</b> malst du solche Übergänge mit einem einzigen Zug.</p>'},
-         {t:'So geht es',x:'<ol><li>Wähle links <b>Verlauf</b>.</li><li>Rechts stellst du die zweite Farbe ein. Die erste ist deine aktuelle Farbe.</li><li>Ziehe eine Linie über das Bild: Am Anfang ist die erste Farbe, am Ende die zweite.</li><li>Bei <b>Kreis</b> geht die Farbe von der Mitte nach aussen.</li></ol><p>Der Verlauf füllt die ganze Ebene. Mach dafür am besten eine neue Ebene.</p>'}],
-  task:{t:'Zeichne einen Farbverlauf.',ok:ev=>ev==='gradient'}},
+         {t:'So geht es',x:'<ol><li>Wähle links <b>Verlauf</b>.</li><li>Rechts stellst du die zweite Farbe ein. Die erste ist deine aktuelle Farbe.</li><li>Ziehe eine Linie über das Bild: Am Anfang ist die erste Farbe, am Ende die zweite.</li><li>Bei <b>Kreis</b> geht die Farbe von der Mitte nach aussen.</li></ol><p>Der Verlauf füllt die ganze Ebene. Mach dafür am besten eine neue Ebene.</p>'}],},
  {id:'guides',n:'Raster und Lineal',ic:'ruler',short:'Hilfslinien in Kästchen und ein Lineal für ganz gerade Striche.',tool:'brush',
   steps:[{t:'Raster und Lineal',x:'<p>Beim Zeichnen auf Papier helfen dir Häuschen und ein Lineal. In DrAwL gibt es beides. Die Hilfslinien werden nicht gespeichert.</p>'},
-         {t:'So geht es',x:'<ol><li>Rechts im Bereich <b>Raster und Lineal</b> schaltest du das Raster ein und wählst den Abstand.</li><li>Mit <b>Einrasten</b> springen Linien und Formen genau auf die Kreuzungen.</li><li>Das <b>Lineal</b> liegt auf dem Bild. Ziehe an den runden Punkten, um es zu drehen oder zu verschieben.</li><li>Beginnst du einen Pinselstrich nahe am Lineal, wird er ganz gerade.</li></ol>'}],
-  task:{t:'Zeichne mit dem Pinsel eine gerade Linie am Lineal entlang.',ok:(ev,d)=>ev==='stroke'&&d.ruler}},
+         {t:'So geht es',x:'<ol><li>Rechts im Bereich <b>Raster und Lineal</b> schaltest du das Raster ein und wählst den Abstand.</li><li>Mit <b>Einrasten</b> springen Linien und Formen genau auf die Kreuzungen.</li><li>Das <b>Lineal</b> liegt auf dem Bild. Ziehe an den runden Punkten, um es zu drehen oder zu verschieben.</li><li>Beginnst du einen Pinselstrich nahe am Lineal, wird er ganz gerade.</li></ol>'}],},
  {id:'filters',n:'Filter und Effekte',ic:'filter',short:'Schwarzweiss, alt, weich, knallig, andere Farben: die ganze Ebene auf einmal verändern.',tool:null,
   steps:[{t:'Filter und Effekte',x:'<p>Mit einem <b>Filter</b> veränderst du eine ganze Ebene auf einmal: Du machst sie schwarzweiss, alt wie ein Foto von früher, unscharf oder knallig bunt.</p>'},
-         {t:'So geht es',x:'<ol><li>Wähle die Ebene aus, die du verändern willst.</li><li>Klicke bei den Ebenen auf <b>Filter</b>.</li><li>Probiere einen fertigen Filter oder drehe an den Reglern. Du siehst das Ergebnis sofort.</li><li>Klicke auf <b>Anwenden</b>. Mit Rückgängig kannst du es wieder zurücknehmen.</li></ol>'}],
-  task:{t:'Wende einen Filter auf eine Ebene an.',ok:ev=>ev==='filter'}},
+         {t:'So geht es',x:'<ol><li>Wähle die Ebene aus, die du verändern willst.</li><li>Klicke bei den Ebenen auf <b>Filter</b>.</li><li>Probiere einen fertigen Filter oder drehe an den Reglern. Du siehst das Ergebnis sofort.</li><li>Klicke auf <b>Anwenden</b>. Mit Rückgängig kannst du es wieder zurücknehmen.</li></ol>'}],},
  {id:'mixer',n:'Farbmischer',ic:'mixer',short:'Jede Farbe selbst mischen und deine Lieblingsfarben speichern.',tool:null,
   steps:[{t:'Farbmischer',x:'<p>Mit dem <b>Farbmischer</b> findest du jede Farbe: unten den Farbton, im grossen Feld, wie kräftig und wie hell sie ist.</p>'},
-         {t:'So geht es',x:'<ol><li>Wähle im bunten Streifen einen Farbton.</li><li>Im grossen Feld: nach rechts wird die Farbe kräftiger, nach unten dunkler.</li><li>Mit dem <b>Plus</b> bei <b>Meine Farben</b> speicherst du eine Farbe. Sie ist auch beim nächsten Mal noch da.</li></ol><p>Tipp: Für Hautfarben, Schatten und Himmel lohnt es sich, eigene Farben zu mischen.</p>'}],
-  task:{t:'Mische eine eigene Farbe und speichere sie bei «Meine Farben».',ok:ev=>ev==='palsave'}},
+         {t:'So geht es',x:'<ol><li>Wähle im bunten Streifen einen Farbton.</li><li>Im grossen Feld: nach rechts wird die Farbe kräftiger, nach unten dunkler.</li><li>Mit dem <b>Plus</b> bei <b>Meine Farben</b> speicherst du eine Farbe. Sie ist auch beim nächsten Mal noch da.</li></ol><p>Tipp: Für Hautfarben, Schatten und Himmel lohnt es sich, eigene Farben zu mischen.</p>'}],},
  {id:'persp',n:'Perspektive',ic:'persp',short:'Fluchtpunkte für Strassen, Zimmer und Häuser, die echt räumlich aussehen.',tool:'line',
   steps:[{t:'Perspektive',x:'<p>Wenn du eine lange Strasse anschaust, laufen ihre Ränder in der Ferne in einem Punkt zusammen. Das ist der <b>Fluchtpunkt</b>. Er liegt auf dem <b>Horizont</b>, auf der Höhe deiner Augen.</p>'},
-         {t:'So geht es',x:'<ol><li>Rechts bei <b>Perspektive</b> wählst du 1 oder 2 Fluchtpunkte.</li><li>Verschiebe die violetten Punkte. Die violette Linie ist der Horizont.</li><li>Mit <b>Striche ausrichten</b> laufen gerade Striche automatisch zum Fluchtpunkt, waagrecht oder senkrecht.</li></ol><p>1 Fluchtpunkt: Strasse, Gang, Zimmer. 2 Fluchtpunkte: Häuser über die Ecke.</p>'}],
-  task:{t:'Zeichne eine Linie, die zum Fluchtpunkt läuft.',ok:(ev,d)=>(ev==='stroke'||ev==='shape')&&d.persp}},
+         {t:'So geht es',x:'<ol><li>Rechts bei <b>Perspektive</b> wählst du 1 oder 2 Fluchtpunkte.</li><li>Verschiebe die violetten Punkte. Die violette Linie ist der Horizont.</li><li>Mit <b>Striche ausrichten</b> laufen gerade Striche automatisch zum Fluchtpunkt, waagrecht oder senkrecht.</li></ol><p>1 Fluchtpunkt: Strasse, Gang, Zimmer. 2 Fluchtpunkte: Häuser über die Ecke.</p>'}],},
  {id:'pixel',n:'Pixel-Modus',ic:'pixel',short:'Pixel-Bilder wie in alten Videospielen: kleine Bilder, eckige Pixel, genaues Raster.',tool:'pixel',
   steps:[{t:'Pixel-Modus',x:'<p>Bilder in alten Videospielen bestehen aus wenigen, grossen Pixeln. Mit dem <b>Pixel-Stift</b> malst du genau so: jedes Pixel einzeln.</p>'},
-         {t:'So geht es',x:'<ol><li>Klicke oben auf <b>Neues Bild</b> und wähle <b>Pixel 32</b>, <b>Pixel 64</b> oder <b>Pixel 128</b>.</li><li>Wähle links den <b>Pixel</b>-Stift.</li><li>Zoome hinein. Dann erscheint ein feines Raster, und du siehst jedes Pixel.</li><li>«Als Bild speichern» macht dein Pixel-Bild automatisch gross, ohne dass es unscharf wird.</li></ol>'}],
-  task:{t:'Male etwas mit dem Pixel-Stift.',ok:(ev,d)=>ev==='stroke'&&d.tool==='pixel'}},
+         {t:'So geht es',x:'<ol><li>Klicke oben auf <b>Neues Bild</b> und wähle <b>Pixel 32</b>, <b>Pixel 64</b> oder <b>Pixel 128</b>.</li><li>Wähle links den <b>Pixel</b>-Stift.</li><li>Zoome hinein. Dann erscheint ein feines Raster, und du siehst jedes Pixel.</li><li>«Als Bild speichern» macht dein Pixel-Bild automatisch gross, ohne dass es unscharf wird.</li></ol>'}],},
  {id:'timelapse',n:'Zeitraffer',ic:'clock',short:'Zuschauen, wie dein Bild Schritt für Schritt entstanden ist, und es als Film speichern.',tool:null,
   steps:[{t:'Zeitraffer',x:'<p>DrAwL merkt sich jeden Schritt, den du machst. Im <b>Zeitraffer</b> siehst du als kurzen Film, wie dein Bild entstanden ist.</p>'},
-         {t:'So geht es',x:'<ol><li>Oben bei den Speicher-Knöpfen gibt es jetzt den Knopf mit der <b>Uhr</b>.</li><li>Klicke darauf und dann auf <b>Abspielen</b>.</li><li>Mit <b>Als Film speichern</b> bekommst du eine Filmdatei, die du zeigen kannst.</li></ol><p>Ein neues Bild startet auch einen neuen Zeitraffer.</p>'}],
-  task:{t:'Schau dir den Zeitraffer deines Bildes an.',ok:ev=>ev==='timelapse'}},
+         {t:'So geht es',x:'<ol><li>Oben bei den Speicher-Knöpfen gibt es jetzt den Knopf mit der <b>Uhr</b>.</li><li>Klicke darauf und dann auf <b>Abspielen</b>.</li><li>Mit <b>Als Film speichern</b> bekommst du eine Filmdatei, die du zeigen kannst.</li></ol><p>Ein neues Bild startet auch einen neuen Zeitraffer.</p>'}],},
  {id:'anim',n:'Daumenkino',ic:'film',short:'Kleine Trickfilme: Bild für Bild zeichnen, abspielen und als GIF speichern.',tool:'brush',
   steps:[{t:'Daumenkino',x:'<p>Ein Trickfilm besteht aus vielen Bildern, die sich nur ein bisschen unterscheiden. Werden sie schnell nacheinander gezeigt, sieht es aus, als ob sich etwas bewegt.</p>'},
-         {t:'So geht es',x:'<ol><li>Rechts im Bereich <b>Daumenkino</b> ist der Daumenkino-Modus jetzt eingeschaltet. Jede Ebene ist ein Bild.</li><li>Die unterste Ebene ist der <b>Hintergrund</b>. Er bleibt in jedem Bild.</li><li>Zeichne Bild 1. Klicke auf <b>Kopieren</b> und verändere etwas ein kleines Stück.</li><li>Das Bild davor scheint durch (Zwiebelhaut). Dann <b>Abspielen</b>.</li></ol><p>Mit <b>GIF</b> speicherst du deinen Film. Tipp: Bei «Neues Bild» gibt es das Format <b>Film klein</b>.</p>'}],
-  task:{t:'Zeichne mindestens 2 Bilder und spiele deinen Film ab.',ok:(ev,d)=>ev==='play'&&d.frames>=2}},
+         {t:'So geht es',x:'<ol><li>Rechts im Bereich <b>Daumenkino</b> ist der Daumenkino-Modus jetzt eingeschaltet. Jede Ebene ist ein Bild.</li><li>Die unterste Ebene ist der <b>Hintergrund</b>. Er bleibt in jedem Bild.</li><li>Zeichne Bild 1. Klicke auf <b>Kopieren</b> und verändere etwas ein kleines Stück.</li><li>Das Bild davor scheint durch (Zwiebelhaut). Dann <b>Abspielen</b>.</li></ol><p>Mit <b>GIF</b> speicherst du deinen Film. Tipp: Bei «Neues Bild» gibt es das Format <b>Film klein</b>.</p>'}],},
 ];
 function featCount(){const n=FEATS.filter(f=>featOn(f.id)).length;$('#featCnt').textContent=n+'/'+FEATS.length;}
-function renderFeatMenu(){$('#featList').innerHTML=FEATS.map((f,i)=>{const s=FS[f.id]||{};const learned=!!s.learned,on=!!s.on;
-  return `<div class="feat${on?' on':''}" data-f="${f.id}" data-h="${esc(f.n)}|${esc(f.short)}"><div class="fi">${icon(f.ic,26)}</div><div><span class="st">Stufe ${i+1}${learned?' · gelernt':''}</span><b>${f.n}</b><p>${f.short}</p></div>
-   <div class="fa">${learned?`<button class="switch${on?' on':''}" data-sw="${f.id}" aria-label="${f.n} ein oder aus" data-h="Ein / Aus|Schaltet die Funktion ein oder aus. Du hast sie schon gelernt."></button><button class="again" data-tut="${f.id}" data-h="Tutorial|Das Tutorial nochmals ansehen.">Tutorial</button>`
-     :`<button class="learn" data-tut="${f.id}" data-h="Lernen|Startet ein kurzes Tutorial. Danach ist die Funktion eingeschaltet.">Lernen</button>`}</div></div>`;}).join('');}
+function renderFeatMenu(){$('#featList').innerHTML=FEATS.map((f,i)=>{const s=FS[f.id]||{};const learned=!!s.learned,on=!!s.on,av=featAvail(f.id),q=inQuest(f.id);
+  let act;if(learned)act=`<button class="switch${on?' on':''}" data-sw="${f.id}" aria-label="${f.n} ein oder aus" data-h="Ein / Aus|Schaltet die Funktion ein oder aus. Du hast sie schon gelernt."></button><button class="again" data-tut="${f.id}" data-h="Tutorial|Das Tutorial nochmals ansehen.">Tutorial</button>`;
+  else if(q)act=`<button class="learn" data-res="${f.id}" data-h="Weiter|Zeigt deine angefangene Aufgabe wieder an.">Weiter</button><span class="st">Aufgabe ${qDone(f.id)} von ${QUESTS[f.id].s.length}</span>`;
+  else if(av)act=`<button class="learn" data-tut="${f.id}" data-h="Lernen|Startet ein kurzes Tutorial und danach eine Aufgabe für 3 bis 5 Minuten.">Lernen</button>`;
+  else act=`<span class="lockt" data-h="Gesperrt|Diese Funktion ist noch gesperrt. Frag deine Lehrperson nach dem Code.">${icon('lock',16)}Gesperrt</span>`;
+  return `<div class="feat${on?' on':''}${av?'':' locked'}" data-f="${f.id}" data-h="${esc(f.n)}|${esc(f.short)}"><div class="fi">${icon(f.ic,26)}</div><div><span class="st">Stufe ${i+1}${learned?' · gelernt':q?' · Aufgabe läuft':''}</span><b>${f.n}</b><p>${f.short}</p></div><div class="fa">${act}</div></div>`;}).join('');}
 function openFeat(open){const m=$('#featMenu');const o=open??m.classList.contains('hidden');m.classList.toggle('hidden',!o);$('#featBtn').classList.toggle('open',o);$('#featBtn').setAttribute('aria-expanded',o);if(o)renderFeatMenu();}
 $('#featBtn').addEventListener('click',e=>{e.stopPropagation();openFeat();});
 document.addEventListener('pointerdown',e=>{if(HP.on)return;const m=$('#featMenu');if(!m.classList.contains('hidden')&&!e.target.closest('#featMenu,#featBtn,.modal'))openFeat(false);},true);
 $('#featList').addEventListener('click',e=>{const sw=e.target.closest('[data-sw]');if(sw){setFeat(sw.dataset.sw,!featOn(sw.dataset.sw));renderFeatMenu();return;}
+  const r=e.target.closest('[data-res]');if(r){openFeat(false);FS._active=r.dataset.res;saveFS();COACH={id:r.dataset.res,min:false};showCoach();return;}
   const t=e.target.closest('[data-tut]');if(t){openFeat(false);startTutorial(t.dataset.tut);}});
-$('#fmAll').onclick=()=>{FEATS.forEach(f=>{FS[f.id]={learned:true,on:true};});saveFS();applyFeats();renderFeatMenu();toast('Alle Funktionen eingeschaltet');};
-$('#fmReset').onclick=()=>{FEATS.forEach(f=>{if(FS[f.id])FS[f.id].on=false;});saveFS();applyFeats();renderFeatMenu();toast('DrAwL ist wieder einfach. Gelernte Funktionen kannst du jederzeit wieder einschalten.',3000);};
+$('#codeOk').onclick=()=>{if(applyCode($('#codeIn').value))$('#codeIn').value='';};
+$('#codeIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#codeOk').click();});
+$('#fmTeach').onclick=()=>{openFeat(false);askPin();};
+$('#fmReset').onclick=()=>{FEATS.forEach(f=>{if(FS[f.id]&&FS[f.id].learned)FS[f.id].on=false;});saveFS();applyFeats();renderFeatMenu();toast('DrAwL ist wieder einfach. Gelernte Funktionen kannst du jederzeit wieder einschalten.',3000);};
 function setFeat(id,on){FS[id]=FS[id]||{};FS[id].on=on;saveFS();applyFeats();}
 function applyFeats(){if(F.on&&(!featOn('select')&&!F.newLayer))commitFloat();
   $$('[data-feat]').forEach(el=>el.classList.toggle('hidden',!featOn(el.dataset.feat)));
@@ -1090,13 +1118,14 @@ $('#symChoice').addEventListener('click',e=>{const b=e.target.closest('[data-sym
 let TUT=null;
 function startTutorial(id){const f=FEATS.find(x=>x.id===id);if(!f)return;TUT={f,i:0};showTutStep();}
 function showTutStep(){const{f,i}=TUT;const n=f.steps.length+1;const h=$('#modalHost');const last=i===f.steps.length;
-  const body=last?`<div class="tut-kick">Deine Aufgabe</div><h2>Probier es aus</h2><p>Wenn du auf «Los geht's» klickst, ist <b>${f.n}</b> eingeschaltet. Unten links siehst du deine Aufgabe:</p><div class="task">${f.task.t}</div><p class="hint">Wenn du die Aufgabe geschafft hast, meldet sich DrAwL.</p>`
+  const Q=QUESTS[f.id],lrn=isLearned(f.id);
+  const body=last?(lrn?`<div class="tut-kick">Tutorial · ${f.n}</div><h2>Fertig</h2><p>Du hast «${f.n}» schon gelernt. Viel Spass beim Zeichnen!</p>`:`<div class="tut-kick">Deine Aufgabe · etwa 3 bis 5 Minuten</div><h2>${Q.t}</h2><p>${Q.x}</p><ol class="qs">${Q.s.map(st=>`<li><span class="qb"></span><span>${st.t}${(st.n||1)>1?` <em>(${st.n}-mal)</em>`:''}</span></li>`).join('')}</ol><p class="hint">Wenn du auf «Los geht's» klickst, ist <b>${f.n}</b> eingeschaltet. Die Aufgabe siehst du unten links. DrAwL hakt jeden Schritt ab, den du geschafft hast. Erst dann hast du die Funktion gelernt.</p>`)
     :`<div class="tut-kick">Tutorial · ${f.n}</div><h2>${f.steps[i].t}</h2>${i===0?`<div class="tut-ill">${ILL[f.id]||''}</div>`:''}${f.steps[i].x}`;
   h.innerHTML=`<div class="modal" id="mTut"><div class="dlg">${body}<div class="tut-dots">${Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
-   <div class="acts"><button class="btn" id="tClose">Schliessen</button>${i>0?`<button class="btn" id="tPrev">${icon('prev',18)}Zurück</button>`:''}<button class="btn ${last?'yel':'pri'}" id="tNext">${last?"Los geht's":'Weiter'}${last?'':icon('next',18)}</button></div></div></div>`;
+   <div class="acts"><button class="btn" id="tClose">Schliessen</button>${i>0?`<button class="btn" id="tPrev">${icon('prev',18)}Zurück</button>`:''}<button class="btn ${last?'yel':'pri'}" id="tNext">${last?(lrn?'Schliessen':"Los geht's"):'Weiter'}${last?'':icon('next',18)}</button></div></div></div>`;
   $('#tClose').onclick=()=>{h.innerHTML='';TUT=null;};const p=$('#tPrev');if(p)p.onclick=()=>{TUT.i--;showTutStep();};
   $('#tNext').onclick=()=>{if(last){h.innerHTML='';finishTutorial(f);}else{TUT.i++;showTutStep();}};}
-function finishTutorial(f){FS[f.id]=FS[f.id]||{};FS[f.id].on=true;saveFS();applyFeats();TUT=null;
+function finishTutorial(f){TUT=null;const wasL=isLearned(f.id);if(!wasL){FS[f.id]=FS[f.id]||{};FS[f.id].on=true;FS[f.id].unlocked=true;saveFS();applyFeats();}
   if(f.tool)setTool(f.tool);
   if(f.id==='anim'){S.anim=true;saveS();updAnim();}
   if(f.id==='guides'){S.rulerOn=true;ensureGuides();saveS();updGuides();}
@@ -1106,14 +1135,7 @@ function finishTutorial(f){FS[f.id]=FS[f.id]||{};FS[f.id].on=true;saveFS();apply
     if(f.id==='brushes'){const c=$('#brushChoice');if(c){c.classList.add('pulse');setTimeout(()=>c.classList.remove('pulse'),4200);}}
     if(f.id==='smooth'){const c=$('#oSmooth');if(c){c.parentElement.classList.add('pulse');setTimeout(()=>c.parentElement.classList.remove('pulse'),4200);}}
     if(f.id==='shapes'||f.id==='select'||f.id==='text'){const t=$(`.tool[data-tool="${f.tool}"]`);if(t){t.classList.add('new');setTimeout(()=>t.classList.remove('new'),4200);}}},60);
-  COACH={f};showCoach();}
-let COACH=null;
-function showCoach(){const c=$('#coach');if(!COACH){c.classList.add('hidden');return;}const f=COACH.f;c.className='';
-  if(COACH.done){c.classList.add('done');c.innerHTML=`<div class="k">Geschafft</div><p>Super! Du kannst jetzt «${esc(f.n)}». Unter «Funktionen» findest du weitere Werkzeuge.</p><div class="cbtn"><button class="btn" id="cOk">Schliessen</button><button class="btn yel" id="cMore">${icon('puzzle',18)}Funktionen</button></div>`;
-    $('#cOk').onclick=()=>{COACH=null;showCoach();};$('#cMore').onclick=()=>{COACH=null;showCoach();openFeat(true);};return;}
-  c.innerHTML=`<div class="k">Aufgabe · ${esc(f.n)}</div><p>${esc(f.task.t)}</p><div class="cbtn"><button class="btn" id="cSkip">Überspringen</button><button class="btn" id="cTut">Tutorial nochmals</button></div>`;
-  $('#cSkip').onclick=()=>{FS[f.id].learned=true;saveFS();COACH=null;showCoach();renderFeatMenu();};$('#cTut').onclick=()=>startTutorial(f.id);}
-function emit(ev,d){if(!COACH||COACH.done)return;const f=COACH.f;try{if(f.task.ok(ev,d||{})){FS[f.id].learned=true;saveFS();COACH.done=true;showCoach();featCount();}}catch(e){}}
+  if(!wasL)startQuest(f.id);}
 
 /* =====================================================================
    Hilfe-Modus (wie in den anderen AL-Apps)
@@ -1173,7 +1195,7 @@ window.addEventListener('beforeunload',()=>{if(dT)autoSave();});
 function closeModal(){FL=null;if(TLP.stop)TLP.stop();$('#modalHost').innerHTML='';render();}
 
 /* ---- Raster, Lineal, Perspektive: Griffe ---- */
-let HD=null;
+let HD=null;const CM=40;   // 1 cm auf dem Lineal = 40 Bildpunkte
 function ensureGuides(){if(!S.rul)S.rul={a:{x:D.w*.2,y:D.h*.62},b:{x:D.w*.8,y:D.h*.62}};const hz=D.h*.42;
   if(!S.vp1)S.vp1=S.persp==='2'?{x:D.w*.08,y:hz}:{x:D.w/2,y:hz};if(!S.vp2)S.vp2={x:D.w*.92,y:hz};}
 function handles(){const h=[];if(featOn('guides')&&S.rulerOn&&S.rul){h.push({p:S.rul.a,k:'ra'},{p:S.rul.b,k:'rb'},{p:{x:(S.rul.a.x+S.rul.b.x)/2,y:(S.rul.a.y+S.rul.b.y)/2},k:'rm'});}
@@ -1192,9 +1214,9 @@ function rulerNear(p){if(!(featOn('guides')&&S.rulerOn&&S.rul))return false;cons
   const t=clamp(((p.x-a.x)*vx_+(p.y-a.y)*vy_)/L2,-.05,1.05);const qx=a.x+vx_*t,qy=a.y+vy_*t;return Math.hypot(p.x-qx,p.y-qy)*V.z<44;}
 const projL=(L,q)=>{const t=(q.x-L.o.x)*L.d.x+(q.y-L.o.y)*L.d.y;return{x:L.o.x+L.d.x*t,y:L.o.y+L.d.y*t,p:q.p};};
 const perspActive=()=>featOn('persp')&&S.persp!=='aus'&&S.perspSnap;
-function perspDir(o,q){const m={x:q.x-o.x,y:q.y-o.y};const mL=Math.hypot(m.x,m.y)||1;const C=[{x:0,y:1}];
-  const vps=S.persp==='2'?[S.vp1,S.vp2]:[S.vp1];for(const v of vps){const d={x:v.x-o.x,y:v.y-o.y},L=Math.hypot(d.x,d.y);if(L>2)C.push({x:d.x/L,y:d.y/L});}
-  if(S.persp==='1')C.push({x:1,y:0});let best=C[0],bv=-1;for(const c of C){const v=Math.abs((m.x*c.x+m.y*c.y)/mL);if(v>bv){bv=v;best=c;}}return best;}
+function perspDir(o,q){const m={x:q.x-o.x,y:q.y-o.y};const mL=Math.hypot(m.x,m.y)||1;const C=[{x:0,y:1,k:'v'}];
+  const vps=S.persp==='2'?[S.vp1,S.vp2]:[S.vp1];vps.forEach((v,i)=>{const d={x:v.x-o.x,y:v.y-o.y},L=Math.hypot(d.x,d.y);if(L>2)C.push({x:d.x/L,y:d.y/L,k:'vp'+(i+1)});});
+  if(S.persp==='1')C.push({x:1,y:0,k:'h'});let best=C[0],bv=-1;for(const c of C){const v=Math.abs((m.x*c.x+m.y*c.y)/mL);if(v>bv){bv=v;best=c;}}return best;}
 function drawGuides(){const P=(x,y)=>[V.x+x*V.z,V.y+y*V.z];
   vx.save();vx.beginPath();vx.rect(V.x,V.y,D.w*V.z,D.h*V.z);vx.clip();
   if(featOn('guides')&&S.grid){const g=S.gridSize;if(g*V.z>=6){vx.beginPath();for(let x=g;x<D.w;x+=g){const[a,b]=P(x,0);vx.moveTo(Math.round(a)+.5,b);vx.lineTo(Math.round(a)+.5,b+D.h*V.z);}
@@ -1208,8 +1230,10 @@ function drawGuides(){const P=(x,y)=>[V.x+x*V.z,V.y+y*V.z];
   if(featOn('persp')&&S.persp!=='aus'){for(const v of (S.persp==='2'?[S.vp1,S.vp2]:[S.vp1])){const[c0,c1]=P(v.x,v.y);vx.beginPath();vx.arc(c0,c1,10,0,Math.PI*2);vx.fillStyle='#7c4ddb';vx.fill();vx.lineWidth=3;vx.strokeStyle='#fff';vx.stroke();}}
   if(featOn('guides')&&S.rulerOn&&S.rul){const[a0,a1]=P(S.rul.a.x,S.rul.a.y),[b0,b1]=P(S.rul.b.x,S.rul.b.y);const L=Math.hypot(b0-a0,b1-a1),an=Math.atan2(b1-a1,b0-a0);
     vx.save();vx.translate(a0,a1);vx.rotate(an);vx.fillStyle='rgba(255,246,214,.82)';vx.strokeStyle='rgba(35,28,51,.7)';vx.lineWidth=1.5;vx.beginPath();vx.rect(-14,-30,L+28,30);vx.fill();vx.stroke();
-    vx.beginPath();for(let x=0,i=0;x<=L;x+=10,i++){const t=i%5===0?14:7;vx.moveTo(x,0);vx.lineTo(x,-t);}vx.lineWidth=1;vx.stroke();vx.restore();
+    const cmS=CM*V.z,per=cmS/10>=4?10:cmS/2>=5?2:1,stp=cmS/per;vx.beginPath();for(let x=0,i=0;x<=L+.01;x+=stp,i++){const t=i%per===0?15:(per===10&&i%5===0)?10:6;vx.moveTo(x,0);vx.lineTo(x,-t);}vx.lineWidth=1;vx.stroke();
+    if(cmS>=14){vx.fillStyle='#231c33';vx.font='600 10px Fredoka, sans-serif';vx.textAlign='center';const every=cmS>=22?1:2;for(let k=0;k*cmS<=L+.01;k+=every)vx.fillText(String(k),k*cmS+(k?0:4),-18);vx.textAlign='left';vx.fillText('cm',L+8,-18);}vx.restore();
     for(const[x,y]of[[a0,a1],[b0,b1],[(a0+b0)/2,(a1+b1)/2]]){vx.beginPath();vx.arc(x,y,9,0,Math.PI*2);vx.fillStyle='#fff';vx.fill();vx.lineWidth=2.5;vx.strokeStyle='#231c33';vx.stroke();}}
+  if(SK&&SK.lock&&SK.ruler&&ST.ptr){const t=Math.round((SK.tmax-SK.tmin)/CM*10)/10;const tx=`${t.toFixed(1)} cm`;vx.save();vx.font='600 15px Fredoka, sans-serif';const w=vx.measureText(tx).width+16;vx.fillStyle='#231c33';vx.beginPath();vx.roundRect(ST.ptr.sx+16,ST.ptr.sy-34,w,26,8);vx.fill();vx.fillStyle='#ffd23f';vx.fillText(tx,ST.ptr.sx+24,ST.ptr.sy-16);vx.restore();}
   if(SK&&SK.kind==='grad'){const[a0,a1]=P(SK.a.x,SK.a.y),[b0,b1]=P(SK.b.x,SK.b.y);vx.save();vx.lineWidth=2;vx.strokeStyle='#fff';vx.beginPath();vx.moveTo(a0,a1);vx.lineTo(b0,b1);vx.stroke();vx.setLineDash([6,5]);vx.strokeStyle='#231c33';vx.stroke();vx.setLineDash([]);
     for(const[x,y]of[[a0,a1],[b0,b1]]){vx.beginPath();vx.arc(x,y,6,0,Math.PI*2);vx.fillStyle='#fff';vx.fill();vx.stroke();}vx.restore();}}
 function updGuides(){$('#gGrid').checked=S.grid;$('#gSize').value=S.gridSize;$('#gSizeV').textContent=S.gridSize;$('#gSnap').checked=S.snap;$('#gRuler').checked=S.rulerOn;$('#pSnap').checked=S.perspSnap;renderPersp();}
@@ -1230,14 +1254,14 @@ function drawGrad(){scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,D.w,D.h);con
   const g=S.gradType==='kreis'?scx.createRadialGradient(a.x,a.y,0,a.x,a.y,L):scx.createLinearGradient(a.x,a.y,b.x,b.y);
   g.addColorStop(0,S.color);if(S.gradTransp){const[r,gg,bb]=hexToRgb(S.color);g.addColorStop(1,`rgba(${r},${gg},${bb},0)`);}else g.addColorStop(1,S.color2);
   scx.fillStyle=g;scx.fillRect(0,0,D.w,D.h);render();}
-function endGrad(){const s_=SK;if(Math.hypot(s_.b.x-s_.a.x,s_.b.y-s_.a.y)<2){cancelStroke();return;}SK=null;BB.x0=0;BB.y0=0;BB.x1=D.w;BB.y1=D.h;commitSC(s_.layer);emit('gradient',{});}
+function endGrad(){const s_=SK;if(Math.hypot(s_.b.x-s_.a.x,s_.b.y-s_.a.y)<2){cancelStroke();return;}SK=null;BB.x0=0;BB.y0=0;BB.x1=D.w;BB.y1=D.h;commitSC(s_.layer);emit('gradient',{type:S.gradType,transp:S.gradTransp});}
 function commitSC(layerId){const l=layerById(layerId);const r=bbRect();if(l&&r){const b4=l.ctx.getImageData(r.x,r.y,r.w,r.h);l.ctx.save();l.ctx.globalAlpha=ST.strokeAlpha;l.ctx.globalCompositeOperation=ST.strokeOp;l.ctx.drawImage(sc,0,0);l.ctx.restore();pixHist(l,r,b4);}
   scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,D.w,D.h);ST.stroking=false;thumb();render();}
 
 /* ---- Pixel-Stift ---- */
 function startPixel(p){const l=curL();scx.setTransform(1,0,0,1,0,0);scx.clearRect(0,0,D.w,D.h);bbReset();ST.stroking=true;
   ST.strokeOp=S.pixErase?'destination-out':(l.lock?'source-atop':'source-over');ST.strokeAlpha=S.pixErase?1:S.opacity/100;
-  const q={x:Math.floor(p.x),y:Math.floor(p.y)};SK={kind:'pixel',last:q,layer:l.id,n:0};if(rulerNear(p)){SK.lock={o:{x:p.x,y:p.y},d:rulerDir()};SK.ruler=true;}pixPlot(q.x,q.y);render();}
+  const q={x:Math.floor(p.x),y:Math.floor(p.y)};SK={kind:'pixel',last:q,layer:l.id,n:0};if(rulerNear(p)){SK.lock={o:projL({o:S.rul.a,d:rulerDir()},p),d:rulerDir()};SK.ruler=true;const pp=projL(SK.lock,p);q.x=Math.floor(pp.x);q.y=Math.floor(pp.y);}pixPlot(q.x,q.y);render();}
 function pixPlot(x,y){const s=S.pixSize,o=Math.floor((s-1)/2),fx=x-o,fy=y-o;withSym(scx,c=>{c.fillStyle=S.color;c.fillRect(fx,fy,s,s);});bbAdd(fx,fy,2);bbAdd(fx+s,fy+s,2);}
 function movePixel(p){let q=SK.lock?projL(SK.lock,p):p;let x1=Math.floor(q.x),y1=Math.floor(q.y);let x0=SK.last.x,y0=SK.last.y;if(x0===x1&&y0===y1)return;
   const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let err=dx+dy;
@@ -1264,7 +1288,7 @@ function openFilter(){if(F.on)commitFloat();endText(false);const l=curL();if(!l|
   $('#fReset').onclick=()=>{Object.assign(st,{b:100,c:100,s:100,h:0,bl:0,g:0,se:0,inv:0});$$('#fPre button').forEach(x=>x.classList.remove('on'));sync();};
   $('#fNo').onclick=closeModal;
   $('#fOk').onclick=()=>{const f=FL.f;const b4=l.ctx.getImageData(0,0,D.w,D.h);const t=mk(D.w,D.h),tx=t.getContext('2d');tx.filter=f;tx.drawImage(l.cv,0,0);
-    l.ctx.save();l.ctx.globalCompositeOperation='copy';l.ctx.drawImage(t,0,0);l.ctx.restore();FL=null;$('#modalHost').innerHTML='';pixHist(l,{x:0,y:0,w:D.w,h:D.h},b4);thumb();render();emit('filter',{});};
+    l.ctx.save();l.ctx.globalCompositeOperation='copy';l.ctx.drawImage(t,0,0);l.ctx.restore();FL=null;$('#modalHost').innerHTML='';pixHist(l,{x:0,y:0,w:D.w,h:D.h},b4);thumb();render();emit('filter',{...st});};
   render();}
 $('#lyFilter').onclick=openFilter;
 
@@ -1288,7 +1312,7 @@ mixDrag($('#hueBar'),fx=>{MX.h=fx*359.9;if(MX.s<.05)MX.s=.8;if(MX.v<.05)MX.v=.85
 function renderMyPal(){$('#myPal').innerHTML='<span class="lbl">Meine Farben (Doppelklick entfernt eine Farbe)</span>'+S.myPal.map((c,i)=>`<button class="sw" data-mp="${i}" style="background:${c}" data-h="Meine Farbe|Klicke, um diese Farbe zu nehmen. Doppelklick entfernt sie." aria-label="Farbe ${c}"></button>`).join('')+
   (S.myPal.length<16?`<button class="add" id="mpAdd" data-h="Farbe merken|Speichert die aktuelle Farbe in «Meine Farben». Sie bleibt auch beim nächsten Mal da.">${icon('plus',16)}</button>`:'');}
 $('#myPal').addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(b){setColor(S.myPal[+b.dataset.mp]);return;}
-  if(e.target.closest('#mpAdd')){if(!S.myPal.includes(S.color))S.myPal.push(S.color);saveS();renderMyPal();toast('Farbe gemerkt');emit('palsave',{});}});
+  if(e.target.closest('#mpAdd')){if(!S.myPal.includes(S.color))S.myPal.push(S.color);saveS();renderMyPal();toast('Farbe gemerkt');emit('palsave',{color:S.color});}});
 $('#myPal').addEventListener('dblclick',e=>{const b=e.target.closest('[data-mp]');if(!b)return;S.myPal.splice(+b.dataset.mp,1);saveS();renderMyPal();});
 
 /* ---- Zeitraffer ---- */
@@ -1307,7 +1331,7 @@ function openTimelapse(){if(TL.frames.length<2){toast('Zeichne zuerst etwas. Der
   const cv=$('#tlCv'),x=cv.getContext('2d');
   const show=async k=>{i=k;$('#tlPos').value=k;try{const bm=await createImageBitmap(frames[k]);x.drawImage(bm,0,0,cv.width,cv.height);bm.close();}catch(e){}};
   const setBtn=()=>{$('#tlPlay').innerHTML=playing?`${icon('stop',18)}Anhalten`:`${icon('play',18)}Abspielen`;};
-  const step=async()=>{if(!playing)return;await show(i);if(i>=frames.length-1){playing=false;setBtn();if(rec)setTimeout(()=>{if(rec&&rec.state==='recording')rec.stop();},1500);return;}i++;tm=setTimeout(step,1000/speed);};
+  const step=async()=>{if(!playing)return;await show(i);if(i>=frames.length-1){playing=false;setBtn();emit('tlend');if(rec)setTimeout(()=>{if(rec&&rec.state==='recording')rec.stop();},1500);return;}i++;tm=setTimeout(step,1000/speed);};
   const play=()=>{if(i>=frames.length-1)i=0;playing=true;setBtn();step();emit('timelapse',{});};
   TLP.stop=()=>{playing=false;clearTimeout(tm);if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop();}rec=null;TLP.stop=null;};
   $('#tlPlay').onclick=()=>{if(playing){playing=false;clearTimeout(tm);setBtn();}else play();};
@@ -1316,7 +1340,7 @@ function openTimelapse(){if(TL.frames.length<2){toast('Zeichne zuerst etwas. Der
   $('#tlClose').onclick=closeModal;
   $('#tlRec').onclick=()=>{if(!window.MediaRecorder||!cv.captureStream){toast('Dieser Browser kann keinen Film speichern. Nimm Chrome oder Edge.');return;}
     const chunks=[];rec=new MediaRecorder(cv.captureStream(30),{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});
-    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>{download(new Blob(chunks,{type:'video/webm'}),`${safeName()}_Zeitraffer_${stamp()}.webm`);toast('Film gespeichert');rec=null;};
+    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>{download(new Blob(chunks,{type:'video/webm'}),`${safeName()}_Zeitraffer_${stamp()}.webm`);toast('Film gespeichert');rec=null;emit('tlsave');};
     rec.start();i=0;playing=true;setBtn();toast('Der Film wird aufgenommen …',2500);step();};
   show(0);}
 $('#bTime').onclick=openTimelapse;
@@ -1332,7 +1356,7 @@ function playAnim(){const n=D.layers.length-1;if(n<2){toast('Du brauchst mindest
 function stopAnim(){A.playing=false;clearTimeout(A.t);updAnim();render();}
 function animStep(d){if(A.playing)stopAnim();if(F.on)commitFloat();const n=D.layers.length;let c=D.cur+d;if(c<1)c=n-1;if(c>=n)c=1;if(n<2)return;D.cur=c;renderLayers();updLayerPro();render();}
 function addFrame(copy){if(A.playing)stopAnim();if(F.on)commitFloat();if(D.layers.length>=30){toast('Mehr als 30 Bilder gehen nicht.');return;}const src=curL();const nl=newLayer(layerName());if(copy&&src&&D.cur>=1)nl.ctx.drawImage(src.cv,0,0);
-  const idx=Math.max(1,D.cur+1);D.layers.splice(idx,0,nl);D.cur=idx;pushHist({undo(){D.layers.splice(D.layers.indexOf(nl),1);D.cur=Math.max(0,idx-1);},redo(){D.layers.splice(idx,0,nl);D.cur=idx;}});afterChange();}
+  const idx=Math.max(1,D.cur+1);D.layers.splice(idx,0,nl);D.cur=idx;pushHist({undo(){D.layers.splice(D.layers.indexOf(nl),1);D.cur=Math.max(0,idx-1);},redo(){D.layers.splice(idx,0,nl);D.cur=idx;}});afterChange();emit('layer');}
 $('#anOn').addEventListener('change',e=>{S.anim=e.target.checked;if(!S.anim&&A.playing)stopAnim();saveS();updAnim();renderLayers();render();
   if(S.anim&&D.layers.length<2)addFrame(false);if(S.anim&&D.cur<1&&D.layers.length>1){D.cur=1;renderLayers();}render();});
 $('#anPlay').onclick=()=>{A.playing?stopAnim():playAnim();};
@@ -1363,13 +1387,172 @@ function exportGIF(){const n=D.layers.length-1;if(n<1){toast('Es gibt noch keine
 $('#anGif').onclick=exportGIF;
 
 /* =====================================================================
+   Funktionen: Freischalten, Codes, Aufgaben (3–5 Minuten)
+   ===================================================================== */
+const isLearned=id=>!!(FS[id]&&FS[id].learned);
+const inQuest=id=>!!(FS[id]&&FS[id].q&&!FS[id].learned);
+const featAvail=id=>!!(FS._free||(FS[id]&&(FS[id].unlocked||FS[id].learned||FS[id].q)));
+const hsvOf=c=>hexToHsv(c);
+const isDraw=(e,d)=>(e==='stroke'||e==='shape'||e==='fill'||e==='gradient'||e==='text')&&!(d&&d.tool==='eraser');
+/* Aufgaben: jeder Schritt zählt Ereignisse aus emit(). n = wie oft. watch merkt sich Dinge für spätere Schritte. */
+const QUESTS={
+ brushes:{t:'Pinsel-Wiese',x:'Male eine kleine Wiese und probiere dabei die neuen Pinselspitzen aus.',s:[
+  {t:'Zeichne 5 Grashalme mit der Kreide',n:5,hit:(e,d)=>e==='stroke'&&d.brush==='kreide'},
+  {t:'Male den Himmel mit Wasserfarbe',n:3,hit:(e,d)=>e==='stroke'&&d.brush==='wasser'},
+  {t:'Sprühe eine Wolke mit der Spraydose',n:1,hit:(e,d)=>e==='stroke'&&d.brush==='spray'&&d.n>=12},
+  {t:'Streue mit dem Sterne-Pinsel Blumen auf die Wiese',n:2,hit:(e,d)=>e==='stroke'&&d.brush==='sterne'}]},
+ sym:{t:'Schmetterling und Mandala',x:'Zuerst ein Schmetterling, dann ein buntes Mandala.',s:[
+  {t:'Wähle «Links-rechts» und zeichne einen Schmetterling',n:6,hit:(e,d)=>(e==='stroke'||e==='shape')&&d.sym==='v'},
+  {t:'Zeichne auf einer neuen Ebene ein Mandala (Mandala oder Kaleidoskop)',n:8,hit:(e,d)=>(e==='stroke'||e==='shape')&&/^[mk]/.test(d.sym)},
+  {t:'Benutze im Mandala 3 verschiedene Farben',n:3,hit:(e,d,m)=>{if(!((e==='stroke'||e==='shape')&&/^[mk]/.test(d.sym)))return false;m.c=m.c||[];if(m.c.includes(d.color))return false;m.c.push(d.color);return true;}}]},
+ smooth:{t:'Schönschrift',x:'Schreibe und zeichne einmal mit und einmal ohne ruhige Hand.',s:[
+  {t:'Stelle «Ruhige Hand» auf 5 oder mehr und schreibe deinen Vornamen',n:4,hit:(e,d)=>e==='stroke'&&d.smooth>=5},
+  {t:'Zeichne eine grosse Spirale mit «Ruhige Hand» auf 8 oder mehr',n:1,hit:(e,d)=>e==='stroke'&&d.smooth>=8&&d.n>=60},
+  {t:'Zeichne daneben die gleiche Spirale mit «Ruhige Hand» auf 0 und vergleiche',n:1,hit:(e,d)=>e==='stroke'&&d.tool==='brush'&&!d.smooth&&d.n>=60}]},
+ shapes:{t:'Ein Haus aus Formen',x:'Baue ein Haus mit Garten nur aus Formen.',s:[
+  {t:'Zeichne ein gefülltes Rechteck als Haus',n:1,hit:(e,d)=>e==='shape'&&d.shape==='rect'&&d.fill!=='stroke'},
+  {t:'Setze ein Dreieck als Dach darauf',n:1,hit:(e,d)=>e==='shape'&&d.shape==='triangle'},
+  {t:'Zeichne 3 Sterne in verschiedenen Grössen in den Himmel',n:3,hit:(e,d,m)=>{if(!(e==='shape'&&d.shape==='star'))return false;m.st=m.st||[];if(m.st.some(w=>Math.abs(w-d.w)<w*.25))return false;m.st.push(d.w);return true;}},
+  {t:'Zeichne ein Herz und einen Pfeil, der darauf zeigt',n:2,hit:(e,d,m)=>{if(!(e==='shape'&&(d.shape==='heart'||d.shape==='arrow')))return false;m.hp=m.hp||[];if(m.hp.includes(d.shape))return false;m.hp.push(d.shape);return true;}}]},
+ select:{t:'Umräumen',x:'Zeichne ein paar Dinge und räume sie dann mit der Auswahl um.',s:[
+  {t:'Wähle etwas aus und verschiebe es an einen anderen Ort',n:1,hit:e=>e==='moved'},
+  {t:'Mache etwas mindestens doppelt so gross (an einer Ecke ziehen)',n:1,hit:(e,d)=>e==='moved'&&d.scale>=1.8},
+  {t:'Spiegle eine Auswahl',n:1,hit:e=>e==='flip'},
+  {t:'Stemple eine Auswahl 3-mal, zum Beispiel drei gleiche Bäume',n:3,hit:e=>e==='stamp'}]},
+ image:{t:'Abpausen',x:'Pause ein Foto ab wie mit Transparentpapier.',s:[
+  {t:'Füge ein Bild ein',n:1,hit:e=>e==='placed'},
+  {t:'Lege eine neue Ebene über das Bild',n:1,hit:(e,d)=>e==='layer'&&d.overImg},
+  {t:'Zeichne die Umrisse auf der neuen Ebene nach',n:10,hit:(e,d)=>isDraw(e,d)&&d.overImg},
+  {t:'Blende das Bild aus (Auge) und schau dein Abbild an',n:1,hit:(e,d)=>e==='vis'&&d.img&&!d.visible}]},
+ text:{t:'Plakat',x:'Gestalte ein kleines Plakat für einen Anlass, den du dir ausdenkst.',s:[
+  {t:'Schreibe einen Titel in der Comic-Schrift, mindestens 100 px gross',n:1,hit:(e,d,m)=>{if(e==='text'&&d.font==='Bangers'&&d.size>=100){m.tc=d.color;return true;}return false;}},
+  {t:'Schreibe zwei Zeilen in zwei anderen Schriften',n:2,hit:(e,d,m)=>{if(!(e==='text'&&d.font!=='Bangers'))return false;m.f=m.f||[];if(m.f.includes(d.font))return false;m.f.push(d.font);return true;}},
+  {t:'Schreibe ein Wort fett und in einer anderen Farbe als der Titel',n:1,hit:(e,d,m)=>e==='text'&&d.bold&&d.color!==m.tc}]},
+ layerpro:{t:'Kreise übereinander',x:'Zwei Kreise auf zwei Ebenen, die sich überlappen.',watch:(e,d,m)=>{if(e==='shape'&&d.shape==='ellipse')m.ell={lid:d.lid,li:d.li,w:d.w,color:d.color};},s:[
+  {t:'Zeichne einen grossen Kreis und male ihn mit «Füllen» aus',n:1,hit:(e,d,m)=>{if(e==='fill'&&m.ell&&m.ell.lid===d.lid){m.big=m.ell;return true;}return false;}},
+  {t:'Lege eine neue Ebene darüber und zeichne einen kleineren Kreis in einer anderen Farbe',n:1,hit:(e,d,m)=>e==='shape'&&d.shape==='ellipse'&&m.big&&d.li>m.big.li&&d.w<m.big.w*.9&&d.color!==m.big.color},
+  {t:'Stelle die obere Ebene auf «Multiplizieren»: Wo sich die Kreise überlappen, mischen sich die Farben',n:1,hit:(e,d)=>e==='blend'&&d.blend==='multiply'},
+  {t:'Stelle die Deckkraft einer Ebene auf ungefähr die Hälfte',n:1,hit:(e,d)=>e==='opacity'&&d.v>=.3&&d.v<=.7}]},
+ gradient:{t:'Sonnenuntergang',x:'Ein Abendhimmel mit Sonne und Nebel.',s:[
+  {t:'Male einen Himmel mit einem geraden Verlauf, zum Beispiel von Dunkelblau nach Orange',n:1,hit:(e,d)=>e==='gradient'&&d.type==='linear'&&!d.transp},
+  {t:'Setze eine Sonne mit einem Kreis-Verlauf',n:1,hit:(e,d)=>e==='gradient'&&d.type==='kreis'},
+  {t:'Mache Nebel mit einem Verlauf, der durchsichtig ausläuft',n:1,hit:(e,d)=>e==='gradient'&&d.transp}]},
+ guides:{t:'Genau messen',x:'Das Lineal zeigt Zentimeter. Beim Zeichnen siehst du, wie lang deine Linie ist.',s:[
+  {t:'Zeichne am Lineal eine Linie von genau 5 cm',n:1,hit:(e,d)=>e==='stroke'&&d.ruler&&Math.abs(d.len-5)<=.3},
+  {t:'Zeichne eine Linie von genau 8 cm',n:1,hit:(e,d)=>e==='stroke'&&d.ruler&&Math.abs(d.len-8)<=.3},
+  {t:'Drehe das Lineal schräg und zeichne eine Linie von genau 3 cm',n:1,hit:(e,d)=>{if(!(e==='stroke'&&d.ruler&&Math.abs(d.len-3)<=.3))return false;const a=Math.abs(d.rang)%90;return a>10&&a<80;}},
+  {t:'Schalte Raster und Einrasten ein und zeichne ein Quadrat mit dem Rechteck',n:1,hit:(e,d)=>e==='shape'&&d.shape==='rect'&&d.snap&&d.w>0&&Math.abs(d.w-d.h)<1}]},
+ filters:{t:'Fotolabor',x:'Male zuerst etwas Buntes und verändere es dann mit Filtern.',s:[
+  {t:'Male ein buntes Bild mit 5 verschiedenen Farben',n:5,hit:(e,d,m)=>{if(!isDraw(e,d))return false;m.c=m.c||[];if(m.c.includes(d.color))return false;m.c.push(d.color);return true;}},
+  {t:'Wende «Schwarzweiss» an und mache es mit Rückgängig wieder bunt',n:1,hit:(e,d,m)=>{if(e==='filter'&&d.g){m.sw=true;return false;}return e==='undo'&&m.sw;}},
+  {t:'Drehe den Farbton um mindestens 90° und wende den Filter an',n:1,hit:(e,d)=>e==='filter'&&Math.abs(d.h)>=90},
+  {t:'Mache eine Ebene unscharf: Weichzeichnen mit mindestens 5 px',n:1,hit:(e,d)=>e==='filter'&&d.bl>=5}]},
+ mixer:{t:'Eigene Farben',x:'Mische Farben, die es in der Farbtabelle nicht gibt, und benutze sie.',watch:(e,d,m)=>{if(e==='palsave'){m.sv=m.sv||[];if(!m.sv.includes(d.color))m.sv.push(d.color);}},s:[
+  {t:'Mische 3 eigene Farben und speichere sie bei «Meine Farben»',n:3,hit:(e,d,m)=>{if(e!=='palsave')return false;m.s1=m.s1||[];if(m.s1.includes(d.color))return false;m.s1.push(d.color);return true;}},
+  {t:'Male mit jeder deiner gespeicherten Farben etwas',n:3,hit:(e,d,m)=>{if(!isDraw(e,d)||!m.sv||!m.sv.includes(d.color))return false;m.u=m.u||[];if(m.u.includes(d.color))return false;m.u.push(d.color);return true;}},
+  {t:'Mische ein sehr dunkles und ein sehr helles Blau und male mit beiden',n:2,hit:(e,d,m)=>{if(!isDraw(e,d))return false;const h=hsvOf(d.color);if(h.h<185||h.h>255)return false;const k=h.v<.45&&h.s>.3?'dunkel':(h.v>.85&&h.s<.5&&h.s>.08?'hell':'');if(!k)return false;m.b=m.b||[];if(m.b.includes(k))return false;m.b.push(k);return true;}}]},
+ persp:{t:'Strasse und Schachtel',x:'Zeichne eine Strasse in die Ferne und eine Schachtel über die Ecke.',s:[
+  {t:'1 Fluchtpunkt: Zeichne die beiden Ränder einer Strasse zum Fluchtpunkt',n:2,hit:(e,d)=>(e==='stroke'||e==='shape')&&d.persp&&d.pmode==='1'&&d.pdir==='vp1'},
+  {t:'Zeichne 4 Laternen als senkrechte Linien',n:4,hit:(e,d)=>(e==='stroke'||e==='shape')&&d.persp&&d.pdir==='v'},
+  {t:'2 Fluchtpunkte: Zeichne eine Schachtel mit 4 Linien zu den Fluchtpunkten',n:4,hit:(e,d)=>(e==='stroke'||e==='shape')&&d.persp&&d.pmode==='2'&&(d.pdir==='vp1'||d.pdir==='vp2')}]},
+ pixel:{t:'Pixel-Figur',x:'Erfinde eine kleine Spielfigur aus Pixeln.',s:[
+  {t:'Mache ein neues Bild im Format Pixel 32 oder Pixel 64',n:1,hit:(e,d)=>e==='newdoc'&&d.dw<=64},
+  {t:'Male eine Figur mit dem Pixel-Stift in 3 Farben',n:3,hit:(e,d,m)=>{if(!(e==='stroke'&&d.tool==='pixel'&&d.dw<=128))return false;m.c=m.c||[];if(m.c.includes(d.color))return false;m.c.push(d.color);return true;}},
+  {t:'Fülle den Hintergrund mit «Füllen»',n:1,hit:(e,d)=>e==='fill'&&d.dw<=128},
+  {t:'Speichere dein Pixel-Bild mit «Als Bild speichern»',n:1,hit:(e,d)=>e==='export'&&d.dw<=128}]},
+ timelapse:{t:'Mein Zeitraffer',x:'Zeichne ein kleines Bild und schau zu, wie es entstanden ist.',s:[
+  {t:'Zeichne ein kleines Bild mit mindestens 15 Schritten',n:15,hit:e=>e==='hist'},
+  {t:'Schau den Zeitraffer bis zum Schluss an',n:1,hit:e=>e==='tlend'},
+  {t:'Speichere den Zeitraffer als Film',n:1,hit:e=>e==='tlsave'}]},
+ anim:{t:'Hüpfender Ball',x:'Ein Ball fällt auf den Boden und springt wieder hoch.',s:[
+  {t:'Male auf den Hintergrund (unterste Ebene) einen Boden',n:1,hit:(e,d)=>isDraw(e,d)&&d.anim&&d.li===0},
+  {t:'Zeichne den Ball in mindestens 6 Bildern, jedes Mal an einer anderen Stelle',n:6,hit:(e,d,m)=>{if(!(isDraw(e,d)&&d.anim&&d.li>=1))return false;m.fr=m.fr||[];if(m.fr.includes(d.lid))return false;m.fr.push(d.lid);return true;}},
+  {t:'Spiele deinen Film ab',n:1,hit:(e,d)=>e==='play'&&d.frames>=6},
+  {t:'Speichere ihn als GIF',n:1,hit:e=>e==='gif'}]},
+};
+function qState(id){FS[id]=FS[id]||{};const Q=QUESTS[id];if(!FS[id].q||FS[id].q.c.length!==Q.s.length)FS[id].q={c:Q.s.map(()=>0),m:{}};return FS[id].q;}
+function qDone(id){const q=qState(id);return QUESTS[id].s.filter((st,i)=>q.c[i]>=(st.n||1)).length;}
+function ctxInfo(){const l=curL();return{color:S.color,li:D.cur,lid:l?l.id:0,dw:D.w,dh:D.h,anim:animOn(),frames:Math.max(0,D.layers.length-1),overImg:D.layers.slice(0,D.cur).some(x=>x.img),pmode:S.persp};}
+const ELOG=[];
+function emit(ev,d){d=Object.assign(ctxInfo(),d||{});ELOG.push([ev,d]);if(ELOG.length>60)ELOG.shift();
+  const id=FS._active;if(!id||!QUESTS[id]||isLearned(id))return;const Q=QUESTS[id],q=qState(id);let ch=false;
+  try{if(Q.watch)Q.watch(ev,d,q.m);}catch(e){}
+  Q.s.forEach((st,i)=>{const need=st.n||1;if(q.c[i]>=need)return;let r=false;try{r=st.hit(ev,d,q.m);}catch(e){}if(r){q.c[i]++;ch=true;if(q.c[i]>=need&&qDone(id)<Q.s.length)toast('Schritt geschafft: '+st.t);}});
+  if(ch){if(qDone(id)===Q.s.length){FS[id].learned=true;FS[id].on=true;FS._active=null;COACH={id,done:true};featCount();}saveFS();showCoach();}}
+let COACH=null;
+function startQuest(id){FS[id]=FS[id]||{};FS[id].on=true;FS[id].unlocked=true;qState(id);FS._active=id;saveFS();COACH={id,min:false};showCoach();applyFeats();}
+function showCoach(){const c=$('#coach');if(!COACH){c.classList.add('hidden');return;}const f=FEATS.find(x=>x.id===COACH.id),Q=QUESTS[COACH.id];c.className='';
+  if(COACH.done){c.classList.add('done');c.innerHTML=`<div class="k">Geschafft</div><p>Super! Du hast «${esc(f.n)}» gelernt. Unter «Funktionen» findest du weitere Werkzeuge.</p><div class="cbtn"><button class="btn" id="cOk">Schliessen</button><button class="btn yel" id="cMore">${icon('puzzle',18)}Funktionen</button></div>`;
+    $('#cOk').onclick=()=>{COACH=null;showCoach();};$('#cMore').onclick=()=>{COACH=null;showCoach();openFeat(true);};return;}
+  const q=qState(COACH.id),done=qDone(COACH.id);
+  if(COACH.min){c.classList.add('min');c.innerHTML=`<button class="cpill" id="cExp" data-h="Deine Aufgabe|Klicke, um die Aufgabe wieder gross zu zeigen.">${icon('check',18)}Aufgabe «${esc(Q.t)}»: ${done} von ${Q.s.length}</button>`;$('#cExp').onclick=()=>{COACH.min=false;showCoach();};return;}
+  c.innerHTML=`<div class="k">Aufgabe · ${esc(f.n)} · ${done} von ${Q.s.length}</div><b class="qt">${esc(Q.t)}</b><p>${esc(Q.x)}</p><ol class="qs">${Q.s.map((st,i)=>{const need=st.n||1,ok=q.c[i]>=need;return`<li class="${ok?'ok':''}"><span class="qb">${ok?icon('check',14):''}</span><span>${esc(st.t)}${need>1?` <em>${Math.min(q.c[i],need)}/${need}</em>`:''}</span></li>`;}).join('')}</ol>
+   <div class="cbtn"><button class="btn" id="cMin" data-h="Kleiner|Macht die Aufgabe klein, damit du mehr Platz zum Zeichnen hast.">Kleiner</button><button class="btn" id="cTut" data-h="Tutorial nochmals|Zeigt das Tutorial nochmals.">Tutorial nochmals</button></div>`;
+  $('#cMin').onclick=()=>{COACH.min=true;showCoach();};$('#cTut').onclick=()=>startTutorial(COACH.id);}
+
+/* ---- Codes ---- */
+const CALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function cHash(t){let h=2166136261;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+const CM_=33554432,CA=6155981,CB=1752286;let CAi=1;{let t=0,nt=1,r=CM_,nr=CA;while(nr){const q=Math.floor(r/nr);[t,nt]=[nt,t-q*nt];[r,nr]=[nr,r-q*nr];}CAi=((t%CM_)+CM_)%CM_;}
+const mixC=n=>(n*CA%CM_+CB)%CM_, unmixC=n=>((((n-CB)%CM_+CM_)%CM_)*CAi)%CM_;
+function makeCode(mask,mode){const v=(mask&0xFFFF)+(mode?65536:0);let n=mixC(v*256+(cHash('DrAwL-AL-'+v)&255));let s='';for(let i=0;i<5;i++){s=CALPH[n%32]+s;n=Math.floor(n/32);}return s.slice(0,3)+'-'+s.slice(3);}
+function readCode(str){const t=String(str).toUpperCase().replace(/[^A-Z0-9]/g,'');if(t.length!==5)return null;let n=0;for(const ch of t){const i=CALPH.indexOf(ch);if(i<0)return null;n=n*32+i;}
+  n=unmixC(n);const v=Math.floor(n/256);if((cHash('DrAwL-AL-'+v)&255)!==n%256)return null;const mask=v&0xFFFF,mode=v>>16;if(!mask||mode>1)return null;return{mask,mode};}
+function applyCode(str){const r=readCode(str);if(!r){toast('Dieser Code stimmt nicht. Schau nochmals genau hin.',3000);return false;}const names=[];
+  FEATS.forEach((f,i)=>{if(!(r.mask&(1<<i)))return;FS[f.id]=FS[f.id]||{};FS[f.id].unlocked=true;if(r.mode===1){FS[f.id].learned=true;FS[f.id].on=true;}names.push(f.n);});
+  saveFS();applyFeats();renderFeatMenu();toast((r.mode===1?'Eingeschaltet: ':'Freigeschaltet: ')+names.join(', '),4000);return true;}
+
+/* ---- Lehrperson ---- */
+const PIN_DEF=cHash('pin:7342');
+const pinOk=p=>{let h=PIN_DEF;try{const s=localStorage.getItem('drawl.pin');if(s)h=+s;}catch(e){}return cHash('pin:'+p)===h;};
+function askPin(){$('#modalHost').innerHTML=`<div class="modal"><div class="dlg" style="width:min(380px,100%)"><h2>Lehrperson</h2><p>Gib den PIN für Lehrpersonen ein.</p><input type="password" id="pinIn" class="pin" inputmode="numeric" autocomplete="off"><div class="acts"><button class="btn" id="pNo">Abbrechen</button><button class="btn pri" id="pOk">Öffnen</button></div></div></div>`;
+  const go=()=>{if(pinOk($('#pinIn').value.trim()))teacherDlg();else{toast('Der PIN stimmt nicht.');$('#pinIn').value='';$('#pinIn').focus();}};
+  $('#pOk').onclick=go;$('#pNo').onclick=closeModal;$('#pinIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go();if(e.key==='Escape')closeModal();});setTimeout(()=>$('#pinIn').focus(),30);}
+const TPRE=[['Stufen 1–4',0,4],['5–8',4,8],['9–12',8,12],['13–16',12,16],['Alle',0,16]];
+function teacherDlg(){let sel=new Set(),mode=0;
+  const st=id=>isLearned(id)?'g':(FS[id]&&(FS[id].unlocked||FS[id].q))?'f':'x';
+  const draw=()=>{const mask=[...sel].reduce((a,i)=>a|(1<<i),0);const code=mask?makeCode(mask,mode):'';const link=code?`https://schule-al.github.io/DrAwL/dist/DrAwL.html?code=${code.replace('-','')}`:'';
+   $('#modalHost').innerHTML=`<div class="modal"><div class="dlg wide teach" id="tDlg"><h2>Einstellungen für Lehrpersonen</h2>
+    <h3>Funktionen auf diesem Gerät</h3><p class="hint">Gesperrt: Die Kinder brauchen einen Code. Frei: Die Kinder können das Tutorial und die Aufgabe machen. Gelernt: sofort eingeschaltet, ohne Aufgabe.</p>
+    <div class="tgrid">${FEATS.map((f,i)=>`<div class="trow"><span>${i+1}. ${f.n}${inQuest(f.id)?` <em>Aufgabe ${qDone(f.id)}/${QUESTS[f.id].s.length}</em>`:''}</span><div class="seg3">${[['x','Gesperrt'],['f','Frei'],['g','Gelernt']].map(([k,n])=>`<button data-ts="${f.id}:${k}" class="${st(f.id)===k?'on':''}">${n}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="btnrow"><button class="btn" data-all="x">Alle sperren</button><button class="btn" data-all="f">Alle frei</button><button class="btn" data-all="g">Alle gelernt</button><button class="btn" id="tQr">Aufgaben zurücksetzen</button></div>
+    <label class="chk"><input type="checkbox" id="tFree" ${FS._free?'checked':''}> Freier Modus: Alle Funktionen sind ohne Code lernbar</label>
+    <h3>Code für die Kinder</h3><p class="hint">Wähle Funktionen. Die Kinder geben den Code unter «Funktionen» ein, oder du verschickst den Link.</p>
+    <div class="btnrow">${TPRE.map(([n,a,b],k)=>`<button class="btn" data-pre="${k}">${n}</button>`).join('')}<button class="btn" data-pre="-1">Keine</button></div>
+    <div class="tsel">${FEATS.map((f,i)=>`<label class="chk"><input type="checkbox" data-sel="${i}" ${sel.has(i)?'checked':''}> ${i+1}. ${f.n}</label>`).join('')}</div>
+    <div class="choice c2" id="tMode"><button data-m="0" class="${mode===0?'on':''}">Zum Lernen freischalten<br><small>mit Tutorial und Aufgabe</small></button><button data-m="1" class="${mode===1?'on':''}">Sofort einschalten<br><small>ohne Aufgabe</small></button></div>
+    ${code?`<div class="codebox"><b>${code}</b><span>${link}</span><div class="btnrow"><button class="btn pri" id="tBig">Gross zeigen</button><button class="btn" id="tCopy">Link kopieren</button></div></div>`:'<p class="hint">Noch keine Funktion gewählt.</p>'}
+    <h3>Codes für einzelne Funktionen (zum Lernen)</h3><div class="tcodes">${FEATS.map((f,i)=>`<span>${i+1}. ${f.n}</span><b>${makeCode(1<<i,0)}</b>`).join('')}</div>
+    <h3>PIN ändern</h3><p class="hint">Gilt nur auf diesem Gerät.</p><div class="btnrow"><input type="password" id="tPin" class="pin" placeholder="neuer PIN" inputmode="numeric"><button class="btn" id="tPinOk">Speichern</button></div>
+    <div class="acts"><button class="btn pri" id="tClose2">Fertig</button></div></div></div>`;
+   const D_=$('#tDlg');D_.scrollTop=draw.sc||0;
+   D_.onclick=e=>{draw.sc=D_.scrollTop;const t=e.target.closest('[data-ts]');if(t){const[id,k]=t.dataset.ts.split(':');setState(id,k);draw();return;}
+     const a=e.target.closest('[data-all]');if(a){FEATS.forEach(f=>setState(f.id,a.dataset.all));draw();return;}
+     const p=e.target.closest('[data-pre]');if(p){const k=+p.dataset.pre;sel=new Set();if(k>=0){const[,a0,b0]=TPRE[k];for(let i=a0;i<b0;i++)sel.add(i);}draw();return;}
+     const m=e.target.closest('[data-m]');if(m){mode=+m.dataset.m;draw();return;}
+     if(e.target.closest('#tQr')){FEATS.forEach(f=>{if(FS[f.id]&&!FS[f.id].learned)delete FS[f.id].q;});FS._active=null;COACH=null;showCoach();saveFS();draw();toast('Angefangene Aufgaben zurückgesetzt');return;}
+     if(e.target.closest('#tBig')){bigCode(code,[...sel].map(i=>FEATS[i].n),mode);return;}
+     if(e.target.closest('#tCopy')){(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast('Link kopiert')).catch(()=>toast(link,6000));return;}
+     if(e.target.closest('#tPinOk')){const v=$('#tPin').value.trim();if(v.length<4){toast('Der PIN braucht mindestens 4 Zeichen.');return;}try{localStorage.setItem('drawl.pin',String(cHash('pin:'+v)));toast('PIN geändert');}catch(err){}return;}
+     if(e.target.closest('#tClose2')){closeModal();renderFeatMenu();}};
+   D_.addEventListener('change',e=>{draw.sc=D_.scrollTop;if(e.target.id==='tFree'){FS._free=e.target.checked;saveFS();applyFeats();return;}const s_=e.target.dataset.sel;if(s_!==undefined){e.target.checked?sel.add(+s_):sel.delete(+s_);draw();}});
+   D_.addEventListener('keydown',e=>e.stopPropagation());};
+  draw.sc=0;draw();}
+function setState(id,k){if(k==='x'){FS[id]={};if(FS._active===id){FS._active=null;COACH=null;showCoach();}}else if(k==='f'){FS[id]={...(FS[id]||{}),unlocked:true,learned:false};if(!FS[id].q)FS[id].on=false;}else FS[id]={...(FS[id]||{}),unlocked:true,learned:true,on:true};
+  if(k==='g'&&FS._active===id){FS._active=null;COACH=null;showCoach();}saveFS();applyFeats();}
+function bigCode(code,names,mode){const h=$('#modalHost');const old=h.innerHTML;h.insertAdjacentHTML('beforeend',`<div class="modal big" id="mBig"><div class="dlg"><div class="tut-kick">${mode?'Sofort einschalten':'Zum Lernen freischalten'}</div><div class="bigcode">${code}</div><p>${names.map(esc).join(' · ')}</p><p class="hint">In DrAwL oben auf «Funktionen» klicken und den Code eingeben.</p><div class="acts"><button class="btn pri" id="bigX">Schliessen</button></div></div></div>`);
+  $('#bigX').onclick=()=>$('#mBig').remove();}
+
+/* =====================================================================
    Start
    ===================================================================== */
 (async function init(){ensureGuides();renderMyPal();updGuides();renderTools();renderRecent();syncMixer();setColor(S.color,false);applyFeats();updUndo();updAnim();
   let d=null;try{d=await IDB.get('aktuell');}catch(e){}
   if(d&&d.layers&&d.layers.length){await loadDoc(d);$('#saveState').textContent='Weiter am letzten Bild';try{const t=await IDB.get('zeitraffer');if(t&&t.frames&&t.frames.length){clearTimeout(TL.t);TL.frames=t.frames;TL.w=t.w;TL.h=t.h;TL.dirty=false;}}catch(e){}}else{newDoc(1600,1000,'weiss');$('#saveState').textContent=' ';}
   requestAnimationFrame(()=>{resizeView();fit();});
-  window.DrAwL={TL,A,D,S,F,FS,FEATS,setTool,setFeat,startTutorial,undo,redo,toDoc:(x,y)=>({sx:V.x+x*V.z,sy:V.y+y*V.z}),V,HIST};
+  if(FS._active&&QUESTS[FS._active]&&!isLearned(FS._active)){COACH={id:FS._active,min:true};showCoach();}
+  try{const u=new URL(location.href);const c=u.searchParams.get('code');if(c){applyCode(c);u.searchParams.delete('code');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}}catch(e){}
+  window.DrAwL={ELOG,makeCode,readCode,QUESTS,qState,TL,A,D,S,F,FS,FEATS,setTool,setFeat,startTutorial,undo,redo,toDoc:(x,y)=>({sx:V.x+x*V.z,sy:V.y+y*V.z}),V,HIST};
 })();
 </script>
 </body>

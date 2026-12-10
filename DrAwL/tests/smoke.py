@@ -15,7 +15,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 1366, 'height': 768})
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
     pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
-    pg.goto(APP)
+    pg.goto(APP); pg.evaluate("localStorage.clear();indexedDB.deleteDatabase('DrAwL');localStorage.setItem('drawl.funktionen',JSON.stringify({_free:true}))"); pg.goto(APP)
     pg.wait_for_timeout(1200)
 
     def doc2scr(x, y):
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(tempfile.gettempdir(),'s4_sym.png'))
 
     # alle einschalten
-    pg.click('#featBtn'); pg.click('#fmAll'); pg.keyboard.press('Escape'); pg.mouse.click(5, 300)
+    pg.evaluate("DrAwL.FEATS.forEach(f=>{DrAwL.FS[f.id]={unlocked:true,learned:true,on:true}});DrAwL.FS._active=null;DrAwL.setFeat('brushes',true)")
     print('Funktionen:', pg.inner_text('#featCnt'))
     pg.click('[data-sym="aus"]')
     for i, br in enumerate(['bleistift', 'filzstift', 'kalligrafie', 'kreide', 'spray', 'sterne', 'wasser']):

@@ -1,5 +1,17 @@
 # Änderungen
 
+## Alpha 0.3 – 10.12.2026
+**Neu**
+- **Aufgaben nach jedem Tutorial** (3–5 Minuten, 3–4 Schritte). DrAwL hakt jeden Schritt selbst ab. Erst wenn alles geschafft ist, gilt die Funktion als gelernt. Beispiele: Linien von genau 5 cm und 8 cm am Lineal, zwei Kreise auf zwei Ebenen mit «Multiplizieren», drei eigene Farben mischen und benutzen, ein hüpfender Ball im Daumenkino.
+- **Codes:** Funktionen sind am Anfang gesperrt. Die Kinder schalten sie unter «Funktionen» mit einem Code frei (zum Lernen oder sofort eingeschaltet). Ein Code kann mehrere Funktionen enthalten und auch als Link verschickt werden (`?code=…`).
+- **Lehrperson** (mit PIN): jede Funktion auf Gesperrt, Frei oder Gelernt stellen, Codes erstellen und gross am Beamer zeigen, freier Modus ohne Codes, angefangene Aufgaben zurücksetzen, PIN ändern.
+- Das Lineal zeigt Zentimeter, und beim Zeichnen erscheint die Länge der Linie.
+
+**Geändert**
+- Die Aufgaben-Karte klappt beim Zeichnen automatisch klein und lässt sich wieder aufklappen.
+- Striche am Lineal laufen genau an der Linealkante.
+- «Alle einschalten» ist jetzt im Bereich für Lehrpersonen.
+
 ## Alpha 0.2 – 10.12.2026
 **Neu**
 - 8 weitere Funktionen (Stufen 9–16), je mit Tutorial und Aufgabe:
