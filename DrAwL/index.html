@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DrAwL – Zeichnen und neue Werkzeuge dazulernen</title>
+<meta name="description" content="Ein Zeichenprogramm für Schulkinder. Läuft im Browser, ohne Installation. Entwickelt am Schulhaus Altstetterstrasse, Zürich.">
+<meta property="og:title" content="DrAwL">
+<meta property="og:description" content="Zeichnen mit Ebenen und neue Werkzeuge mit Tutorials dazulernen – direkt im Browser.">
+<meta property="og:image" content="https://schule-al.github.io/DrAwL/docs/bilder/titelbild.jpg">
+<link rel="icon" href="docs/bilder/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--ink:#231c33;--soft:#6b6380;--line:#ece3d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.hero img{width:130px;height:130px}
+h1{font-size:clamp(38px,6vw,58px);font-weight:600;margin:0;line-height:1.05}
+.lead{font-size:20px;color:var(--soft);margin:6px 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;border-radius:14px;padding:12px 22px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+a.btn.pri{background:#ffd23f;border-color:#ffd23f}
+.ver{font-size:14px;color:var(--soft);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 26px}
+.steps div{border-radius:16px;padding:14px 16px;font-weight:500}
+.steps span{display:block;font-size:14px;font-weight:400;opacity:.85}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 6px 20px rgba(35,28,51,.06)}
+figure img{width:100%;border-radius:10px;display:block}
+figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-top:22px}
+.card h2{font-size:21px;font-weight:600;margin:0 0 6px}
+.card ul,.card ol{margin:6px 0;padding-left:22px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="docs/bilder/logo.svg" alt="DrAwL-Logo">
+    <div>
+      <h1>DrAwL</h1>
+      <p class="lead">Zeichnen mit Ebenen – und neue Werkzeuge mit kurzen Tutorials dazulernen.</p>
+      <div class="btns">
+        <a class="btn pri" href="dist/DrAwL.html">App öffnen</a>
+        <a class="btn" href="dist/DrAwL.html" download>Herunterladen</a>
+      </div>
+      <div class="ver" id="ver">Version wird geladen …</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div style="background:#e3edff">1 · Einfach starten<span>Pinsel, Radierer, Füllen, Formen, Ebenen</span></div>
+    <div style="background:#efe7ff">2 · Funktion lernen<span>kurzes Tutorial im Menü «Funktionen»</span></div>
+    <div style="background:#dcf5ea">3 · Aufgabe lösen<span>DrAwL merkt, wenn es geschafft ist</span></div>
+    <div style="background:#fff1d6">4 · Speichern<span>als DrAwL-Datei oder als Bild</span></div>
+  </div>
+  <div class="shots">
+    <figure><img src="docs/bilder/start.png" alt="DrAwL am Anfang"><figcaption>Am Anfang: nur die wichtigsten Werkzeuge</figcaption></figure>
+    <figure><img src="docs/bilder/zeichnen.png" alt="Zeichnen mit Funktionen"><figcaption>Später: Pinselspitzen, Spiegeln, Formen, Text und mehr</figcaption></figure>
+    <figure><img src="docs/bilder/funktionen.png" alt="Funktionen-Menü"><figcaption>Acht Funktionen in Stufen, jede ein- und ausschaltbar</figcaption></figure>
+    <figure><img src="docs/bilder/hilfe.png" alt="Hilfe-Modus"><figcaption>Der Hilfe-Modus erklärt jeden Knopf</figcaption></figure>
+  </div>
+  <div class="card">
+    <h2>Funktionen zum Dazulernen</h2>
+    <ol>
+      <li><b>Pinsel-Sammlung:</b> Bleistift, Filzstift, Kalligrafie, Kreide, Spraydose, Sterne, Wasserfarbe</li>
+      <li><b>Spiegeln:</b> Schmetterlinge, Mandalas und Kaleidoskop</li>
+      <li><b>Ruhige Hand:</b> glatte Linien statt zittriger Striche</li>
+      <li><b>Mehr Formen:</b> Dreieck, Stern, Pfeil, Herz, Vieleck – auch gefüllt</li>
+      <li><b>Auswählen und Verschieben:</b> verschieben, vergrössern, spiegeln, stempeln</li>
+      <li><b>Bilder einfügen:</b> Fotos zum Abzeichnen oder für Collagen</li>
+      <li><b>Text</b> in sechs Schriften</li>
+      <li><b>Ebenen für Profis:</b> Deckkraft, Mischmodus, Transparenz sperren</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Gut zu wissen</h2>
+    <ul>
+      <li>Am besten in <b>Chrome oder Edge</b> öffnen. Keine Installation, kein Konto. Mit Stift auf dem Tablet wird der Strich dicker, je fester man drückt.</li>
+      <li>DrAwL sichert das Bild automatisch im Browser. Am Ende der Lektion trotzdem <b>als Datei speichern</b> (.drawl), z.B. in OneDrive.</li>
+      <li>Die gelernten Funktionen merkt sich der Browser. Lehrpersonen können im Menü «Alle einschalten» oder «Zurück zum Anfang» wählen.</li>
+      <li>Frei nutzbar für Schulen (CC BY-NC 4.0).</li>
+    </ul>
+  </div>
+  <footer>Entwickelt am Schulhaus Altstetterstrasse, Zürich · <a href="../">Alle Apps</a></footer>
+</main>
+<script>
+fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?'Aktuelle Version: '+m[1]:'';}).catch(()=>{document.getElementById('ver').textContent='';});
+</script>
+</body>
+</html>
