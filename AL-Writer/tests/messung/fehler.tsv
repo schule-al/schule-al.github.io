@@ -1,0 +1,128 @@
+# Kategorie | Satz mit Fehler | falsches Wort | richtig
+# Selbst zusammengestellt nach typischen Fehlerkategorien in Kindertexten (Gross/klein, Doppelkonsonanz, Dehnung, Auslaut, Umlaut …).
+gross-klein|Der hund bellt laut.|hund|Hund
+gross-klein|Wir gingen in den wald.|wald|Wald
+gross-klein|Meine mutter kocht Suppe.|mutter|Mutter
+gross-klein|Ich habe keine zeit.|zeit|Zeit
+gross-klein|Die freiheit ist wichtig.|freiheit|Freiheit
+gross-klein|Er las die zeitung.|zeitung|Zeitung
+gross-klein|Wir Spielen im Garten.|Spielen|spielen
+gross-klein|Das Wetter ist Schön.|Schön|schön
+gross-klein|Der Ball ist sehr Gross.|Gross|gross
+gross-klein|Am Morgen Gingen wir los.|Gingen|gingen
+gross-klein|Er Rannte nach Hause.|Rannte|rannte
+gross-klein|Das essen war fein.|essen|Essen
+gross-klein|Beim spielen fiel ich hin.|spielen|Spielen
+gross-klein|Plötzlich hörte ich etwas komisches.|komisches|Komisches
+doppelkonsonant|Wir schwimen im See.|schwimen|schwimmen
+doppelkonsonant|Der Ball ist im Zimer.|Zimer|Zimmer
+doppelkonsonant|Er komt morgen.|komt|kommt
+doppelkonsonant|Ich kan das nicht.|kan|kann
+doppelkonsonant|Die Sone scheint.|Sone|Sonne
+doppelkonsonant|Wir haten viel Spass.|haten|hatten
+doppelkonsonant|Das Wasser ist nas.|nas|nass
+doppelkonsonant|Er rante schnell.|rante|rannte
+doppelkonsonant|Wir trefen uns morgen.|trefen|treffen
+doppelkonsonant|Die Kinder spilen.|spilen|spielen
+doppelkonsonant|Er nahm den Löfel.|Löfel|Löffel
+ck-k|Der Zuker ist süss.|Zuker|Zucker
+ck-k|Er hat einen Ruksack.|Ruksack|Rucksack
+ck-k|Die Gloke läutet.|Gloke|Glocke
+ck-k|Wir paken die Koffer.|paken|packen
+ck-k|Das ist ein Stük Brot.|Stük|Stück
+tz-z|Die Kaze schläft.|Kaze|Katze
+tz-z|Er sizt auf dem Stuhl.|sizt|sitzt
+tz-z|Das ist ein Wiz.|Wiz|Witz
+tz-z|Wir puzen die Zähne.|puzen|putzen
+tz-z|Er hat eine Mütze und eine Mutze.|Mutze|Mütze
+ie-i|Wir giengen nach Hause.|giengen|gingen
+ie-i|Das Tir ist gross.|Tir|Tier
+ie-i|Er libt seinen Hund.|libt|liebt
+ie-i|Wir haben vir Katzen.|vir|vier
+ie-i|Ich schrib einen Brief.|schrib|schrieb
+ie-i|Er gieng in die Schule.|gieng|ging
+dehnung-h|Er fährt mit dem Ziehl.|Ziehl|Ziel
+dehnung-h|Ich habe keine Ur.|Ur|Uhr
+dehnung-h|Das ist eine schöne Zal.|Zal|Zahl
+dehnung-h|Er färt mit dem Velo.|färt|fährt
+dehnung-h|Wir wonen in Zürich.|wonen|wohnen
+dehnung-h|Ich nehme ein Bohnbon.|Bohnbon|Bonbon
+auslaut|Der Hunt bellt.|Hunt|Hund
+auslaut|Wir gingen in den Walt.|Walt|Wald
+auslaut|Er ist ein guter Freunt.|Freunt|Freund
+auslaut|Das Pferd ist im Stal.|Stal|Stall
+auslaut|Am Abent schliefen wir.|Abent|Abend
+auslaut|Das Kint weint.|Kint|Kind
+auslaut|Der Berk ist hoch.|Berk|Berg
+auslaut|Er hat ein Bilt gemalt.|Bilt|Bild
+auslaut|Ich bin lustik.|lustik|lustig
+auslaut|Er ist fröhlig.|fröhlig|fröhlich
+umlaut|Die Beume sind grün.|Beume|Bäume
+umlaut|Er hat zwei Hende.|Hende|Hände
+umlaut|Die Meuse sind klein.|Meuse|Mäuse
+umlaut|Er feld hin.|feld|fällt
+umlaut|Das Mädchen lechelt.|lechelt|lächelt
+v-f-w|Ich habe es fergessen.|fergessen|vergessen
+v-f-w|Wir haben einen Fogel gesehen.|Fogel|Vogel
+v-f-w|Er ist forne.|forne|vorne
+v-f-w|Das ist ein Wase.|Wase|Vase
+v-f-w|Mein Fater arbeitet.|Fater|Vater
+s-ss|Das war ein grosser Spas.|Spas|Spass
+s-ss|Er has das Essen.|has|hass
+s-ss|Wir müsen gehen.|müsen|müssen
+s-ss|Er wuste es nicht.|wuste|wusste
+s-ss|Das Glass ist voll.|Glass|Glas
+getrennt-zusammen|Er hatte garnicht gefragt.|garnicht|gar nicht
+getrennt-zusammen|Wir kamen aufeinmal an.|aufeinmal|auf einmal
+getrennt-zusammen|Wieviel kostet das?|Wieviel|Wie viel
+getrennt-zusammen|Wir gingen zu erst nach Hause.|zu erst|zuerst
+das-dass|Ich glaube das er kommt.|das|dass
+das-dass|Er sagte, das es regnet.|das|dass
+das-dass|Ich hoffe, das du kommst.|das|dass
+das-dass|Das Buch, dass ich lese, ist spannend.|dass|das
+aehnlich|Wir sind seid gestern hier.|seid|seit
+aehnlich|Ihr seit sehr nett.|seit|seid
+aehnlich|Er hatte fiel Glück.|fiel|viel
+aehnlich|Er viel hin.|viel|fiel
+aehnlich|Ich sah in gestern.|in|ihn
+aehnlich|Das ist war.|war|wahr
+mundart|Ich bin hüt müde.|hüt|heute
+mundart|Er isch gross.|isch|ist
+mundart|Das hät er gesagt.|hät|hat
+fremdwort|Wir assen Spagetti.|Spagetti|Spaghetti
+fremdwort|Ich esse Jogurt.|Jogurt|Joghurt
+fremdwort|Wir spielten Kompjuter.|Kompjuter|Computer
+fremdwort|Er trinkt einen Kakao mit Krem.|Krem|Creme
+fremdwort|Ich habe ein neues Händi.|Händi|Handy
+verbform|Er rennte nach Hause.|rennte|rannte
+verbform|Wir gehten in den Wald.|gehten|gingen
+verbform|Er schreibte einen Brief.|schreibte|schrieb
+verbform|Sie singte ein Lied.|singte|sang
+verbform|Er hat das Auto gekauft und ist gegeht.|gegeht|gegangen
+person|Wir ging nach Hause.|ging|gingen
+person|Du geht zu weit.|geht|gehst
+person|Ich spielt mit dem Ball.|spielt|spiele
+person|Er spielen im Garten.|spielen|spielt
+person|Ihr kommt morgen und wir geht auch.|geht|gehen
+person|Dann gingen ich nach Hause.|gingen|ging
+fall|Ich spielte mit den Hund.|den|dem
+fall|Für dem Kind kaufte ich ein Geschenk.|dem|das
+fall|Er kam mit sein Freund.|sein|seinem
+fall|Wir gingen ohne den Mutter.|den|die
+fall|Er wartete auf den Bus mit seine Schwester.|seine|seiner
+fall|Ich fuhr mit mein Velo.|mein|meinem
+kongruenz|Der Katze schläft.|Der|Die
+kongruenz|Ich sah das Hund.|das|den
+kongruenz|Wir haben ein Katze.|ein|eine
+kongruenz|Er hat ein grossen Hund.|grossen|grossen
+kongruenz|Mit einem grosse Hund ging er spazieren.|grosse|grossen
+kongruenz|Die kleine Kind spielt.|Die|Das
+komma|Ich bleibe drin weil es regnet.|weil|, weil
+komma|Er sagte dass er kommt.|dass|, dass
+komma|Wenn es regnet bleiben wir drin.|regnet|regnet,
+komma|Ich ging in den Laden um Brot zu kaufen.|um|, um
+komma|Er kam nicht obwohl er versprochen hatte.|obwohl|, obwohl
+vergleich|Er ist grösser wie ich.|wie|als
+vergleich|Das ist schneller wie ein Auto.|wie|als
+apostroph|Tim's Velo ist kaputt.|Tim's|Tims
+apostroph|Lea's Mutter ist nett.|Lea's|Leas

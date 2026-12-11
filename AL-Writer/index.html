@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-Writer – Schreiben mit Kompetenzen</title>
+<meta name="description" content="Eine schlichte Schreib-App im Schreibmaschinen-Stil für die 4. bis 6. Klasse: Textformen mit Checkliste, Rechtschreibhilfe offline, 74 Schreibkompetenzen und eine Lehrer-App. Läuft im Browser, ohne Installation.">
+<meta property="og:title" content="AL-Writer">
+<meta property="og:description" content="Schreiben im Schreibmaschinen-Stil, mit Rechtschreibhilfe, Zielen und einer App für die Lehrperson.">
+<meta property="og:image" content="https://schule-al.github.io/AL-Writer/docs/bilder/schreiben.jpg">
+<link rel="icon" href="docs/bilder/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--ink:#231c33;--soft:#6b6380;--line:#ece3d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.hero img{width:130px;height:130px}
+h1{font-size:clamp(38px,6vw,58px);font-weight:600;margin:0;line-height:1.05}
+.lead{font-size:20px;color:var(--soft);margin:6px 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;border-radius:14px;padding:12px 22px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+a.btn.pri{background:#f2b705;border-color:#f2b705}
+.ver{font-size:14px;color:var(--soft);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 26px}
+.steps div{border-radius:16px;padding:14px 16px;font-weight:500}
+.steps span{display:block;font-size:14px;font-weight:400;opacity:.85}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 6px 20px rgba(35,28,51,.06)}
+figure img{width:100%;border-radius:10px;display:block}
+figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-top:22px}
+.card h2{font-size:21px;font-weight:600;margin:0 0 6px}
+.card ul,.card ol{margin:6px 0;padding-left:22px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="docs/bilder/logo.svg" alt="AL-Writer-Logo">
+    <div>
+      <h1>AL-Writer</h1>
+      <p class="lead">Schreiben im Schreibmaschinen-Stil – mit Textformen, Rechtschreibhilfe ohne Internet und Zielen, die die Lehrperson setzt.</p>
+      <div class="btns">
+        <a class="btn pri" href="dist/AL-Writer.html">App öffnen</a>
+        <a class="btn" href="dist/AL-Writer-Lehrperson.html">Lehrer-App öffnen</a>
+        <a class="btn" href="dist/AL-Writer.html" download>Herunterladen</a>
+        <a class="btn" href="https://github.com/schule-al/schule-al.github.io/tree/main/AL-Writer">Quellcode</a>
+      </div>
+      <p class="ver">Version <span id="ver">Alpha 0.1</span> · <a href="CHANGELOG.md">Änderungen</a> · ab 4. Klasse · Chrome oder Edge</p>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div style="background:#fff3c4">1. Textform wählen<span>Rechts erscheint die Checkliste: Einleitung, Höhepunkt, Schluss …</span></div>
+    <div style="background:#e4f1e8">2. Schreiben<span>Hilfen nach Wunsch: Rechtschreibung, Synonyme, Adjektive, Regeln.</span></div>
+    <div style="background:#ece4f4">3. Zufrieden?<span>Ein Klick prüft still 74 Kompetenzen. Sterne für die Ziele.</span></div>
+    <div style="background:#f8e3da">4. Verbinden<span>Mit dem Code der Lehrperson. Verschlüsselt, ohne Texte.</span></div>
+  </div>
+
+  <div class="shots">
+    <figure><img src="docs/bilder/schreiben.jpg" alt="Schreibseite mit Checkliste und Ziel-Kärtchen" loading="lazy"><figcaption>Schreiben mit Checkliste rechts und Ziel-Kärtchen unten links</figcaption></figure>
+    <figure><img src="docs/bilder/tipp.jpg" alt="Tipp zu einem Grammatikfehler" loading="lazy"><figcaption>Tipps erscheinen erst beim Darüberfahren, zuerst als Hilfe zur Selbsthilfe</figcaption></figure>
+    <figure><img src="docs/bilder/verlauf.jpg" alt="Verlauf als Zeitleiste" loading="lazy"><figcaption>Verlauf: von der Erstellung bis jetzt durch den Text scrollen</figcaption></figure>
+    <figure><img src="docs/bilder/hilfen.jpg" alt="Menü mit den Hilfen" loading="lazy"><figcaption>Alle Hilfen sind sichtbar, gesperrte mit Schloss</figcaption></figure>
+    <figure><img src="docs/bilder/lehrer-klasse.jpg" alt="Lehrer-App mit der Klasse" loading="lazy"><figcaption>Lehrer-App: wer verbunden ist, was neu geschafft ist</figcaption></figure>
+    <figure><img src="docs/bilder/lehrer-kind.jpg" alt="Ein Kind in der Lehrer-App" loading="lazy"><figcaption>Ein Kind: Texte in Zahlen (Lesbarkeit) und Stand pro Kompetenz</figcaption></figure>
+    <figure><img src="docs/bilder/lehrer-raster.jpg" alt="Übersicht nach dem Zürcher Textanalyseraster" loading="lazy"><figcaption>Übersicht nach Bereichen A–D oder nach dem Zürcher Textanalyseraster</figcaption></figure>
+    <figure><img src="docs/bilder/lehrer-hilfen.jpg" alt="Hilfen freigeben oder sperren" loading="lazy"><figcaption>Hilfen für die Klasse oder einzelne Kinder freigeben oder sperren</figcaption></figure>
+  </div>
+
+  <div class="card">
+    <h2>So läuft eine Lektion</h2>
+    <ol>
+      <li>Die Kinder öffnen <b>AL-Writer.html</b>. Beim ersten Mal geben sie ihren Vornamen ein und legen ihre Datei fest (z. B. in OneDrive).</li>
+      <li>Sie wählen eine Textform und schreiben. Unten links stehen ihre 1 bis 2 Ziele, zum Beispiel «Ich schreibe alle Nomen gross».</li>
+      <li>Ist ein Text fertig, tippen sie auf <b>«Ich bin mit meinem Text zufrieden»</b>. Die App prüft still alle Kompetenzen und zeigt nur die Ziele mit Sternen.</li>
+      <li>Am Ende der Lektion öffnen Sie <b>AL-Writer-Lehrperson.html</b>. Die Kinder tippen auf «Mit Lehrperson verbinden» und geben den Code ein.</li>
+      <li>In der Lehrer-App sehen Sie den Stand und setzen neue Ziele. Diese kommen beim nächsten Verbinden zum Kind.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Datenschutz</h2>
+    <ul>
+      <li>Die Texte bleiben auf dem Gerät des Kindes. Übertragen werden nur Name, Ziele, der Stand pro Kompetenz und Kennzahlen pro Text (Wortzahl, Satzlänge, Lesbarkeit).</li>
+      <li>Die Verbindung ist Ende-zu-Ende verschlüsselt. Der Verbindungsdienst sieht keine Namen.</li>
+      <li>Die Kinder-Datei «AL-Writer Name.alw» ist nicht verschlüsselt und gehört in den persönlichen Speicher des Kindes.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Gut zu wissen</h2>
+    <ul>
+      <li>Die Rechtschreib- und Grammatikprüfung läuft ganz ohne Internet. Sie kann sich irren; die Kinder sollen ihren Text immer auch selbst lesen.</li>
+      <li>Nur das Verbinden mit der Lehrer-App braucht Internet.</li>
+      <li>Alpha-Version: Es kann noch Fehler geben. Neue Versionen erscheinen hier mit Änderungsliste.</li>
+      <li>Frei nutzbar für Schulen (CC BY-NC 4.0). Wörterbücher und Daten von anderen behalten ihre Lizenz: <a href="LIZENZEN.md">Lizenzen</a>.</li>
+    </ul>
+  </div>
+  <footer>Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich · <a href="https://schule-al.github.io/">Alle Apps</a></footer>
+</main>
+<script>
+fetch('CHANGELOG.md').then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/^##\s+((?:Alpha|Beta)\s+\d+\.\d+(?:\.\d+)?)/m);if(m)document.getElementById('ver').textContent=m[1];}).catch(()=>{});
+</script>
+</body>
+</html>

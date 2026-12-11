@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AL-Writer Lehrperson</title>
+<meta name="description" content="Übersicht für Lehrpersonen zum AL-Writer: Kinder verbinden sich mit einem Code und übermitteln ihren Stand bei den Schreibkompetenzen. Die Lehrperson setzt Lernziele.">
+<link rel="icon" href="data:,">
+<style>
+/*{{SCHRIFTEN}}*/
+/*{{CSS}}*/
+</style>
+</head>
+<body class="lehrer">
+
+<header class="lp-kopf">
+  <div class="lp-marke">AL-Writer<small>Lehrperson · %%VERSION%%</small></div>
+  <div class="lp-code-box">
+    <span class="lp-code-label">Code für die Kinder</span>
+    <span class="lp-code" id="lp-code">-----</span>
+    <span class="lp-verb" id="lp-verb"><i></i><span>startet …</span></span>
+    <span class="lp-fp-kopf" title="Fingerabdruck des Schlüssels dieser Lehrer-App. Die Kinder sehen ihn nach dem Verbinden.">Schlüssel <b id="lp-fp-kopf">…</b></span>
+  </div>
+  <nav class="lp-tabs" role="tablist">
+    <button role="tab" data-tab="klasse" aria-selected="true">Klasse</button>
+    <button role="tab" data-tab="matrix" aria-selected="false">Übersicht</button>
+    <button role="tab" data-tab="kompetenzen" aria-selected="false">Kompetenzen</button>
+    <button role="tab" data-tab="daten" aria-selected="false">Daten</button>
+  </nav>
+</header>
+
+<main class="lp-haupt">
+  <section id="tab-klasse" class="lp-tab"></section>
+  <section id="tab-matrix" class="lp-tab" hidden></section>
+  <section id="tab-kompetenzen" class="lp-tab" hidden></section>
+  <section id="tab-daten" class="lp-tab" hidden></section>
+</main>
+
+<!--{{SKRIPTE}}-->
+</body>
+</html>

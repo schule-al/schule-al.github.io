@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lektor – Testseite</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 860px; margin: 30px auto; padding: 0 16px; color: #1d1b18; background: #f5eedc; }
+  h1 { margin-bottom: 4px; }
+  textarea { width: 100%; font: 22px/1.6 'Courier New', monospace; padding: 10px; border: 2px solid #1d1b18; background: #fffdf6; }
+  .zeile { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0; font-size: 15px; }
+  pre { background: #fff; padding: 10px; font-size: 13px; overflow: auto; max-height: 300px; border: 1px solid #ccc; }
+  li { margin-bottom: 4px; } .fehler { color: #b3261e; } .hinweis { color: #8a6500; }
+</style>
+</head>
+<body>
+<h1>Lektor</h1>
+<p>Offline-Prüfung für Deutsch (Schweiz). Schreib etwas ins Feld. Klicke auf Markierungen für Vorschläge.</p>
+<div class="zeile">
+  <label>Mindestens Wörter pro Satz <input id="min" type="number" value="4" min="0" style="width:60px"></label>
+  <label>Höchstens Sätze <input id="max" type="number" value="0" min="0" style="width:60px"> (0 = egal)</label>
+  <span id="status">Wörterbuch lädt …</span>
+</div>
+<textarea id="feld" rows="5">der hund rante über den Schulhausplatz weil er die Katze sah
+Ich glaube das er morgen kommt. «Komm mit» sagte Lio.</textarea>
+<ul id="liste"></ul>
+<details><summary>Ergebnis als JSON</summary><pre id="json"></pre></details>
+<script src="lektor.js"></script>
+<script>
+  Lektor.start().then(function (lektor) {
+    document.getElementById('status').textContent = 'bereit';
+    var feld = lektor.verbinde(document.getElementById('feld'), {
+      optionen: function () {
+        return { minWoerter: +document.getElementById('min').value, maxSaetze: +document.getElementById('max').value };
+      },
+      beiErgebnis: function (r) {
+        document.getElementById('liste').innerHTML = r.meldungen.map(function (m) {
+          return '<li class="' + m.stufe + '">' + (m.stufe === 'fehler' ? 'Fehler: ' : 'Hinweis: ') + Lektor.esc(m.text) +
+            (m.wort ? ' <b>' + Lektor.esc(m.wort) + '</b>' : '') + '</li>';
+        }).join('') || '<li>Keine Meldungen.</li>';
+        document.getElementById('json').textContent = JSON.stringify(r, null, 2);
+      },
+      beiName: function (wort) { console.log('Name erlaubt:', wort); }
+    });
+    ['min', 'max'].forEach(function (id) { document.getElementById(id).onchange = function () { feld.pruefeJetzt(); }; });
+    feld.pruefeJetzt();
+  });
+</script>
+</body>
+</html>

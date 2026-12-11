@@ -1,0 +1,655 @@
+/* AL-Writer Lehrperson – Klassenübersicht. Kinder verbinden sich mit dem Code und senden ihren Kompetenzstand.
+   Gespeichert wird nur im Browser dieses Geräts (und als Export-Datei). Es werden keine Texte empfangen. */
+(function () {
+  'use strict';
+  var W = window.W, K = W.katalog;
+  var P = 'alwriter-lp.';
+  var ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var STATUS_NAME = { erreicht: 'Geschafft', unterwegs: 'Unterwegs', offen: 'Noch offen' };
+
+  function lies(k, std) { try { var v = localStorage.getItem(P + k); return v ? JSON.parse(v) : std; } catch (e) { return std; } }
+  function schreib(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); return true; } catch (e) { W.meldung('Speicher voll. Bitte Daten exportieren.'); return false; } }
+  function kinder() { return lies('kinder', {}); }
+  function kinderSpeichern(k) { schreib('kinder', k); }
+  function logbuch() { return lies('log', []); }
+  function neuerCode() { var c = ''; for (var i = 0; i < 5; i++) c += ZEICHEN.charAt(Math.floor(Math.random() * ZEICHEN.length)); return c; }
+  function code() { var c = lies('code', null); if (!c) { c = neuerCode(); schreib('code', c); } return c; }
+  function zeit(t) {
+    if (!t) return 'noch nie';
+    var d = new Date(t), h = new Date(), uhr = d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+    if (d.toDateString() === h.toDateString()) return 'heute, ' + uhr;
+    var g = new Date(h); g.setDate(h.getDate() - 1);
+    if (d.toDateString() === g.toDateString()) return 'gestern, ' + uhr;
+    return d.toLocaleDateString('de-CH', { day: 'numeric', month: 'short', year: d.getFullYear() === h.getFullYear() ? undefined : 'numeric' }) + ', ' + uhr;
+  }
+  function heute(t) { return t && new Date(t).toDateString() === new Date().toDateString(); }
+  var ERG = { g: 'geklappt', t: 'teilweise', n: 'noch nicht', k: 'kam nicht vor' };
+  function punkte(v) { return '<span class="verlauf">' + String(v || '').split('').map(function (c) { return '<i class="v-' + ({ g: 'geklappt', t: 'teilweise', n: 'nicht', k: 'keine' }[c] || 'keine') + '" title="' + (ERG[c] || '') + '"></i>'; }).join('') + '</span>'; }
+  function esc(s) { return W.esc(s); }
+
+  // ---------- Dialog ----------
+  function dialog(html, knoepfe, beiOffen, breit) {
+    var s = W.el('div', { class: 'schleier' });
+    var d = W.el('div', { class: 'dialog' + (breit ? ' dialog-breit' : ''), role: 'dialog', 'aria-modal': 'true' }, html);
+    var leiste = W.el('div', { class: 'dialog-knoepfe' });
+    function zu() { s.remove(); document.removeEventListener('keydown', taste, true); }
+    function taste(e) { if (e.key === 'Escape') { e.stopPropagation(); zu(); } }
+    (knoepfe || [{ text: 'OK' }]).forEach(function (k) {
+      var b = W.el('button', { class: 'knopf' + (k.leise ? ' leise' : '') }, esc(k.text));
+      b.addEventListener('click', function () { var r = k.fn ? k.fn(d) : null; if (r !== false) zu(); });
+      leiste.appendChild(b);
+    });
+    d.appendChild(leiste); s.appendChild(d);
+    s.addEventListener('mousedown', function (e) { if (e.target === s) zu(); });
+    document.body.appendChild(s);
+    document.addEventListener('keydown', taste, true);
+    if (beiOffen) beiOffen(d);
+    return { zu: zu, el: d };
+  }
+
+  // ---------- Daten eines Kindes ----------
+  function stand(kind, id) {
+    var k = (kind.kompetenzen || {})[id] || { s: 'offen', t: 0, g: 0, v: '' };
+    var aus = kind.ausstehend && kind.ausstehend.status && kind.ausstehend.status[id];
+    return { s: k.s, t: k.t, g: k.g, v: k.v, st: k.st || 0, w: !!k.w, z: !!k.z, aus: aus };
+  }
+  var STERN = '<svg viewBox="0 0 24 24"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+  function sterne(s) {
+    if (s.s !== 'erreicht' && !s.z) return '';
+    var h = ''; for (var i = 0; i < 5; i++) h += '<i class="' + (i < s.st ? 'voll' : '') + '">' + STERN + '</i>';
+    return '<span class="zk-sterne' + (s.z ? ' grau' : '') + '" title="' + s.st + ' von 5 Sternen' + (s.z ? ' (grau: zurückgesetzt)' : '') + '">' + h + '</span>';
+  }
+  function zaehle(kind) {
+    var z = { erreicht: 0, unterwegs: 0, offen: 0 };
+    K.liste.forEach(function (k) { z[stand(kind, k.id).s]++; });
+    return z;
+  }
+  /* Ziele der Lehrperson, die als naechstes gelten (ausstehend oder schon beim Kind) */
+  function lpZiele(kind) {
+    if (kind.ausstehend && kind.ausstehend.lernziele) return kind.ausstehend.lernziele.slice();
+    return (kind.lernziele || []).filter(function (z) { return z.von === 'lp'; }).map(function (z) { return z.id; });
+  }
+  function zielCode(ids) { return ids.join('+'); }
+
+  /* Daten vom Kind aufnehmen (Verbindung oder Datei) */
+  function aufnehmen(d, quelle, geraet) {
+    if (!d || !d.id) return null;
+    var alle = kinder(), k = alle[d.id] || { id: d.id, zuerst: Date.now(), verbindungen: 0, verlauf: [] };
+    if (geraet && !k.geraet) k.geraet = geraet;
+    var vorher = {};
+    Object.keys(k.kompetenzen || {}).forEach(function (id) { if (k.kompetenzen[id].s === 'erreicht') vorher[id] = 1; });
+    var komp = {}, alt = k.kompetenzen || {};
+    (d.kompetenzen || []).forEach(function (x) { if (K.nachId[x.id]) komp[x.id] = { s: x.s, t: x.t, g: x.g, v: x.v, st: x.st || 0, w: x.w || 0, z: x.z || 0 }; });
+    var neu = Object.keys(komp).filter(function (id) { return komp[id].s === 'erreicht' && !vorher[id]; });
+    var hinweise = Object.keys(komp).filter(function (id) { return komp[id].w && !(alt[id] && alt[id].w); });
+    var zurueck = Object.keys(komp).filter(function (id) { return komp[id].z && komp[id].s !== 'erreicht' && vorher[id]; });
+    var ersteVerbindung = !k.kompetenzen;
+    k.name = d.name || k.name || '?';
+    k.kompetenzen = komp;
+    k.lernziele = (d.lernziele || []).map(function (z) { return { id: z.id, von: z.von }; });
+    k.anzahlTexte = d.anzahlTexte || 0;
+    if (d.texte) k.texte = d.texte.filter(function (t) { return t && t.m; }).slice(-40).map(function (t) { return { d: t.d, s: t.s, m: t.m }; });
+    k.zuletzt = Date.now();
+    k.verbindungen = (k.verbindungen || 0) + (quelle === 'verbindung' ? 1 : 0);
+    k.neu = ersteVerbindung ? [] : neu;
+    k.neuHinweise = ersteVerbindung ? [] : hinweise;
+    k.neuZurueck = ersteVerbindung ? [] : zurueck;
+    k.neuAm = Date.now();
+    k.verlauf = (k.verlauf || []).concat([{ zeit: Date.now(), erreicht: Object.keys(komp).filter(function (id) { return komp[id].s === 'erreicht'; }).length, neu: neu, texte: k.anzahlTexte }]).slice(-60);
+    alle[d.id] = k;
+    kinderSpeichern(alle);
+    var log = logbuch(); log.push({ zeit: Date.now(), id: d.id, name: k.name, neu: ersteVerbindung ? [] : neu, hinweise: k.neuHinweise, zurueck: k.neuZurueck, erste: ersteVerbindung, quelle: quelle });
+    schreib('log', log.slice(-300));
+    return k;
+  }
+  // ---------- Hilfen freigeben oder sperren ----------
+  function klassenHilfen() { return lies('hilfen', {}); }
+  /* Gilt fuer dieses Kind: Ausnahme beim Kind, sonst Einstellung der Klasse. true = frei */
+  function hilfenFuer(id) {
+    var k = kinder()[id] || {}, kl = klassenHilfen(), r = {};
+    K.hilfen.forEach(function (h) { r[h.id] = k.hilfen && typeof k.hilfen[h.id] === 'boolean' ? k.hilfen[h.id] : kl[h.id] !== false; });
+    return r;
+  }
+  function hilfenDialog() {
+    var dl = dialog('<div id="hd"></div>', [{ text: 'Schliessen' }]);
+    var box = W.$('#hd', dl.el);
+    function zeichne() {
+      var kl = klassenHilfen();
+      box.innerHTML = '<h2>Hilfen für die Klasse</h2><p>Die Kinder sehen alle Hilfen im Menü. Gesperrte Hilfen erscheinen mit einem Schloss und lassen sich nicht einschalten. ' +
+        'Die Einstellung kommt beim nächsten Verbinden zu jedem Kind. Ausnahmen für einzelne Kinder stellen Sie beim Kind ein.</p>' +
+        '<div class="hilfen-liste">' + K.hilfen.map(function (h) {
+          var frei = kl[h.id] !== false;
+          return '<div class="hilfe-zeile"><div><b>' + esc(h.name) + '</b><span>' + esc(h.text) + '</span></div>' +
+            '<div class="frei-wahl" role="group" aria-label="' + esc(h.name) + '"><button data-h="' + h.id + '" data-w="1" aria-pressed="' + frei + '">Frei</button><button data-h="' + h.id + '" data-w="0" aria-pressed="' + !frei + '">Gesperrt</button></div></div>';
+        }).join('') + '</div>';
+      W.$$('[data-h]', box).forEach(function (b) {
+        b.addEventListener('click', function () { var kl2 = klassenHilfen(); if (b.getAttribute('data-w') === '1') delete kl2[b.getAttribute('data-h')]; else kl2[b.getAttribute('data-h')] = false; schreib('hilfen', kl2); zeichne(); zeichneAlles(); });
+      });
+    }
+    zeichne();
+  }
+  function hilfenKind(k) {
+    var kl = klassenHilfen(), jetzt = hilfenFuer(k.id), gesendet = k.hilfenGesendet;
+    var offen = gesendet && K.hilfen.some(function (h) { return gesendet[h.id] !== jetzt[h.id]; });
+    return '<div class="kd-hilfen"><h3>Hilfen</h3><div class="hilfen-liste">' + K.hilfen.map(function (h) {
+      var w = k.hilfen && typeof k.hilfen[h.id] === 'boolean' ? (k.hilfen[h.id] ? 'frei' : 'gesperrt') : 'klasse';
+      return '<div class="hilfe-zeile"><div><b>' + esc(h.name) + '</b></div><select data-kh="' + h.id + '">' +
+        '<option value="klasse"' + (w === 'klasse' ? ' selected' : '') + '>Wie die Klasse (' + (kl[h.id] === false ? 'gesperrt' : 'frei') + ')</option>' +
+        '<option value="frei"' + (w === 'frei' ? ' selected' : '') + '>Frei</option><option value="gesperrt"' + (w === 'gesperrt' ? ' selected' : '') + '>Gesperrt</option></select></div>';
+    }).join('') + '</div><p class="klein-grau">' + (offen || !gesendet ? 'Änderungen kommen beim nächsten Verbinden zum Kind.' : 'So ist es beim Kind eingestellt (seit dem letzten Verbinden).') + '</p></div>';
+  }
+
+  function antwortFuer(id) {
+    var k = kinder()[id];
+    var a = { typ: 'antwort', lehrperson: lies('lpName', ''), hilfen: hilfenFuer(id) };
+    if (k && k.ausstehend) {
+      if (k.ausstehend.lernziele) a.lernziele = k.ausstehend.lernziele;
+      if (k.ausstehend.status && Object.keys(k.ausstehend.status).length) a.status = k.ausstehend.status;
+    }
+    return a;
+  }
+  function zugestellt(id, antwort) {
+    var alle = kinder(), k = alle[id];
+    if (k && antwort.hilfen) { k.hilfenGesendet = antwort.hilfen; kinderSpeichern(alle); }
+    if (!k || !k.ausstehend) return;
+    if (antwort.lernziele) {
+      // Ziele des Kindes wie beim Kind berechnen (Lehrperson zuerst, eigene danach, max. 2)
+      k.lernziele = antwort.lernziele.length ? antwort.lernziele.map(function (id) { return { id: id, von: 'lp' }; }).slice(0, 2)
+        : (k.lernziele || []).filter(function (z) { return z.von === 'auto'; });
+    }
+    if (antwort.status) Object.keys(antwort.status).forEach(function (id) {
+      var st = antwort.status[id];
+      k.kompetenzen[id] = k.kompetenzen[id] || { s: 'offen', t: 0, g: 0, v: '' };
+      if (st === 'erreicht') k.kompetenzen[id].s = 'erreicht';
+      else if (st === 'offen') { k.kompetenzen[id].s = k.kompetenzen[id].t ? 'unterwegs' : 'offen'; k.kompetenzen[id].z = k.kompetenzen[id].st ? 1 : 0; k.kompetenzen[id].w = 0; }
+      k.lpStatus = k.lpStatus || {}; k.lpStatus[id] = st;
+    });
+    delete k.ausstehend;
+    k.zugestellt = Date.now();
+    kinderSpeichern(alle);
+  }
+
+  // ---------- Verbindung (PeerJS) ----------
+  var peer = null, verbStatus = 'start', neuVerbindenTimer = null;
+  function zeigeVerb(s, text) {
+    verbStatus = s;
+    var e = W.$('#lp-verb'); e.className = 'lp-verb ' + s;
+    W.$('span', e).textContent = text;
+  }
+  /* Schlüssel der Lehrer-App: Nur mit dem privaten Teil kann man lesen, was die Kinder schicken.
+     Er bleibt auf diesem Gerät und kommt verschlüsselt in die Sicherungsdatei. */
+  var lpPaar = null, lpFp = '';
+  function lpSchluessel() {
+    if (lpPaar) return Promise.resolve(lpPaar);
+    return W.sicher.paarAusSpeicher(function () { return lies('schluessel', null); }, function (x) { schreib('schluessel', x); })
+      .then(function (p) { lpPaar = p; return W.sicher.oeffentlich(p); })
+      .then(function (pub) { return W.sicher.fingerabdruck(pub); })
+      .then(function (fp) { lpFp = fp; ['#lp-fp', '#lp-fp-kopf'].forEach(function (q) { var e = W.$(q); if (e) e.textContent = fp; }); return lpPaar; });
+  }
+  function starteVerbindung() {
+    if (typeof window.Peer !== 'function') { zeigeVerb('aus', 'Verbindung nicht verfügbar'); return; }
+    if (!W.sicher || !W.sicher.verfuegbar()) { zeigeVerb('fehler', 'Dieser Browser kann nicht verschlüsseln. Bitte Chrome oder Edge verwenden.'); return; }
+    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+    zeigeVerb('start', 'verbindet …');
+    var c = code();
+    W.$('#lp-code').textContent = c;
+    Promise.all([lpSchluessel(), W.sicher.raumId(c)]).then(function (r) { verbinde(r[1], c); });
+  }
+  function verbinde(raum, c) {
+    peer = new window.Peer(raum);
+    peer.on('open', function () { zeigeVerb('bereit', 'bereit – verschlüsselt'); });
+    peer.on('connection', function (conn) {
+      var kanal = null, kindId = null, sk = null, antwort = null;
+      function fehler(text) { try { conn.send({ typ: 'fehler', text: text }); } catch (e) {} setTimeout(function () { try { conn.close(); } catch (e) {} }, 500); }
+      conn.on('data', function (d) {
+        if (!d || typeof d !== 'object') return;
+        // Ältere Fassungen schickten den Namen unverschlüsselt: nicht annehmen
+        if (d.typ === 'hallo' && d.daten) return fehler('Bitte die neue Fassung des AL-Writers verwenden. Diese überträgt verschlüsselt.');
+        if (d.typ === 'hallo' && d.v === 2 && !kanal && typeof d.ek === 'string' && typeof d.sk === 'string') {
+          sk = d.sk;
+          W.sicher.neuesPaar().then(function (ein) {
+            return Promise.all([W.sicher.oeffentlich(ein), W.sicher.oeffentlich(lpPaar)]).then(function (k) {
+              conn.send({ typ: 'hallo-lp', v: 2, et: k[0], st: k[1] });
+              return W.sicher.sitzung('lp', c, { ein: ein, ger: lpPaar }, { ein: d.ek, ger: d.sk });
+            });
+          }).then(function (k) { kanal = k; }).catch(function () { fehler('Die verschlüsselte Verbindung hat nicht geklappt.'); });
+          return;
+        }
+        if (d.typ === 'geheim' && kanal) {
+          kanal.auf(d).then(function (x) {
+            if (x.typ === 'daten' && x.daten) {
+              var bekannt = kinder()[x.daten.id];
+              if (bekannt && bekannt.geraet && bekannt.geraet !== sk) {
+                protokolliere({ zeit: Date.now(), id: x.daten.id, name: bekannt.name, abgelehnt: true });
+                zeichneAlles();
+                return kanal.zu({ typ: 'abgelehnt', text: 'Die Lehrer-App kennt dieses Gerät noch nicht. Deine Lehrperson muss es zuerst zulassen.' }).then(function (m) { conn.send(m); });
+              }
+              var kk = aufnehmen(x.daten, 'verbindung', sk);
+              if (!kk) return;
+              kindId = kk.id; antwort = antwortFuer(kindId);
+              W.meldung(kk.name + ' ist verbunden' + (kk.neu && kk.neu.length ? ' – neu geschafft: ' + kk.neu.length : ''));
+              zeichneAlles();
+              return kanal.zu(antwort).then(function (m) { conn.send(m); });
+            }
+            if (x.typ === 'danke' && kindId) { zugestellt(kindId, antwort || {}); zeichneAlles(); }
+          }).catch(function () { /* nicht entschlüsselbar: falscher Code oder fremde Nachricht – nichts annehmen */ });
+        }
+      });
+    });
+    peer.on('disconnected', function () {
+      zeigeVerb('start', 'Verbindung unterbrochen, verbindet neu …');
+      clearTimeout(neuVerbindenTimer);
+      neuVerbindenTimer = setTimeout(function () { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 2000);
+    });
+    peer.on('error', function (e) {
+      var t = e && e.type;
+      if (t === 'unavailable-id') zeigeVerb('fehler', 'Code ist schon in Gebrauch. Ist die App zweimal offen?');
+      else if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') {
+        zeigeVerb('fehler', 'Keine Internetverbindung. Neuer Versuch …');
+        clearTimeout(neuVerbindenTimer);
+        neuVerbindenTimer = setTimeout(starteVerbindung, 8000);
+      } else if (t !== 'peer-unavailable') zeigeVerb('fehler', 'Verbindungsfehler (' + t + ')');
+    });
+  }
+  function protokolliere(eintrag) { var log = logbuch(); log.push(eintrag); schreib('log', log.slice(-300)); }
+
+  // ---------- Tabs ----------
+  var aktiverTab = 'klasse';
+  function tab(name) {
+    aktiverTab = name;
+    W.$$('.lp-tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
+    W.$$('.lp-tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + name; });
+    zeichneAlles();
+  }
+  function zeichneAlles() {
+    if (aktiverTab === 'klasse') zeichneKlasse();
+    if (aktiverTab === 'matrix') zeichneMatrix();
+    if (aktiverTab === 'kompetenzen') zeichneKompetenzen();
+    if (aktiverTab === 'daten') zeichneDaten();
+  }
+
+  // ---------- Ordnung: Bereiche A–D oder Zuercher Textanalyseraster ----------
+  var ordnung = lies('ordnung', 'bereiche');
+  function gruppen() {
+    if (ordnung === 'raster') return K.raster.gruppen.map(function (g) { return { id: g.id, name: g.name, titel: g.id + ' ' + g.name, farbe: g.farbe, ids: g.ids, unter: g.fach }; });
+    return K.bereiche.map(function (b) { return { id: b.id, name: b.name, titel: b.id + ' ' + b.name, farbe: b.farbe, ids: K.liste.filter(function (k) { return k.b === b.id; }).map(function (k) { return k.id; }) }; });
+  }
+  function ordnungsSchalter() {
+    return '<div class="ordnung-wahl" role="group" aria-label="Ordnen nach"><button data-ord="bereiche" aria-pressed="' + (ordnung === 'bereiche') + '">Bereiche A–D</button>' +
+      '<button data-ord="raster" aria-pressed="' + (ordnung === 'raster') + '" title="Gliederung nach dem Zürcher Textanalyseraster (Nussbaumer und Sieber)">Zürcher Raster</button></div>';
+  }
+  function bindeOrdnung(box, neu) {
+    W.$$('[data-ord]', box).forEach(function (b) { b.addEventListener('click', function () { ordnung = b.getAttribute('data-ord'); schreib('ordnung', ordnung); matrixBereich = gruppen()[0].id; neu(); }); });
+  }
+  function rasterKopf(g) {
+    var t = K.raster.teile.filter(function (x) { return x.id === (K.raster.gruppen.filter(function (y) { return y.id === g.id; })[0] || {}).teil; })[0];
+    return t ? '<small class="raster-teil" style="--bf:' + t.farbe + '">' + t.id + ' ' + esc(t.name) + '</small>' : '';
+  }
+
+  // ---------- Textmasse und Lesbarkeit (Raster 0) ----------
+  function masseHtml(k) {
+    var t = (k.texte || []).filter(function (x) { return x.m; });
+    if (!t.length) return '<div class="kd-masse"><h3>Texte in Zahlen</h3><p class="klein-grau">Noch keine Kennzahlen. Sie kommen ab dem nächsten Text, mit dem das Kind zufrieden ist (neue Fassung des AL-Writers).</p></div>';
+    var M = K.raster.masse, sorte = function (id) { var x = K.textsorten.filter(function (s) { return s.id === id; })[0]; return x ? x.name : id; };
+    function mittel(l, key) { var v = l.map(function (x) { return x.m[key]; }).filter(function (x) { return typeof x === 'number'; }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; }
+    var h = '<div class="kd-masse"><h3>Texte in Zahlen <small>Zürcher Raster 0, Bezugsgrössen, und Lesbarkeit</small></h3>' +
+      '<p class="klein-grau">Pro Text nur Kennzahlen, nie der Text selbst. Fahren Sie über eine Spalte für die Erklärung.</p>';
+    if (t.length >= 4) {
+      var n = Math.min(3, Math.floor(t.length / 2)), a = t.slice(0, n), b = t.slice(-n);
+      h += '<div class="masse-vergleich">' + M.map(function (m) {
+        var x = mittel(a, m.k), y = mittel(b, m.k); if (x == null || y == null) return '';
+        return '<span title="' + esc(m.text) + '"><b>' + esc(m.name) + '</b> ' + (Math.round(x * 10) / 10) + ' → ' + (Math.round(y * 10) / 10) + '</span>';
+      }).join('') + '<small>Durchschnitt der ersten ' + n + ' und der letzten ' + n + ' Texte</small></div>';
+    }
+    h += '<div class="masse-rahmen"><table class="kd-tabelle masse"><thead><tr><th>Datum</th><th>Textform</th>' + M.map(function (m) { return '<th title="' + esc(m.raster + ': ' + m.text) + '">' + esc(m.name) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      t.slice().reverse().map(function (x) {
+        return '<tr><td>' + new Date(x.d).toLocaleDateString('de-CH') + '</td><td>' + esc(sorte(x.s)) + '</td>' + M.map(function (m) { var v = x.m[m.k]; return '<td>' + (v == null ? '–' : v + (m.k === 'mv' || m.k === 'sel' ? ' %' : '')) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div></div>';
+    return h;
+  }
+
+  // ---------- Klasse ----------
+  var sortierung = lies('sort', 'name');
+  function sortiert() {
+    var alle = kinder(), l = Object.keys(alle).map(function (id) { return alle[id]; });
+    if (sortierung === 'zuletzt') l.sort(function (a, b) { return (b.zuletzt || 0) - (a.zuletzt || 0); });
+    else l.sort(function (a, b) { return (a.name || '').localeCompare(b.name || '', 'de'); });
+    return l;
+  }
+  function zielChips(k) {
+    var aus = k.ausstehend && k.ausstehend.lernziele;
+    var h = (k.lernziele || []).map(function (z) {
+      var kk = K.nachId[z.id], b = kk ? K.bereich(kk.b) : null;
+      return '<span class="chip' + (z.von === 'lp' ? ' lp' : ' auto') + '" style="--bf:' + (b ? b.farbe : '#555') + '" title="' + esc(kk ? kk.lp : z.id) + '">' + z.id + ' ' + esc(kk ? kk.kind : '') + ' <small>' + (z.von === 'lp' ? '(LP)' : '(automatisch)') + '</small></span>';
+    }).join('');
+    if (!(k.lernziele || []).length) h = '<span class="chip leer">noch kein Ziel</span>';
+    if (aus) h += '<span class="chip neu" title="Wird beim nächsten Verbinden übertragen">als Nächstes: ' + (aus.length ? aus.join(', ') : 'automatisch') + '</span>';
+    return h;
+  }
+  function zeichneKlasse() {
+    var box = W.$('#tab-klasse'), l = sortiert();
+    var heuteN = l.filter(function (k) { return heute(k.zuletzt); }).length;
+    var h = '<div class="lp-leiste"><div><b>' + l.length + (l.length === 1 ? ' Kind' : ' Kinder') + '</b> · heute verbunden: ' + heuteN + '</div>' +
+      '<div class="lp-leiste-r"><label>Sortieren <select id="sort"><option value="name"' + (sortierung === 'name' ? ' selected' : '') + '>nach Name</option><option value="zuletzt"' + (sortierung === 'zuletzt' ? ' selected' : '') + '>zuletzt verbunden</option></select></label>' +
+      '<button class="knopf klein" id="hilfen-knopf">Hilfen freigeben</button><button class="knopf klein" id="mehrere">Ziel für mehrere Kinder</button></div></div>';
+    if (!l.length) {
+      h += '<div class="lp-leer"><h2>Noch keine Kinder</h2><p>Die Kinder öffnen den AL-Writer, tippen auf <b>«Mit Lehrperson verbinden»</b> und geben diesen Code ein:</p><p class="lp-code gross">' + esc(code()) + '</p>' +
+        '<p>Dann erscheinen sie hier. Übermittelt werden nur Name, Ziele und der Stand bei den Kompetenzen, keine Texte.</p></div>';
+      box.innerHTML = h; bindeKlasse(box); return;
+    }
+    h += '<div class="kinder">';
+    l.forEach(function (k) {
+      var z = zaehle(k), neuH = heute(k.neuAm) && k.neu && k.neu.length;
+      h += '<article class="kind-karte' + (heute(k.zuletzt) ? ' heute' : '') + '" data-id="' + esc(k.id) + '"><button class="kk-oeffnen">' +
+        '<div class="kind-kopf"><b>' + esc(k.name) + '</b><span>' + zeit(k.zuletzt) + '</span></div>' +
+        '<div class="kind-balken" title="' + z.erreicht + ' geschafft, ' + z.unterwegs + ' unterwegs, ' + z.offen + ' noch offen"><i class="b-e" style="width:' + (100 * z.erreicht / K.liste.length) + '%"></i><i class="b-u" style="width:' + (100 * z.unterwegs / K.liste.length) + '%"></i></div>' +
+        '<div class="kind-zahlen">' + z.erreicht + ' geschafft · ' + z.unterwegs + ' unterwegs · ' + (k.anzahlTexte || 0) + (k.anzahlTexte === 1 ? ' Text' : ' Texte') + '</div>' +
+        '<div class="kind-ziele">' + zielChips(k) + '</div>' +
+        (neuH ? '<div class="kind-neu">Neu geschafft: ' + k.neu.map(function (id) { return '<b>' + id + '</b> ' + esc(K.nachId[id] ? K.nachId[id].kind : ''); }).join(', ') + '</div>' : '') +
+        (heute(k.neuAm) && (k.neuHinweise || []).length ? '<div class="kind-hinweis">Hinweis (einmal nicht geklappt): ' + k.neuHinweise.map(function (id) { return '<b>' + id + '</b>'; }).join(', ') + '</div>' : '') +
+        (heute(k.neuAm) && (k.neuZurueck || []).length ? '<div class="kind-zurueck">Zurückgesetzt: ' + k.neuZurueck.map(function (id) { return '<b>' + id + '</b> ' + esc(K.nachId[id] ? K.nachId[id].kind : ''); }).join(', ') + '</div>' : '') +
+        '</button></article>';
+    });
+    h += '</div>';
+    var log = logbuch().filter(function (x) { return heute(x.zeit); }).reverse();
+    if (log.length) {
+      h += '<h3 class="lp-h3">Heute</h3><ul class="logbuch">' + log.slice(0, 40).map(function (x) {
+        if (x.abgelehnt) return '<li class="abgelehnt"><span>' + new Date(x.zeit).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + esc(x.name) + '</b>: Daten von einem unbekannten Gerät abgelehnt. Wenn das Kind ein neues Gerät hat: bei «' + esc(x.name) + '» auf «Neues Gerät zulassen» tippen.</li>';
+        return '<li><span>' + new Date(x.zeit).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + esc(x.name) + '</b> ' + (x.quelle === 'datei' ? 'Datei eingelesen' : 'verbunden') +
+          (x.erste ? ' (zum ersten Mal)' : '') + (x.neu && x.neu.length ? ' – neu geschafft: ' + x.neu.map(function (id) { return id + ' ' + esc(K.nachId[id] ? K.nachId[id].kind : ''); }).join(', ') : '') +
+          (x.hinweise && x.hinweise.length ? ' – Hinweis: ' + x.hinweise.join(', ') : '') + (x.zurueck && x.zurueck.length ? ' – zurückgesetzt: ' + x.zurueck.join(', ') : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    box.innerHTML = h;
+    bindeKlasse(box);
+  }
+  function bindeKlasse(box) {
+    var s = W.$('#sort', box); if (s) s.addEventListener('change', function () { sortierung = s.value; schreib('sort', sortierung); zeichneKlasse(); });
+    var m = W.$('#mehrere', box); if (m) m.addEventListener('click', function () { mehrereKinder(); });
+    var hk = W.$('#hilfen-knopf', box); if (hk) hk.addEventListener('click', hilfenDialog);
+    W.$$('.kind-karte', box).forEach(function (a) { W.$('button', a).addEventListener('click', function () { kindDetail(a.getAttribute('data-id')); }); });
+  }
+
+  // ---------- Kind im Detail ----------
+  function optionenKompetenzen(gewaehlt, leerText) {
+    return '<option value="">' + esc(leerText || '–') + '</option>' + K.bereiche.map(function (b) {
+      return '<optgroup label="' + b.id + ' ' + esc(b.name) + '">' + K.liste.filter(function (k) { return k.b === b.id; }).map(function (k) {
+        return '<option value="' + k.id + '"' + (k.id === gewaehlt ? ' selected' : '') + '>' + k.id + ' ' + esc(k.lp) + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
+  }
+  function kindDetail(id) {
+    var k = kinder()[id]; if (!k) return;
+    var dl = dialog('<div id="kd"></div>', [
+      { text: 'Neues Gerät zulassen', leise: true, fn: function () {
+        if (!confirmDialog('Beim nächsten Verbinden ein neues Gerät für «' + k.name + '» annehmen? Nur nötig, wenn das Kind auf einem anderen Gerät ohne seine Datei schreibt.')) return false;
+        var a = kinder(); if (a[id]) { delete a[id].geraet; kinderSpeichern(a); } W.meldung('Das nächste Gerät von ' + k.name + ' wird angenommen.');
+      } },
+      { text: 'Kind entfernen', leise: true, fn: function () { if (!confirmDialog('«' + k.name + '» und alle gespeicherten Angaben zu diesem Kind entfernen?')) return false; var a = kinder(); delete a[id]; kinderSpeichern(a); zeichneAlles(); } },
+      { text: 'Schliessen' }
+    ], null, true);
+    var box = W.$('#kd', dl.el), offenB = {};
+    function zeichne() {
+      k = kinder()[id];
+      var z = zaehle(k), lz = lpZiele(k);
+      var h = '<h2>' + esc(k.name) + '</h2><p class="kd-meta">Zuletzt verbunden: ' + zeit(k.zuletzt) + ' · ' + (k.anzahlTexte || 0) + (k.anzahlTexte === 1 ? ' Text' : ' Texte') + ' ausgewertet · ' +
+        z.erreicht + ' geschafft, ' + z.unterwegs + ' unterwegs, ' + z.offen + ' noch offen</p>';
+      h += '<div class="kd-ziele"><h3>Ziele</h3><div class="kind-ziele">' + zielChips(k) + '</div>' +
+        '<div class="kd-setzen"><span>Ziele der Lehrperson. Leer lassen: Das Programm wählt automatisch ein Ziel.</span>' +
+        '<select id="z1">' + optionenKompetenzen(lz[0], '– automatisch –') + '</select><select id="z2">' + optionenKompetenzen(lz[1], '– kein zweites –') + '</select>' +
+        '<button class="knopf klein" id="z-setzen">Übernehmen</button></div>' +
+        '<p class="klein-grau">Die Ziele kommen beim nächsten Verbinden zum Kind und stehen dort als Kärtchen unten links. Ohne Internet kann das Kind diesen Ziel-Code eingeben: <b class="code-klein">' + esc(zielCode(lz) || '–') + '</b></p></div>';
+      h += hilfenKind(k);
+      if (k.neu && k.neu.length) h += '<p class="kind-neu">Beim letzten Verbinden neu geschafft: ' + k.neu.map(function (x) { return '<b>' + x + '</b> ' + esc(K.nachId[x] ? K.nachId[x].lp : ''); }).join(', ') + '</p>';
+      if ((k.verlauf || []).length > 1) {
+        h += '<div class="kd-entwicklung"><h3>Entwicklung</h3><div class="kd-kurve">' + k.verlauf.slice(-24).map(function (v) {
+          return '<i style="height:' + Math.max(4, 100 * v.erreicht / K.liste.length) + '%" title="' + zeit(v.zeit) + ': ' + v.erreicht + ' geschafft' + (v.neu && v.neu.length ? ', neu: ' + v.neu.join(', ') : '') + '"></i>';
+        }).join('') + '</div><p class="klein-grau">Geschaffte Kompetenzen bei den letzten Verbindungen (Balken antippen oder darüberfahren für Details).</p></div>';
+      }
+      h += masseHtml(k);
+      h += '<div class="kd-ordnung"><h3>Kompetenzen</h3>' + ordnungsSchalter() + '</div>';
+      var letzterTeil = null;
+      gruppen().forEach(function (b) {
+        var l = b.ids.map(function (id) { return K.nachId[id]; });
+        var zb = { erreicht: 0, unterwegs: 0, offen: 0 }; l.forEach(function (x) { zb[stand(k, x.id).s]++; });
+        if (ordnung === 'raster') {
+          var g = K.raster.gruppen.filter(function (y) { return y.id === b.id; })[0];
+          if (g.teil !== letzterTeil) { var tt = K.raster.teile.filter(function (x) { return x.id === g.teil; })[0]; h += '<h4 class="raster-titel" style="--bf:' + tt.farbe + '">' + tt.id + ' ' + esc(tt.name) + ' <small>' + esc(tt.text) + '</small></h4>'; letzterTeil = g.teil; }
+        }
+        var offen = offenB[b.id] !== undefined ? offenB[b.id] : ordnung !== 'raster';
+        h += '<details class="kd-bereich"' + (offen ? ' open' : '') + ' data-b="' + b.id + '" style="--bf:' + b.farbe + '"><summary><b>' + esc(b.titel) + '</b>' + (b.unter ? ' <small class="klein-grau">' + esc(b.unter) + '</small>' : '') + ' <span>' + zb.erreicht + ' geschafft · ' + zb.unterwegs + ' unterwegs · ' + zb.offen + ' offen</span></summary>' +
+          '<table class="kd-tabelle"><thead><tr><th>Nr.</th><th>Kompetenz</th><th>Stand</th><th>Texte</th><th>Verlauf</th><th></th></tr></thead><tbody>';
+        l.forEach(function (x) {
+          var s = stand(k, x.id), istZ = (k.lernziele || []).some(function (y) { return y.id === x.id; }), lpS = (k.lpStatus || {})[x.id];
+          h += '<tr class="st-' + s.s + (istZ ? ' ist-ziel' : '') + '"><td class="ue-nr">' + x.id + '</td><td><b>' + esc(x.lp) + '</b><br><span class="klein-grau">Kärtchen: ' + esc(x.ich) + '</span></td>' +
+            '<td><span class="st-punkt st-' + s.s + '"></span>' + STATUS_NAME[s.s] + ' ' + sterne(s) + (s.w ? '<br><small class="hinweis">Hinweis: im letzten Text nicht geklappt</small>' : '') + (s.z && s.s !== 'erreicht' ? '<br><small class="hinweis">zurückgesetzt</small>' : '') + (lpS && lpS !== 'auto' ? ' <small>(von Ihnen gesetzt)</small>' : '') + (s.aus ? '<br><small class="neu">als Nächstes: ' + ({ erreicht: 'geschafft', offen: 'zurücksetzen', auto: 'automatisch' }[s.aus]) + '</small>' : '') + '</td>' +
+            '<td>' + (s.t ? s.g + ' von ' + s.t : '–') + '</td><td>' + punkte(s.v) + '</td>' +
+            '<td class="kd-akt"><select data-st="' + x.id + '" title="Stand von Hand setzen"><option value="">Stand …</option><option value="erreicht">als geschafft setzen</option><option value="offen">zurücksetzen</option><option value="auto">automatisch</option></select>' +
+            (istZ ? '' : '<button class="knopf klein leise" data-ziel="' + x.id + '">Ziel</button>') + '</td></tr>';
+        });
+        h += '</tbody></table></details>';
+      });
+      if (ordnung === 'raster') { var t3 = K.raster.teile.filter(function (x) { return x.id === 'B3'; })[0]; h += '<h4 class="raster-titel" style="--bf:' + t3.farbe + '">B3 ' + esc(t3.name) + ' <small>' + esc(t3.text) + '</small></h4>'; }
+      box.innerHTML = h;
+      bindeOrdnung(box, zeichne);
+      W.$('#z-setzen', box).addEventListener('click', function () {
+        var ids = [W.$('#z1', box).value, W.$('#z2', box).value].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+        setzeZiele(id, ids); zeichne(); zeichneAlles();
+        W.meldung('Wird beim nächsten Verbinden übertragen');
+      });
+      W.$$('[data-kh]', box).forEach(function (s) {
+        s.addEventListener('change', function () {
+          var a = kinder(), kk = a[id]; kk.hilfen = kk.hilfen || {};
+          if (s.value === 'klasse') delete kk.hilfen[s.getAttribute('data-kh')]; else kk.hilfen[s.getAttribute('data-kh')] = s.value === 'frei';
+          kinderSpeichern(a); zeichne(); W.meldung('Wird beim nächsten Verbinden übertragen');
+        });
+      });
+      W.$$('[data-ziel]', box).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var ids = [b.getAttribute('data-ziel')].concat(lpZiele(kinder()[id]).filter(function (x) { return x !== b.getAttribute('data-ziel'); })).slice(0, 2);
+          setzeZiele(id, ids); zeichne(); zeichneAlles();
+          W.meldung('Ziel ' + b.getAttribute('data-ziel') + ' wird beim nächsten Verbinden übertragen');
+        });
+      });
+      W.$$('[data-st]', box).forEach(function (s) {
+        s.addEventListener('change', function () {
+          if (!s.value) return;
+          var a = kinder(), kk = a[id]; kk.ausstehend = kk.ausstehend || {}; kk.ausstehend.status = kk.ausstehend.status || {};
+          kk.ausstehend.status[s.getAttribute('data-st')] = s.value; kinderSpeichern(a); zeichne();
+        });
+      });
+      W.$$('details.kd-bereich', box).forEach(function (d) { d.addEventListener('toggle', function () { offenB[d.getAttribute('data-b')] = d.open; }); });
+    }
+    zeichne();
+  }
+  function confirmDialog(t) { return window.confirm(t); }
+  function setzeZiele(id, ids) {
+    var a = kinder(), k = a[id]; if (!k) return;
+    k.ausstehend = k.ausstehend || {};
+    k.ausstehend.lernziele = ids.slice(0, 2);
+    kinderSpeichern(a);
+  }
+
+  /* Ein Ziel fuer mehrere Kinder */
+  function mehrereKinder(vorwahl) {
+    var l = sortiert();
+    if (!l.length) { W.meldung('Noch keine Kinder verbunden.'); return; }
+    var dl = dialog('<h2>Ziel für mehrere Kinder</h2><p>Wählen Sie eine Kompetenz und die Kinder. Das Ziel kommt beim nächsten Verbinden zum Kind. Ein bestehendes Ziel der Lehrperson bleibt als zweites erhalten.</p>' +
+      '<p><select id="mk-k" class="auswahl">' + optionenKompetenzen(vorwahl, '– Kompetenz wählen –') + '</select></p><div id="mk-liste" class="mk-liste"></div>' +
+      '<p><button class="link-knopf dunkel" id="mk-alle">alle wählen</button> · <button class="link-knopf dunkel" id="mk-keine">keine</button> · <button class="link-knopf dunkel" id="mk-nicht">alle, die es noch nicht geschafft haben</button></p>',
+      [{ text: 'Abbrechen', leise: true }, { text: 'Übernehmen', fn: function (d) {
+        var kid = W.$('#mk-k', d).value; if (!kid) { W.meldung('Bitte eine Kompetenz wählen.'); return false; }
+        var n = 0;
+        W.$$('#mk-liste input:checked', d).forEach(function (c) {
+          var id = c.value, k = kinder()[id];
+          setzeZiele(id, [kid].concat(lpZiele(k).filter(function (x) { return x !== kid; })).slice(0, 1 + 1));
+          n++;
+        });
+        zeichneAlles(); W.meldung(n + (n === 1 ? ' Kind bekommt' : ' Kinder bekommen') + ' das Ziel ' + kid);
+      } }], null, true);
+    function liste() {
+      var kid = W.$('#mk-k', dl.el).value;
+      W.$('#mk-liste', dl.el).innerHTML = l.map(function (k) {
+        var s = kid ? stand(k, kid) : null;
+        return '<label class="mk-zeile"><input type="checkbox" value="' + esc(k.id) + '"><b>' + esc(k.name) + '</b>' + (s ? '<span class="st-punkt st-' + s.s + '"></span><span class="klein-grau">' + STATUS_NAME[s.s] + (s.t ? ', ' + s.g + ' von ' + s.t : '') + '</span>' : '') + '</label>';
+      }).join('');
+    }
+    liste();
+    W.$('#mk-k', dl.el).addEventListener('change', liste);
+    W.$('#mk-alle', dl.el).addEventListener('click', function () { W.$$('#mk-liste input', dl.el).forEach(function (c) { c.checked = true; }); });
+    W.$('#mk-keine', dl.el).addEventListener('click', function () { W.$$('#mk-liste input', dl.el).forEach(function (c) { c.checked = false; }); });
+    W.$('#mk-nicht', dl.el).addEventListener('click', function () {
+      var kid = W.$('#mk-k', dl.el).value; if (!kid) { W.meldung('Zuerst eine Kompetenz wählen.'); return; }
+      W.$$('#mk-liste input', dl.el).forEach(function (c) { c.checked = stand(kinder()[c.value], kid).s !== 'erreicht'; });
+    });
+  }
+
+  // ---------- Matrix ----------
+  var matrixBereich = 'A';
+  function zeichneMatrix() {
+    var box = W.$('#tab-matrix'), l = sortiert();
+    var G = gruppen(); if (!G.some(function (g) { return g.id === matrixBereich; })) matrixBereich = G[0].id;
+    var aktG = G.filter(function (g) { return g.id === matrixBereich; })[0];
+    var h = '<div class="lp-leiste">' + ordnungsSchalter() + '<div class="bereich-wahl' + (ordnung === 'raster' ? ' raster' : '') + '">' + G.map(function (b) { return '<button data-b="' + b.id + '" style="--bf:' + b.farbe + '" aria-pressed="' + (b.id === matrixBereich) + '" title="' + esc(b.unter || '') + '">' + esc(ordnung === 'raster' ? b.id + ' ' + b.name : b.id + ' ' + b.name) + '</button>'; }).join('') + '</div>' +
+      '<div class="legende"><span><span class="mx-stern">' + STERN + '<b>3</b></span>geschafft, Sterne</span><span><span class="mx-stern grau">' + STERN + '<b>2</b></span>zurückgesetzt</span><span><span class="st-punkt st-unterwegs"></span>unterwegs</span><span><span class="st-punkt st-offen"></span>noch offen</span><span><span class="st-punkt ring"></span>Ziel</span></div></div>';
+    if (!l.length) { box.innerHTML = h + '<p class="lp-leer">Noch keine Kinder verbunden.</p>'; bindeMatrix(box); return; }
+    var komp = aktG.ids.map(function (id) { return K.nachId[id]; });
+    if (ordnung === 'raster') h += '<p class="klein-grau raster-hinweis">' + rasterKopf(aktG) + ' ' + esc(aktG.unter || '') + '</p>';
+    h += '<div class="matrix-rahmen" style="--bf:' + aktG.farbe + '"><table class="matrix"><thead><tr><th class="mx-name">Kind</th>' + komp.map(function (k) {
+      return '<th class="mx-k" title="' + esc(k.id + ' ' + k.lp) + '"><button data-mk="' + k.id + '"><span>' + k.id + '</span><small>' + esc(k.kind) + '</small></button></th>';
+    }).join('') + '</tr></thead><tbody>';
+    l.forEach(function (kind) {
+      var ziele = (kind.lernziele || []).map(function (z) { return z.id; });
+      h += '<tr><th class="mx-name"><button data-kind="' + esc(kind.id) + '">' + esc(kind.name) + '</button></th>' + komp.map(function (k) {
+        var s = stand(kind, k.id), z = ziele.indexOf(k.id) >= 0;
+        var inhalt = s.s === 'erreicht' || s.z ? '<span class="mx-stern' + (s.z && s.s !== 'erreicht' ? ' grau' : '') + (s.w ? ' warnung' : '') + '">' + STERN + '<b>' + s.st + '</b></span>' : '<span class="st-punkt st-' + s.s + '"></span>';
+        return '<td class="mx-z' + (z ? ' ziel' : '') + '" title="' + esc(kind.name + ' – ' + k.lp + ': ' + STATUS_NAME[s.s] + (s.st && (s.s === 'erreicht' || s.z) ? ', ' + s.st + ' von 5 Sternen' : '') + (s.t ? ', in ' + s.g + ' von ' + s.t + ' Texten geklappt' : '') + (s.w ? ', Hinweis: im letzten Text nicht geklappt' : '') + (s.z && s.s !== 'erreicht' ? ', zurückgesetzt' : '') + (z ? ' (Ziel)' : '')) + '">' + inhalt + '</td>';
+      }).join('') + '</tr>';
+    });
+    h += '</tbody><tfoot><tr><th class="mx-name">geschafft</th>' + komp.map(function (k) {
+      var n = l.filter(function (kind) { return stand(kind, k.id).s === 'erreicht'; }).length;
+      return '<td class="mx-summe">' + n + '/' + l.length + '</td>';
+    }).join('') + '</tr></tfoot></table></div><p class="klein-grau">Tippen Sie auf eine Kompetenz, um sie mehreren Kindern als Ziel zu geben, oder auf einen Namen für die Details.</p>';
+    box.innerHTML = h;
+    bindeMatrix(box);
+  }
+  function bindeMatrix(box) {
+    W.$$('[data-b]', box).forEach(function (b) { b.addEventListener('click', function () { matrixBereich = b.getAttribute('data-b'); zeichneMatrix(); }); });
+    bindeOrdnung(box, zeichneMatrix);
+    W.$$('[data-kind]', box).forEach(function (b) { b.addEventListener('click', function () { kindDetail(b.getAttribute('data-kind')); }); });
+    W.$$('[data-mk]', box).forEach(function (b) { b.addEventListener('click', function () { mehrereKinder(b.getAttribute('data-mk')); }); });
+  }
+
+  // ---------- Kompetenzen (Uebersichtsseite) ----------
+  function zeichneKompetenzen() {
+    var box = W.$('#tab-kompetenzen');
+    if (box.getAttribute('data-fertig')) return;
+    box.innerHTML = '<div class="lp-leiste"><div><h2 class="lp-h2">Kompetenzen und Ziele</h2><p class="klein-grau">' + K.liste.length + ' Kompetenzen in 4 Bereichen. Der AL-Writer prüft sie nach jedem Text still im Hintergrund.</p></div>' +
+      '<button class="knopf klein" id="ue-druck">Drucken</button></div><div class="papier-seite">' + K.uebersichtHtml() + K.rasterHtml() + '</div>';
+    box.setAttribute('data-fertig', '1');
+    W.$('#ue-druck', box).addEventListener('click', function () { document.body.classList.add('druck-kompetenzen'); window.print(); setTimeout(function () { document.body.classList.remove('druck-kompetenzen'); }, 500); });
+    W.$$('.ue-nav a', box).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var z = W.$(a.getAttribute('href'), box); if (z) z.scrollIntoView({ behavior: 'smooth' }); }); });
+  }
+
+  // ---------- Daten ----------
+  function zeichneDaten() {
+    var box = W.$('#tab-daten'), n = Object.keys(kinder()).length;
+    box.innerHTML = '<div class="daten-raster">' +
+      '<section><h3>Name der Lehrperson</h3><p class="klein-grau">Freiwillig. Wird den Kindern beim Verbinden angezeigt.</p><p><input type="text" id="lp-name" value="' + esc(lies('lpName', '')) + '" placeholder="z. B. Herr Breitenstein"></p></section>' +
+      '<section><h3>Code</h3><p>Der Code bleibt gleich, bis Sie einen neuen erstellen. Die Kinder müssen sich dann den neuen Code merken.</p><p><button class="knopf klein" id="neuer-code">Neuen Code erstellen</button></p></section>' +
+      '<section><h3>Verschlüsselung</h3><p>Name und Stand der Kinder kommen Ende-zu-Ende verschlüsselt an (AES-256-GCM, Schlüsseltausch mit ECDH P-256). Lesen kann sie nur diese Lehrer-App mit ihrem Schlüssel. Er bleibt auf diesem Gerät und kommt verschlüsselt in die Sicherungsdatei.</p>' +
+      '<p class="klein-grau">Fingerabdruck dieser Lehrer-App: <b class="code-klein" id="lp-fp">' + esc(lpFp || '…') + '</b>. Die Kinder sehen ihn nach dem Verbinden und können ihn vergleichen.</p></section>' +
+      '<section><h3>Sichern und auf ein anderes Gerät bringen</h3><p>Die Klassendaten sind nur in diesem Browser gespeichert. Sichern Sie sie regelmässig. Die Datei wird mit einem Passwort verschlüsselt und enthält auch den Schlüssel der Lehrer-App.</p>' +
+      '<p><button class="knopf klein" id="export">Klassendaten sichern (' + n + ' Kinder)</button> <button class="knopf klein leise" id="import">Klassendaten laden</button></p><input type="file" id="import-datei" accept=".json" hidden></section>' +
+      '<section><h3>Kinder-Datei einlesen</h3><p>Falls ein Kind keine Verbindung hat: Seine Datei «AL-Writer Name.alw» hier einlesen. Gelesen wird nur der Kompetenzstand, nicht die Texte.</p>' +
+      '<p><button class="knopf klein leise" id="kind-datei">Kinder-Dateien einlesen</button></p><input type="file" id="kind-datei-in" accept=".alw,.json" multiple hidden></section>' +
+      '<section><h3>Neues Schuljahr</h3><p>Alle Kinder und Verbindungen auf diesem Gerät löschen. Sichern Sie die Daten vorher.</p><p><button class="knopf klein gefahr" id="alles-weg">Alle Daten löschen</button></p></section>' +
+      '</div>';
+    W.$('#lp-name', box).addEventListener('change', function (e) { schreib('lpName', e.target.value.trim()); W.meldung('Gespeichert'); });
+    W.$('#neuer-code', box).addEventListener('click', function () {
+      if (!confirmDialog('Neuen Code erstellen? Die Kinder müssen dann den neuen Code eingeben.')) return;
+      schreib('code', neuerCode()); starteVerbindung();
+    });
+    W.$('#export', box).addEventListener('click', function () {
+      passwortDialog(true, function (pw) {
+        var daten = { format: 'al-writer-klasse', version: 2, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null), hilfen: klassenHilfen() };
+        return W.sicher.mitPasswort(daten, pw, 'al-writer-klasse-verschluesselt').then(function (box) {
+          speichereDatei('AL-Writer Klasse ' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(box));
+        });
+      });
+    });
+    W.$('#import', box).addEventListener('click', function () { W.$('#import-datei', box).click(); });
+    W.$('#import-datei', box).addEventListener('change', function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      f.text().then(function (t) {
+        var j = JSON.parse(t);
+        if (j.format === 'al-writer-klasse-verschluesselt') passwortDialog(false, function (pw) { return W.sicher.ohnePasswort(j, pw).then(uebernehmen); });
+        else if (j.format === 'al-writer-klasse') uebernehmen(j);
+        else throw new Error();
+      }).catch(function () { W.meldung('Diese Datei konnte ich nicht lesen.'); });
+      function uebernehmen(j) {
+        var a = kinder(), n = 0;
+        Object.keys(j.kinder || {}).forEach(function (id) { var x = j.kinder[id]; if (!a[id] || (a[id].zuletzt || 0) < (x.zuletzt || 0)) { a[id] = x; n++; } });
+        kinderSpeichern(a); if (j.hilfen) schreib('hilfen', j.hilfen); if (j.lpName && !lies('lpName', '')) schreib('lpName', j.lpName);
+        var neuerSchluessel = j.schluessel && JSON.stringify(j.schluessel) !== JSON.stringify(lies('schluessel', null));
+        if (neuerSchluessel && confirmDialog('Die Sicherung enthält den Schlüssel einer Lehrer-App. Übernehmen? Dann erkennen die Kinder diese Lehrer-App wieder.')) {
+          schreib('schluessel', j.schluessel); lpPaar = null;
+          if (j.code && confirmDialog('Auch den Code ' + j.code + ' aus der Sicherung übernehmen?')) schreib('code', j.code);
+          starteVerbindung();
+        }
+        W.meldung(n + ' Kinder übernommen'); zeichneAlles();
+      }
+      e.target.value = '';
+    });
+    W.$('#kind-datei', box).addEventListener('click', function () { W.$('#kind-datei-in', box).click(); });
+    W.$('#kind-datei-in', box).addEventListener('change', function (e) {
+      var fs = Array.prototype.slice.call(e.target.files || []);
+      Promise.all(fs.map(function (f) {
+        return f.text().then(function (t) { var j = JSON.parse(t); if (j.format !== 'al-writer-kind' || !j.zusammenfassung) return null; return aufnehmen(j.zusammenfassung, 'datei'); }).catch(function () { return null; });
+      })).then(function (r) { var n = r.filter(Boolean).length; W.meldung(n + (n === 1 ? ' Kind eingelesen' : ' Kinder eingelesen')); zeichneAlles(); });
+      e.target.value = '';
+    });
+    W.$('#alles-weg', box).addEventListener('click', function () {
+      if (!confirmDialog('Wirklich alle Kinder und Verbindungen auf diesem Gerät löschen?')) return;
+      kinderSpeichern({}); schreib('log', []); zeichneAlles(); W.meldung('Alle Daten gelöscht');
+    });
+  }
+  /* Passwort für die Sicherungsdatei. neu: zweimal eingeben. aktion(pw) gibt ein Promise zurück. */
+  function passwortDialog(neu, aktion) {
+    dialog('<h2>' + (neu ? 'Sicherung verschlüsseln' : 'Sicherung öffnen') + '</h2>' +
+      '<p>' + (neu ? 'Wählen Sie ein Passwort mit mindestens 8 Zeichen. Ohne dieses Passwort lässt sich die Sicherung nicht mehr öffnen.' : 'Geben Sie das Passwort der Sicherung ein.') + '</p>' +
+      '<p><input type="password" id="pw1" autocomplete="new-password" placeholder="Passwort"></p>' + (neu ? '<p><input type="password" id="pw2" autocomplete="new-password" placeholder="Passwort wiederholen"></p>' : '') +
+      '<p class="pw-fehler" id="pw-fehler"></p>',
+      [{ text: 'Abbrechen', leise: true }, { text: neu ? 'Verschlüsseln und sichern' : 'Öffnen', fn: function (d) {
+        var p1 = W.$('#pw1', d).value, p2 = neu ? W.$('#pw2', d).value : p1, f = W.$('#pw-fehler', d);
+        if (neu && p1.length < 8) { f.textContent = 'Mindestens 8 Zeichen.'; return false; }
+        if (p1 !== p2) { f.textContent = 'Die beiden Passwörter sind nicht gleich.'; return false; }
+        f.textContent = neu ? 'Wird verschlüsselt …' : 'Wird entschlüsselt …';
+        aktion(p1).then(function () { var s = d.closest('.schleier'); if (s) s.remove(); }).catch(function () { f.textContent = neu ? 'Das hat nicht geklappt.' : 'Falsches Passwort oder beschädigte Datei.'; });
+        return false;
+      } }], function (d) { W.$('#pw1', d).focus(); });
+  }
+  var plattform = null;
+  try { if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { plattform = d; }, function () {}); } catch (e) {}
+  function speichereDatei(name, inhalt) {
+    if (plattform) { plattform.save({ filename: name, data: inhalt }).catch(function () { W.meldung('Die Datei wurde nicht gespeichert.'); }); return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([inhalt], { type: 'application/json' })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  // ---------- Start ----------
+  function start() {
+    W.$('#lp-code').textContent = code();
+    W.$$('.lp-tabs button').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); }); });
+    W.$('#lp-code').addEventListener('click', function () {
+      dialog('<div class="code-gross"><p>Code für die Kinder</p><div class="lp-code riesig">' + esc(code()) + '</div><p>Im AL-Writer: «Mit Lehrperson verbinden»</p></div>', [{ text: 'Schliessen' }], null, true);
+    });
+    window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf(P) === 0) zeichneAlles(); });
+    tab('klasse');
+    starteVerbindung();
+    if (W.sicher && W.sicher.verfuegbar()) lpSchluessel();
+  }
+  W.lehrer = { neuVerbinden: starteVerbindung, aufnehmen: aufnehmen, kinder: kinder, antwortFuer: antwortFuer, zugestellt: zugestellt };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

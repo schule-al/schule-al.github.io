@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AL-Writer</title>
+<meta name="claude:search" content="Schlichte Schreib-App im Schreibmaschinen-Stil für Schulkinder, die offline läuft. Texte werden auf Papierblättern geschrieben, automatisch gespeichert und in einer Ablage gesammelt. Zuschaltbare Module markieren Rechtschreibfehler, Sätze ohne Adjektiv, Allerweltswörter und prüfen Märchen und Berichte mit einer Checkliste. Ähnlich wie ein einfaches Textverarbeitungsprogramm mit Schreibhilfen.">
+<meta name="description" content="Schlichte Schreib-App im Schreibmaschinen-Stil mit zuschaltbaren Modulen (Rechtschreibung, Adjektive, Synonyme, Märchen, Bericht). Läuft offline.">
+<link rel="icon" href="data:,">
+<style>
+/*{{SCHRIFTEN}}*/
+/*{{CSS}}*/
+</style>
+</head>
+<body class="schrift-courier">
+
+<!-- ================= Ablage ================= -->
+<section id="ablage" class="bildschirm" aria-label="Meine Texte">
+  <div class="ablage-innen">
+    <div class="ablage-kopf">
+      <h1 class="marke">AL-Writer</h1>
+      <div class="ablage-knoepfe">
+        <button class="knopf haupt" id="neu-knopf"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neuer Text</button>
+        <button class="knopf" id="laden-knopf"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Text laden</button>
+        <button class="knopf" id="alle-sichern"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Alle als Datei sichern</button>
+        <input type="file" id="laden-datei" accept=".txt,.md,.alw,.json,text/plain" multiple hidden>
+      </div>
+    </div>
+    <div id="profil-kopf" class="profil-kopf"></div>
+    <h2 class="stapel-titel">Meine Texte</h2>
+    <div id="stapel" class="stapel"></div>
+    <p class="ablage-hinweis">Alles wird automatisch auf diesem Gerät gespeichert, auch ohne Internet.
+      Mit «Text laden» holst du eine Textdatei (.txt) oder eine gesicherte AL-Writer-Datei (.alw) herein. Du kannst Dateien auch einfach hierher ziehen.</p>
+    <p class="ablage-fuss"><button class="link-knopf" id="ablage-lp">Für Lehrpersonen</button></p>
+  </div>
+</section>
+
+<!-- ================= Schreiben ================= -->
+<section id="schreiben" class="bildschirm" hidden>
+  <header id="werkzeuge" aria-label="Schreibtools">
+    <div class="wz-gruppe">
+      <button class="wz" id="zur-ablage" title="Zurück zu meinen Texten"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="txt weg">Meine Texte</span></button>
+    </div>
+    <div class="wz-titel"><b id="wz-titel">Ohne Titel</b><span class="wz-status" id="wz-status">gespeichert</span></div>
+
+    <div class="wz-gruppe" role="group" aria-label="Schrift">
+      <button class="wz wz-schrift-elite" data-schrift="elite" title="Schrift: Schreibmaschine">Aa<span class="txt weg" style="font-size:13px">Schreibmaschine</span></button>
+      <button class="wz wz-schrift-courier" data-schrift="courier" title="Schrift: Courier">Aa<span class="txt weg" style="font-size:13px">Courier</span></button>
+      <button class="wz wz-schrift-klar" data-schrift="klar" title="Schrift: Klar (gut lesbar)">Aa<span class="txt weg" style="font-size:13px">Klar</span></button>
+    </div>
+    <div class="wz-gruppe" role="group" aria-label="Schriftgrösse">
+      <button class="wz" id="kleiner" title="Schrift kleiner"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <span class="wz-wert" id="groesse-wert">22</span>
+      <button class="wz" id="groesser" title="Schrift grösser"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="wz-gruppe">
+      <button class="wz" id="neue-seite" title="Neue Seite ab hier (Ctrl + Enter)"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg><span class="txt weg">Neue Seite</span></button>
+      <button class="wz" id="rueckgaengig" title="Rückgängig (Ctrl + Z)"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button class="wz" id="wiederholen" title="Wiederholen (Ctrl + Y)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    </div>
+    <div class="wz-gruppe">
+      <button class="wz" id="fassung-knopf" title="Fassung sichern (Ctrl + S)"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span class="txt weg">Sichern</span></button>
+      <div class="wz-menue">
+        <button class="wz" id="mehr-knopf" aria-expanded="false" title="Darstellung und Datei"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="txt weg">Mehr</span></button>
+        <div class="ausklapp" id="mehr-menue" hidden>
+          <button data-aktion="textform"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg><span>Textform wählen</span></button>
+          <button data-aktion="kontrast"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span>Kontrast: <b id="kontrast-wert">normal</b></span></button>
+          <button data-aktion="zeilen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Zeilenabstand: <b id="zeilen-wert">normal</b></span></button>
+          <button data-aktion="mitte"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12h16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg><span>Zeile in der Mitte halten: <b id="mitte-wert">ein</b></span></button>
+          <button data-aktion="verlauf"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Verlauf (Zeitleiste)</span></button>
+          <button data-aktion="fassungen"><svg class="ic" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>Frühere Fassungen</span></button>
+          <button data-aktion="txt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Als Textdatei (.txt)</span></button>
+          <button data-aktion="alw"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Als AL-Writer-Datei (.alw)</span></button>
+          <button data-aktion="drucken"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Drucken</span></button>
+          <button data-aktion="lehrpersonen" style="border-top:1px solid var(--leiste-rand);border-radius:0 0 7px 7px;margin-top:4px;color:var(--hell-blass);font-size:14px"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Für Lehrpersonen</span></button>
+        </div>
+      </div>
+    </div>
+      <button class="wz zufrieden" id="zufrieden-knopf" title="Ich bin mit meinem Text zufrieden"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="zf-lang">Ich bin mit meinem Text zufrieden</span><span class="zf-kurz">Ich bin zufrieden</span></button>
+  </header>
+
+  <div id="mitte">
+    <nav id="modulleiste" aria-label="Module">
+      <button class="kreis-menue" id="kreis-menue" aria-expanded="false" aria-controls="modulmenue" title="Module auswählen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+      </button>
+      <div class="leiste-trenner" id="leiste-trenner" hidden></div>
+      <div id="aktive-module" style="display:flex;flex-direction:column;gap:14px;align-items:center"></div>
+    </nav>
+
+    <div id="modulmenue" hidden role="dialog" aria-label="Module"></div>
+
+    <main id="tisch">
+      <div id="papierstapel"></div>
+    </main>
+
+    <button id="seitenpfeil" hidden title="Seitenleiste ein- und ausblenden" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <aside id="seitenleiste" hidden aria-label="Seitenleiste">
+      <div class="sl-kopf"><h2>Checklisten</h2></div>
+      <div id="seitenleiste-inhalt"></div>
+    </aside>
+  </div>
+</section>
+
+<div id="tipp" hidden role="tooltip"></div>
+<div id="fassung-frage" hidden role="alertdialog" aria-live="polite">
+  <span>Fassung sichern? Drücke <kbd>Enter</kbd></span>
+  <button id="ff-ja">Sichern</button>
+  <button id="ff-nein" class="leise">Später</button>
+</div>
+
+<!--{{SKRIPTE}}-->
+</body>
+</html>

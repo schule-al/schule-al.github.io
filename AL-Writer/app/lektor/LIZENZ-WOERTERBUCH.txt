@@ -1,0 +1,5 @@
+
+
+Die Dateien daten/de_CH_aff.js und daten/de_CH_dic.js enthalten de_CH_frami.aff und de_CH_frami.dic
+aus https://github.com/LibreOffice/dictionaries (Ordner de), nach UTF-8 umgewandelt.
+Der Text der GNU GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
