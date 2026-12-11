@@ -1,4 +1,4 @@
-# AnimAL-Test: alle 9 Stufen des Lernpfads echt durchspielen (headless Chrome, Playwright, Mikrofon simuliert).
+# AnimAL-Test: alle 10 Stufen des Lernpfads echt durchspielen (headless Chrome, Playwright, Mikrofon simuliert).
 # Aufruf: python3 tests/lernpfad.py
 import os, math, tempfile
 from playwright.sync_api import sync_playwright
@@ -109,7 +109,19 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(TMP, 'animal_baukasten.png'))
     pg.click('#bOk'); pg.wait_for_timeout(300)
     finish('baukasten')
-    print('Gelernt:', pg.evaluate("AnimAL.FS.done.length"), 'von 9 | Lernpfad-Zähler:', pg.inner_text('#learnCnt'))
+    # Stufe 10
+    tut_through(); pg.evaluate("AnimAL.seek(0)"); pg.click('#bCam')
+    box = pg.locator('#view').bounding_box()
+    # Ecke des Rahmens (ganze Bühne = Ecke oben links) nach innen ziehen: Zoom
+    x0, y0 = scr(0, 0); xm, ym = scr(640, 360)
+    pg.mouse.move(x0 + 3, y0 + 3); pg.mouse.down(); pg.mouse.move(x0 + (xm - x0) * 0.45, y0 + (ym - y0) * 0.45, steps=8); pg.mouse.up(); pg.wait_for_timeout(150)
+    z = pg.evaluate("AnimAL.camState(AnimAL.S.t).z"); print('Zoom nach Ecke:', round(z, 2))
+    pg.mouse.move(xm, ym); pg.mouse.down(); pg.mouse.move(xm - 60, ym + 20, steps=6); pg.mouse.up()
+    pg.evaluate("AnimAL.seek(1)"); pg.click('[data-cm="ran"]'); pg.click('[data-cm="wackeln"]')
+    pg.screenshot(path=os.path.join(TMP, 'animal_kamera.png'))
+    pg.click('#camDone'); play_once()
+    finish('kamera')
+    print('Gelernt:', pg.evaluate("AnimAL.FS.done.length"), 'von 10 | Lernpfad-Zähler:', pg.inner_text('#learnCnt'))
     pg.screenshot(path=os.path.join(TMP, 'animal_ende.png'))
     print('Fehler im Browser:', errs)
     b.close()

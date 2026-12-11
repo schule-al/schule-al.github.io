@@ -7,12 +7,17 @@ const AUDIO={};             /* id -> {b64,mime,buf,env} – nicht im Rückgängi
 const S={t:0,playing:false,sel:null,part:null,clip:null,rec:false,REC:null,tab:'fig'};
 const STEP_CH={ex:1,fl:1};
 
-function newProject(){return{v:1,title:'Mein Film',dur:10,bg:{id:'schulzimmer',color:'#cfe6ff'},actors:[],sounds:[],mine:[]};}
+function newCam(){return{id:'cam',kind:'cam',name:'Kamera',b:{x:W/2,y:H/2,z:1},k:{}};}
+function newProject(){return{v:1,title:'Mein Film',dur:10,bg:{id:'schulzimmer',color:'#cfe6ff'},actors:[],sounds:[],mine:[],cam:newCam()};}
+/* Kamera: x,y = Mitte des Bildausschnitts, z = Zoom (1 = ganze Bühne, bis 4) */
+function camState(t){const c=P.cam||newCam(),z=clamp(val(c,'z',t),1,4),hw=W/2/z,hh=H/2/z;
+  return{z,x:clamp(val(c,'x',t),hw,W-hw),y:clamp(val(c,'y',t),hh,H-hh)};}
+function camMat(t){const c=camState(t);return M.mul(M.tr(W/2,H/2),M.mul(M.sc(c.z,c.z),M.tr(-c.x,-c.y)));}
 function rigOf(a){return a.kind==='prop'?RIGS.ding:RIGS[a.look.rig]||RIGS.einfach;}
 function actorById(id){return P.actors.find(a=>a.id===id);}
 function chansOf(a){return['x','y',...rigOf(a).parts.map(p=>'r:'+p.id)];}
-function baseVal(a,ch){if(ch==='x')return a.b.x;if(ch==='y')return a.b.y;if(ch==='fl')return a.b.fl||0;if(ch==='ex')return a.b.ex||'neutral';if(ch.startsWith('r:'))return a.b.r[ch.slice(2)]||0;return 0;}
-function setBase(a,ch,v){if(ch==='x')a.b.x=v;else if(ch==='y')a.b.y=v;else if(ch==='fl')a.b.fl=v;else if(ch==='ex')a.b.ex=v;else if(ch.startsWith('r:'))a.b.r[ch.slice(2)]=v;}
+function baseVal(a,ch){if(ch==='z')return a.b.z||1;if(ch==='x')return a.b.x;if(ch==='y')return a.b.y;if(ch==='fl')return a.b.fl||0;if(ch==='ex')return a.b.ex||'neutral';if(ch.startsWith('r:'))return a.b.r[ch.slice(2)]||0;return 0;}
+function setBase(a,ch,v){if(ch==='z')a.b.z=v;else if(ch==='x')a.b.x=v;else if(ch==='y')a.b.y=v;else if(ch==='fl')a.b.fl=v;else if(ch==='ex')a.b.ex=v;else if(ch.startsWith('r:'))a.b.r[ch.slice(2)]=v;}
 const ease=u=>u*u*(3-2*u);
 function sampleKeys(keys,t,step){
   if(t<=keys[0][0])return keys[0][1];const n=keys.length;if(t>=keys[n-1][0])return keys[n-1][1];
@@ -78,5 +83,5 @@ async function loadData(data){
   const proj=typeof data.proj==='string'?JSON.parse(data.proj):data.proj;
   for(const k in AUDIO)delete AUDIO[k];
   for(const[id,o]of Object.entries(data.audio||{})){try{await addAudio(id,o.b64,o.mime);}catch(e){console.warn('Ton defekt',id);}}
-  P=proj;P.mine=P.mine||[];S.sel=null;S.part=null;S.clip=null;S.t=0;HIST.u=[];HIST.r=[];HIST.last=snap();updUndo();refreshAll();
+  P=proj;P.mine=P.mine||[];P.cam=P.cam||newCam();S.sel=null;S.part=null;S.clip=null;S.t=0;HIST.u=[];HIST.r=[];HIST.last=snap();updUndo();refreshAll();
 }

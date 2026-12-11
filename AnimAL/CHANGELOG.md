@@ -1,5 +1,18 @@
 # Änderungen
 
+## Alpha 0.2 – 11.12.2026
+**Neu**
+- **Kamera:** Knopf «Kamera» unter der Bühne. Er zeigt die ganze Bühne mit einem gelben Rahmen: Was im Rahmen ist, sieht man im Film. Rahmen ziehen bewegt die Kamera, an einer Ecke ziehen, das Mausrad oder der Regler zoomen (100 bis 400 %).
+- **Kamera merken:** wie bei den Posen. Zwischen zwei gemerkten Stellen fährt die Kamera weich.
+- **Fertige Kamerafahrten:** Ranzoomen, Rauszoomen, Schwenken, Schnitt, Folgen (die Kamera geht 3 Sekunden mit der Figur mit), Wackeln und Ganze Bühne.
+- Mit «Aufnehmen» lässt sich die Kamera auch live führen, solange man zieht.
+- Eigene Zeile «Kamera» in der Zeitleiste, Kamerabewegungen löschen (ab hier oder alles).
+- Neue Lernpfad-Stufe 10 «Kamera» mit Tutorial und Aufgabe.
+
+**Geändert**
+- Die Aufgabe des Lernpfads steht jetzt rechts oben über den Eigenschaften und deckt die Bühne nicht mehr zu.
+- Knopf «Pose merken» heisst kurz «Pose», damit alle Knöpfe unter der Bühne auf eine Zeile passen.
+
 ## Alpha 0.1 – 10.12.2026
 **Neu**
 - Erste Version von AnimAL: Trickfilme mit flachen Gelenkfiguren im Papier-Stil.

@@ -1,5 +1,5 @@
 # AnimAL-Grundtest (headless Chrome, Playwright, Mikrofon simuliert). Aufruf: python3 tests/smoke.py
-# Prüft: keine Emojis, Figuren, Aufnehmen, Gelenke, Posen, fertige Bewegungen, Stimme mit Mund, Film als MP4 und WebM, Speichern und Öffnen.
+# Prüft: keine Emojis, Figuren, Kamera, Aufnehmen, Gelenke, Posen, fertige Bewegungen, Stimme mit Mund, Film als MP4 und WebM, Speichern und Öffnen.
 import os, re, math, base64, shutil, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,6 +50,10 @@ with sync_playwright() as p:
     pg.evaluate(f"AnimAL.S.sel='{ids[0]}';AnimAL.seek(3);AnimAL.refreshAll()")
     for m in ['gehen', 'winken', 'jubeln', 'nicken', 'springen', 'umdrehen']: pg.click(f'[data-mv="{m}"]')
     check('Fertige Bewegungen', pg.evaluate(f"Object.keys(AnimAL.actorById('{ids[0]}').k).length") >= 6)
+    # Kamera
+    pg.evaluate("AnimAL.seek(0);AnimAL.setCam(true)"); pg.click('[data-cm="ran"]'); pg.click('#camDone')
+    zz = pg.evaluate("[AnimAL.camState(0).z,AnimAL.camState(2.5).z]")
+    check('Kamera zoomt heran', zz[0] == 1 and zz[1] > 2, str(zz))
     # Stimme
     pg.evaluate(f"AnimAL.S.sel='{ids[0]}';AnimAL.seek(1);AnimAL.refreshAll()")
     pg.click('#bMic'); pg.wait_for_selector('#micGo:not([disabled])', timeout=5000)

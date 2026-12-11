@@ -28,7 +28,7 @@ document.addEventListener('keydown',e=>{
   if(k==='home'){if(S.playing)stop();seek(0);return;}
   if(k==='arrowright'||k==='arrowleft'){e.preventDefault();if(S.playing)stop();seek(snapT(S.t)+(k==='arrowright'?1:-1)*(e.shiftKey?1:1/FPS));return;}
   if((k==='delete'||k==='backspace')){if(S.clip){P.sounds=P.sounds.filter(x=>x.id!==S.clip);S.clip=null;commit();refreshAll();}else if(S.sel){const a=actorById(S.sel);if(a)delActor(a);}return;}
-  if(k==='escape'){S.sel=null;S.part=null;S.clip=null;if(S.rec)setRec(false);refreshProps();}
+  if(k==='escape'){if(S.cam)setCam(false);S.sel=null;S.part=null;S.clip=null;if(S.rec)setRec(false);refreshProps();}
 });
 window.addEventListener('resize',()=>{fitView();draw();});
 new ResizeObserver(()=>{fitView();}).observe(stageEl);
@@ -37,6 +37,7 @@ window.addEventListener('beforeunload',()=>{autosave();});
 /* Schnittstelle für Tests */
 window.AnimAL={get P(){return P;},S,FS,STAGES,AUDIO,emit,featOn,exportFilm,addAudio,actorById,val,pickAt,addActor,applyMove,makeLook,PRESETS,refreshAll,commit,seek,saveFS,applyFeats,
   stageToScreen(x,y){const r=view.getBoundingClientRect();return[r.left+x/W*r.width,r.top+y/H*r.height];},
+  camState,camMat,setCam,
   jointsOf(id){const a=actorById(id),st=actorState(a,S.t);return jointList(a,actorMats(a,st));},mouthAt,snap};
 
 (async function init(){

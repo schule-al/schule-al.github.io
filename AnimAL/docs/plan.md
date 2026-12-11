@@ -7,7 +7,7 @@ Konzept: Animationsprogramm als Lernprogramm und Werkzeug, Gelenkfiguren im Stil
 2. Mittlere Figuren (Ellbogen und Knie, aber einfacher als die grossen)
 3. «Hand führt»: Hand oder Fuss ziehen, Ober- und Unterarm folgen automatisch
 4. Mundspur von Hand korrigieren und Mund nach Vokalen verfeinern
-5. Szenen mit Übergängen (Abblenden) und Kamera (Zoom, Schwenk)
+5. Szenen mit Übergängen (Abblenden)
 6. Titel und Abspann
 7. Kopf nickt beim Sprechen stärker oder schwächer (einstellbar)
 8. Bewegungs-Stempel: eigene Bewegung speichern und auf andere Figuren legen

@@ -56,6 +56,7 @@ const IC={
  ear:'<path d="M6 9a6 6 0 0 1 12 0c0 4-4 5-4 9a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 0 1 4 0"/>',
  reset:'<path d="M4 12a8 8 0 1 0 3-6.3"/><path d="M4 4v5h5"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ cam:'<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>',
  wand:'<path d="m4 20 11-11"/><path d="m15 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>'
 };
 function icon(n,s=22){return `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;}

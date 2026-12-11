@@ -12,6 +12,7 @@ function fitView(){
   view.width=Math.round(w*V.dpr);view.height=Math.round(h*V.dpr);V.k=view.width/W;
   fitTimeline();
 }
+function toWorld(p,t){const q=M.ap(M.inv(camMat(t)),p.x,p.y);return{x:q[0],y:q[1]};}
 function toStage(e){const r=view.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
 function draw(){renderScene(vctx,S.t,V.k,!S.playing||S.REC);drawTimeline();updTime();}
 
@@ -43,15 +44,17 @@ function partWorldJoint(a,part,t){const st=actorState(a,t),mats=actorMats(a,st);
 function hitJoint(p){
   if(!S.sel)return null;const a=actorById(S.sel);if(!a)return null;
   const st=actorState(a,S.t),mats=actorMats(a,st),showJ=featOn('joints')&&a.kind!=='prop';
-  let best=null,bd=22;
+  let best=null,bd=22/camState(S.t).z;
   for(const j of jointList(a,mats)){if(!j.root&&!showJ)continue;const d=Math.hypot(j.x-p.x,j.y-p.y);if(d<bd){bd=d;best={a,part:j.id};}}
   return best;
 }
 view.addEventListener('pointerdown',e=>{
   if(HP.on||e.button>0)return;
-  const p=toStage(e);
+  const ps=toStage(e);
   if(S.playing&&!S.REC)stop();
-  let hit=hitJoint(p)||pickAt(p.x,p.y,S.t);
+  if(S.cam){camDown(e,ps);return;}
+  const p=toWorld(ps,S.t);
+  let hit=hitJoint(p)||pickAt(ps.x,ps.y,S.t);
   if(!hit){S.sel=null;S.part=null;S.clip=null;refreshProps();return;}
   const a=hit.a,rig=rigOf(a);
   if(S.sel!==a.id){S.sel=a.id;S.clip=null;emit('select');}
@@ -67,7 +70,7 @@ view.addEventListener('pointerdown',e=>{
   refreshProps();
 });
 view.addEventListener('pointermove',e=>{
-  if(!DRG)return;const p=toStage(e),a=DRG.a;
+  if(!DRG)return;if(DRG.mode==='cam'){camMove(toStage(e));if(!S.playing)draw();return;}const p=toWorld(toStage(e),S.t),a=DRG.a;
   if(DRG.mode==='move'){const x=clamp(DRG.x0+p.x-DRG.px,-200,W+200),y=clamp(DRG.y0+p.y-DRG.py,-200,H+300);
     if(S.REC){S.REC.cur.x=x;S.REC.cur.y=y;}else{setVal(a,'x',S.t,x);setVal(a,'y',S.t,y);}}
   else{const{j}=partWorldJoint(a,DRG.part,S.t);const an=Math.atan2(p.y-j[1],p.x-j[0]);let d=an-DRG.last;
@@ -79,10 +82,52 @@ function endDrag(){
   if(!DRG)return;const d=DRG;DRG=null;
   if(S.REC){stop();return;}
   commit();
+  if(d.mode==='cam'){emit('camKey');refreshProps();return;}
   if(d.mode==='move')emit('moved');else emit('rotPart',{part:d.part});
 }
 view.addEventListener('pointerup',endDrag);view.addEventListener('pointercancel',endDrag);
 
+/* ---------- Kamera ---------- */
+function setCam(on){S.cam=on;if(on){S.sel=null;S.part=null;S.clip=null;emit('camOn');}$('#bCam').classList.toggle('on',on);
+  showHint(on?'Kamera: Rahmen verschieben, an den Ecken ziehen zum Zoomen. Was im gelben Rahmen ist, sieht man im Film.':(S.rec?'Ziehe jetzt eine Figur oder einen Körperteil. Solange du ziehst, läuft die Zeit.':''));refreshProps();draw();}
+function camClampSet(ch,v,t){const c=P.cam,z=ch==='z'?v:clamp(val(c,'z',t),1,4);
+  if(ch==='z')v=clamp(v,1,4);if(ch==='x')v=clamp(v,W/2/z,W-W/2/z);if(ch==='y')v=clamp(v,H/2/z,H-H/2/z);return v;}
+function camSet(ch,v){v=camClampSet(ch,v,S.t);if(S.REC&&S.REC.chans.includes(ch))S.REC.cur[ch]=v;else setVal(P.cam,ch,S.t,v);}
+function camDown(e,p){
+  const r=camRect(S.t),c=r.c;let mode='pan';
+  for(const[x,y]of[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]])if(Math.hypot(p.x-x,p.y-y)<40)mode='zoom';
+  view.setPointerCapture(e.pointerId);
+  DRG={mode:'cam',cm:mode,px:p.x,py:p.y,x0:c.x,y0:c.y,z0:c.z,d0:Math.max(30,Math.hypot(p.x-c.x,p.y-c.y))};
+  if(S.rec){const chans=mode==='zoom'?['z']:['x','y'];S.REC={a:P.cam,cur:{},data:{},t0:S.t,chans,mode:'cam'};
+    chans.forEach(ch=>{S.REC.cur[ch]=val(P.cam,ch,S.t);S.REC.data[ch]=[[S.t,S.REC.cur[ch]]];});play(true);$('#recTxt').textContent='Kamera-Aufnahme läuft – ziehen!';}
+}
+function camMove(p){const d=DRG;
+  if(d.cm==='pan'){camSet('x',d.x0+p.x-d.px);camSet('y',d.y0+p.y-d.py);}
+  else{const dd=Math.max(20,Math.hypot(p.x-d.x0,p.y-d.y0));camSet('z',d.z0*d.d0/dd);if(!S.REC){camSet('x',d.x0);camSet('y',d.y0);}}
+  refreshProps(true);}
+view.addEventListener('wheel',e=>{if(!S.cam||HP.on)return;e.preventDefault();const z=val(P.cam,'z',S.t);camSet('z',z*Math.exp(-e.deltaY*0.0015));
+  const c=camState(S.t);camSet('x',c.x);camSet('y',c.y);clearTimeout(camWheelT);camWheelT=setTimeout(()=>{commit();emit('camKey');refreshProps();},400);if(!S.playing)draw();},{passive:false});
+let camWheelT=0;
+function camTarget(id,t){const a=actorById(id);if(!a)return{x:W/2,y:H/2};const st=actorState(a,t),m=actorMats(a,st),rig=rigOf(a);
+  const pt=rig.byId.kopf?M.ap(m.kopf,0,-40):M.ap(m[rig.root],0,-40);return{x:pt[0],y:pt[1]+30};}
+const CAMMOVES=[['ran','Ranzoomen','Fährt in 2 Sekunden weich nah an die Figur heran.'],['raus','Rauszoomen','Fährt in 2 Sekunden zurück auf die ganze Bühne.'],
+  ['schwenk','Schwenken','Die Kamera gleitet in 2 Sekunden zur Figur, ohne den Zoom stark zu ändern.'],['schnitt','Schnitt','Springt sofort nah auf die Figur, wie ein Schnitt im Film.'],
+  ['folgen','Folgen','Die Kamera bleibt 3 Sekunden lang nah bei der Figur und geht mit, wenn sie sich bewegt.'],
+  ['wackeln','Wackeln','Die Kamera wackelt 1 Sekunde, zum Beispiel bei einem Knall oder Erdbeben.'],['ganz','Ganze Bühne','Springt sofort zurück auf die ganze Bühne.']];
+function camPreset(kind,target){
+  const c=P.cam,t0=snapT(S.t),cur=camState(t0),tg=camTarget(target,t0),len={ran:2,raus:2,schwenk:2,schnitt:0,wackeln:1,ganz:0,folgen:3}[kind];
+  if(t0+len>P.dur){P.dur=Math.min(120,Math.ceil(t0+len+0.5));$('#durIn').value=P.dur;}
+  const keysOf=ch=>{const k=(c.k[ch]||[]).filter(q=>q[0]<t0-0.5/FPS||q[0]>t0+Math.max(len,1/FPS)+0.5/FPS);c.k[ch]=k;return k;};
+  const end={ran:{x:tg.x,y:tg.y,z:2.2},raus:{x:W/2,y:H/2,z:1},schwenk:{x:tg.x,y:tg.y,z:Math.max(cur.z,1.6)},schnitt:{x:tg.x,y:tg.y,z:2.2},ganz:{x:W/2,y:H/2,z:1}}[kind];
+  for(const ch of['x','y','z']){const k=keysOf(ch);
+    if(kind==='folgen'){const z=Math.max(cur.z,1.8);upsertKey(k,t0,cur[ch]);
+      for(let i=6;i<=len*12;i++){const tt=t0+i/12,p=camTarget(target,tt);upsertKey(k,tt,ch==='z'?z:p[ch]);}}
+    else if(kind==='wackeln'){const z=Math.max(cur.z,1.12),r=rng(hashStr(String(t0)+ch));upsertKey(k,t0,ch==='z'?cur.z:cur[ch]);
+      for(let i=1;i<=24;i++){const tt=t0+i/24,amp=(1-i/24)*14/z;upsertKey(k,tt,ch==='z'?(i<24?z:cur.z):cur[ch]+(i<24?(r()*2-1)*amp:0));}}
+    else if(len===0){if(t0>=1/FPS)upsertKey(k,t0-1/FPS,cur[ch]);upsertKey(k,t0,end[ch]);}
+    else{upsertKey(k,t0,cur[ch]);upsertKey(k,t0+len,end[ch]);}
+    k.sort((a,b)=>a[0]-b[0]);}
+}
 function recSample(){const R=S.REC;for(const c of R.chans){const arr=R.data[c],last=arr[arr.length-1];if(S.t-last[0]>=1/60)arr.push([S.t,R.cur[c]]);}}
 function finishRec(){
   const R=S.REC;if(!R)return;S.REC=null;DRG=null;
@@ -99,7 +144,7 @@ function finishRec(){
   }
   $('#recTxt').textContent='Aufnahme';
   commit();
-  if(any){toast('Bewegung aufgenommen. Drücke «Abspielen».');emit('rec',{mode:R.mode,a:R.a.id,ch:R.chans[0]});}
+  if(any){toast(R.mode==='cam'?'Kamerafahrt aufgenommen. Drücke «Abspielen».':'Bewegung aufgenommen. Drücke «Abspielen».');emit(R.mode==='cam'?'camRec':'rec',{mode:R.mode,a:R.a.id,ch:R.chans[0]});}
   refreshProps();
 }
 function setRec(on){S.rec=on;$('#bRec').classList.toggle('on',on);$('#recBadge').classList.toggle('hidden',!on);
@@ -109,7 +154,7 @@ function showHint(t){const h=$('#stageHint');h.textContent=t;h.classList.toggle(
 /* ---------- Figuren hinzufügen ---------- */
 function groundY(look){if(look.rig==='voll')return 642-150*(look.size||1);return 640-18*(look.size||1);}
 function addActor(kind,look,name){
-  if(S.playing)stop();
+  if(S.playing)stop();if(S.cam)setCam(false);
   const n=P.actors.length,slot=[0,-1,1,-2,2][n%5];
   const a={id:uid(),kind,name,look,b:{x:640+slot*190,y:0,s:1,fl:0,ex:'neutral',r:{}},k:{}};
   if(kind==='prop'){a.b.y=['sonne','wolke','stern'].includes(look.prop)?150:640;if(look.prop==='herz')a.b.y=420;}
@@ -158,9 +203,19 @@ const MOVES=[['gehen','Gehen'],['winken','Winken'],['springen','Springen'],['nic
 let propsKey='';
 function refreshProps(soft){
   const a=S.sel&&actorById(S.sel),c=S.clip&&P.sounds.find(x=>x.id===S.clip);
-  const key=JSON.stringify([S.sel,S.part,S.clip,a&&a.name,a&&a.b.s,a&&val(a,'ex',S.t),a&&val(a,'fl',S.t),c&&[c.a,c.t,c.len],P.actors.length,FS.ver]);
+  const key=JSON.stringify([S.cam,S.cam&&camState(S.t),S.camTarget,S.sel,S.part,S.clip,a&&a.name,a&&a.b.s,a&&val(a,'ex',S.t),a&&val(a,'fl',S.t),c&&[c.a,c.t,c.len],P.actors.length,FS.ver]);
   if(soft&&key===propsKey)return;propsKey=key;
-  const el=$('#props');let h='';
+  const el=$('#propsBody');let h='';
+  if(S.cam){const cs=camState(S.t),tg=P.actors.filter(x=>x.kind!=='prop');
+    h+=`<div class="sec"><h3>Kamera</h3><p>Der gelbe Rahmen zeigt, was im Film zu sehen ist. Rahmen ziehen: Kamera bewegen. An einer Ecke ziehen oder Mausrad: Zoom.</p>
+      <div class="lbl">Zoom <span>${Math.round(cs.z*100)} %</span></div><input type="range" class="rng" id="camZ" min="100" max="400" step="5" value="${Math.round(cs.z*100)}" data-h="Zoom|100 % zeigt die ganze Bühne. Je grösser die Zahl, desto näher ist die Kamera.">
+      <div class="row"><button class="mb" id="camKeyBtn" data-h="Kamera merken|Merkt sich die Kamera an dieser Stelle im Film. Zwischen zwei gemerkten Stellen fährt die Kamera weich.">${icon('pin',18)}Kamera merken</button>
+      <button class="mb" id="camDone" data-h="Fertig|Beendet die Kamera und zeigt wieder den Film, wie er aussieht.">${icon('check',18)}Fertig</button></div></div>
+      <div class="sec"><h3>Fertige Kamerafahrten</h3><p>Beginnt bei ${fmtT(S.t)} s.</p>
+      ${tg.length?`<div class="lbl">Auf wen?</div><select class="sel" id="camTg" data-h="Ziel|Auf diese Figur zoomt oder schwenkt die Kamera.">${tg.map(x=>`<option value="${x.id}"${x.id===S.camTarget?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`:'<p>Stelle zuerst eine Figur auf die Bühne.</p>'}
+      <div class="moves" style="margin-top:6px">${CAMMOVES.map(([id,n,d])=>`<button class="mb" data-cm="${id}" data-h="${n}|${d}">${n}</button>`).join('')}</div></div>
+      <div class="sec"><h3>Kamerabewegung löschen</h3><div class="row"><button class="mb" id="camDelFrom" data-h="Ab hier löschen|Löscht alle Kamerabewegungen ab der aktuellen Zeit.">Ab hier</button><button class="mb danger" id="camDelAll" data-h="Alles löschen|Löscht alle Kamerabewegungen. Die Kamera zeigt dann die ganze Bühne.">Alles</button></div></div>`;
+    el.innerHTML=h;return;}
   if(c){const who=c.a&&actorById(c.a);
     h+=`<div class="sec"><h3>Ton</h3><p>Start bei ${fmtT(c.t)} s, Länge ${fmtT(c.len)} s</p>
       <div class="lbl">Wer spricht?</div><select class="sel" id="clipWho" data-h="Wer spricht?|Wähle die Figur, deren Mund sich zu diesem Ton bewegt. «Erzähler» heisst: kein Mund bewegt sich.">
@@ -195,6 +250,11 @@ $('#props').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=S.sel&&actorById(S.sel);
   if(b.id==='clipDel'){P.sounds=P.sounds.filter(x=>x.id!==S.clip);S.clip=null;commit();refreshAll();return;}
   if(b.id==='clipPlay'){playClip(P.sounds.find(x=>x.id===S.clip));return;}
+  if(b.id==='camDone'){setCam(false);return;}
+  if(b.id==='camKeyBtn'){const cs=camState(S.t);for(const ch of['x','y','z']){const k=P.cam.k[ch]||(P.cam.k[ch]=[]);upsertKey(k,S.t,cs[ch]);}commit();emit('camKey');toast('Kamera bei '+fmtT(S.t)+' s gemerkt.');refreshProps();return;}
+  if(b.dataset.cm){const tg=$('#camTg');camPreset(b.dataset.cm,tg?tg.value:null);commit();emit('camMove',{kind:b.dataset.cm});toast('Kamerafahrt eingefügt. Drücke «Abspielen».');refreshProps();return;}
+  if(b.id==='camDelFrom'){for(const ch in P.cam.k){P.cam.k[ch]=P.cam.k[ch].filter(q=>q[0]<S.t-0.5/FPS);if(!P.cam.k[ch].length)delete P.cam.k[ch];}commit();refreshProps();return;}
+  if(b.id==='camDelAll'){P.cam.k={};P.cam.b={x:W/2,y:H/2,z:1};commit();refreshProps();return;}
   if(!a)return;
   if(b.id==='aFlip'){setVal(a,'fl',S.t,val(a,'fl',S.t)?0:1);commit();emit('flip');}
   else if(b.id==='aUp'){const i=P.actors.indexOf(a);P.actors.splice(i,1);P.actors.push(a);commit();}
@@ -213,9 +273,12 @@ $('#props').addEventListener('click',e=>{
   refreshProps();
 });
 $('#props').addEventListener('input',e=>{const a=S.sel&&actorById(S.sel);
+  if(e.target.id==='camZ'){const c=camState(S.t);camSet('z',+e.target.value/100);camSet('x',c.x);camSet('y',c.y);e.target.previousElementSibling.querySelector('span').textContent=e.target.value+' %';draw();return;}
   if(e.target.id==='aSize'&&a){a.b.s=+e.target.value/100;e.target.previousElementSibling.querySelector('span').textContent=e.target.value+' %';}
   if(e.target.id==='aName'&&a){a.name=e.target.value;}});
 $('#props').addEventListener('change',e=>{const a=S.sel&&actorById(S.sel);
+  if(e.target.id==='camZ'){commit();emit('camKey');return;}
+  if(e.target.id==='camTg'){S.camTarget=e.target.value;return;}
   if(e.target.id==='aSize'&&a){a.b.s=+e.target.value/100;commit();emit('scale');}
   if(e.target.id==='aName'&&a){commit();}
   if(e.target.id==='clipWho'){const c=P.sounds.find(x=>x.id===S.clip);if(c){c.a=e.target.value||null;commit();emit('voiceWho');}}});
@@ -268,11 +331,12 @@ function applyMove(a,kind){
 $('#bPlay').onclick=()=>S.playing?stop():play();
 $('#bStart').onclick=()=>{if(S.playing)stop();seek(0);};
 $('#bRec').onclick=()=>setRec(!S.rec);
+$('#bCam').onclick=()=>setCam(!S.cam);
 $('#bMic').onclick=()=>openMic(S.sel&&actorById(S.sel)&&actorById(S.sel).kind!=='prop'?S.sel:null);
-$('#bPose').onclick=()=>{const a=S.sel&&actorById(S.sel);if(!a){toast('Wähle zuerst eine Figur aus.');return;}
+$('#bPose').onclick=()=>{if(S.cam){$('#camKeyBtn')&&$('#camKeyBtn').click();return;}const a=S.sel&&actorById(S.sel);if(!a){toast('Wähle zuerst eine Figur aus.');return;}
   for(const ch of chansOf(a)){if(!a.k[ch]||!a.k[ch].length){const v=val(a,ch,S.t);a.k[ch]=[[snapT(S.t),v]];}else upsertKey(a.k[ch],S.t,val(a,ch,S.t));}
   commit();emit('pose',{t:snapT(S.t),a:a.id});toast('Pose bei '+fmtT(S.t)+' s gemerkt.');};
-function jumpKey(d){const a=S.sel&&actorById(S.sel);if(!a)return;const ts=keyTimes(a);let t=null;
+function jumpKey(d){const a=S.cam?P.cam:S.sel&&actorById(S.sel);if(!a)return;const ts=keyTimes(a);let t=null;
   if(d>0)t=ts.find(x=>x>S.t+0.5/FPS);else t=[...ts].reverse().find(x=>x<S.t-0.5/FPS);if(t!=null)seek(t);}
 $('#bPrevKey').onclick=()=>jumpKey(-1);$('#bNextKey').onclick=()=>jumpKey(1);
 $('#durIn').addEventListener('change',e=>{P.dur=clamp(Math.round(+e.target.value)||10,2,120);e.target.value=P.dur;S.t=Math.min(S.t,P.dur);commit();emit('dur');});
@@ -280,7 +344,7 @@ $('#durIn').addEventListener('change',e=>{P.dur=clamp(Math.round(+e.target.value
 /* ---------- Zeitleiste ---------- */
 const tlCv=$('#tlCv'),tctx=tlCv.getContext('2d'),TL={lw:150,rh:27,top:24,w:800,rows:[]};
 function fitTimeline(){const w=$('#tlWrap').clientWidth;TL.w=w;}
-function tlRows(){const r=P.actors.map(a=>({a}));if(featOn('voice')||P.sounds.some(c=>!c.a))r.push({narr:true});return r;}
+function tlRows(){const r=P.actors.map(a=>({a}));if(featOn('cam')||Object.keys(P.cam.k).length)r.unshift({a:P.cam,cam:true});if(featOn('voice')||P.sounds.some(c=>!c.a))r.push({narr:true});return r;}
 const tX=t=>TL.lw+t/P.dur*(TL.w-TL.lw-14);
 const tT=x=>clamp((x-TL.lw)/(TL.w-TL.lw-14)*P.dur,0,P.dur);
 function drawTimeline(){
@@ -291,7 +355,7 @@ function drawTimeline(){
   const step=P.dur>60?10:P.dur>30?5:1;
   for(let s=0;s<=P.dur;s+=1){const x=tX(s);c.fillStyle=s%step?'#ddd1bb':'#6b6380';c.fillRect(x,s%step?16:10,1,s%step?8:14);if(s%step===0){c.fillStyle='#6b6380';c.fillText(s+' s',x+3,9);}}
   TL.rows.forEach((r,i)=>{const y=TL.top+i*TL.rh;c.fillStyle=i%2?'#fff':'#fbf7ef';c.fillRect(0,y,TL.w,TL.rh);
-    const sel=r.a&&r.a.id===S.sel;if(sel){c.fillStyle='#e3edff';c.fillRect(0,y,TL.w,TL.rh);}
+    const sel=r.cam?S.cam:r.a&&r.a.id===S.sel;if(sel){c.fillStyle='#e3edff';c.fillRect(0,y,TL.w,TL.rh);}
     c.fillStyle=sel?'#1f4fa6':'#231c33';c.font=(sel?'600':'500')+' 14px Fredoka,sans-serif';
     let name=r.narr?'Erzähler':r.a.name;while(c.measureText(name).width>TL.lw-16&&name.length>3)name=name.slice(0,-2)+'…';c.fillText(name,10,y+TL.rh/2);
     if(r.a){const ts=keyTimes(r.a);let runS=null,prev=null;const flush=()=>{if(runS===null)return;if(prev-runS<0.01){c.fillStyle='#2f6fdf';const x=tX(runS);c.beginPath();c.moveTo(x,y+6);c.lineTo(x+5,y+13);c.lineTo(x,y+20);c.lineTo(x-5,y+13);c.fill();}
@@ -313,7 +377,8 @@ tlCv.addEventListener('pointerdown',e=>{
   if(row&&x>TL.lw){for(const cl of P.sounds){const mine=row.narr?!cl.a:cl.a===(row.a&&row.a.id);if(!mine)continue;const x0=tX(cl.t),x1=tX(cl.t+cl.len);
       if(x>=x0-4&&x<=x1+4){if(S.playing)stop();S.clip=cl.id;S.sel=null;S.part=null;refreshProps();
         if(featOn('tl')){const mode=x-x0<9?'l':x1-x<9?'r':'m';TDR={mode,cl,x0:x,t0:cl.t,off0:cl.off,len0:cl.len,moved:false};}return;}}}
-  if(row&&x<=TL.lw&&row.a){S.sel=row.a.id;S.clip=null;S.part=null;refreshProps();emit('select');return;}
+  if(row&&x<=TL.lw&&row.cam){if(!S.cam)setCam(true);return;}
+  if(row&&x<=TL.lw&&row.a){if(S.cam)setCam(false);S.sel=row.a.id;S.clip=null;S.part=null;refreshProps();emit('select');return;}
   TDR={mode:'seek'};if(S.playing)stop();seek(tT(x));
 });
 tlCv.addEventListener('pointermove',e=>{const r=tlCv.getBoundingClientRect(),x=e.clientX-r.left;

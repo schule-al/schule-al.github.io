@@ -2,8 +2,8 @@
 
 ![Titelbild](docs/bilder/titelbild.jpg)
 
-Ein Animationsprogramm für Schulkinder: flache Gelenkfiguren wie ausgeschnittenes Papier, eine Zeitleiste, die eigene Stimme mit automatisch sprechendem Mund und am Schluss ein fertiger Film als MP4 oder WebM. Im **Lernpfad** lernen die Kinder Stufe für Stufe neue Werkzeuge, je mit kurzem Tutorial und einer Aufgabe, die AnimAL selbst abhakt.
-Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version: **Alpha 0.1** (Änderungen: [CHANGELOG.md](CHANGELOG.md))
+Ein Animationsprogramm für Schulkinder: flache Gelenkfiguren wie ausgeschnittenes Papier, eine Zeitleiste, eine Kamera mit Zoom und Kamerafahrten, die eigene Stimme mit automatisch sprechendem Mund und am Schluss ein fertiger Film als MP4 oder WebM. Im **Lernpfad** lernen die Kinder Stufe für Stufe neue Werkzeuge, je mit kurzem Tutorial und einer Aufgabe, die AnimAL selbst abhakt.
+Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version: **Alpha 0.2** (Änderungen: [CHANGELOG.md](CHANGELOG.md))
 
 ## Benutzen
 1. [`dist/AnimAL.html`](dist/AnimAL.html) öffnen oder herunterladen und per Doppelklick in **Chrome oder Edge** öffnen. Keine Installation, kein Konto.
@@ -17,6 +17,8 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 | ![Stimme](docs/bilder/stimme.png) | ![Lernpfad](docs/bilder/lernpfad.png) |
 | **Baukasten** | **Film speichern** |
 | ![Baukasten](docs/bilder/baukasten.png) | ![Export](docs/bilder/export.png) |
+| **Kamera** | |
+| ![Kamera](docs/bilder/kamera.png) | |
 
 ## Von Anfang an dabei
 20 Figuren, 15 Dinge, 9 Orte · Figuren verschieben, grösser und kleiner machen, spiegeln · Abspielen · Rückgängig · Speichern und Öffnen · Film als MP4 oder WebM
@@ -33,6 +35,7 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 | 7 | Fertige Bewegungen: Gehen, Winken, Springen, Nicken, Jubeln, Umdrehen | Gehen, Winken und 2 weitere |
 | 8 | Posen: Pose merken, AnimAL rechnet weich dazwischen | 3 Posen an verschiedenen Stellen |
 | 9 | Figuren bauen: Baukasten mit Haaren, Mützen, Kleidern, Tieren | Eigene Figur bauen und auf die Bühne stellen |
+| 10 | Kamera: Rahmen verschieben, zoomen, Kamera merken, Ranzoomen, Rauszoomen, Schwenken, Schnitt, Folgen, Wackeln | Kamera öffnen, zoomen, Kamerafahrt einfügen |
 
 ## Für Lehrpersonen
 - Die Stufen sind der Reihe nach offen: Erst wenn eine Aufgabe geschafft ist, kommt die nächste Stufe.
@@ -44,8 +47,8 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 ## Entwickeln
 ```
 python3 build.py            # baut dist/AnimAL.html aus src/
-python3 tests/smoke.py      # Figuren, Aufnehmen, Gelenke, Stimme und Mund, MP4 und WebM, Speichern, keine Emojis
-python3 tests/lernpfad.py   # alle 9 Stufen echt durchgespielt
+python3 tests/smoke.py      # Figuren, Kamera, Aufnehmen, Gelenke, Stimme und Mund, MP4 und WebM, Speichern, keine Emojis
+python3 tests/lernpfad.py   # alle 10 Stufen echt durchgespielt
 ```
 Arbeitsregeln: [CLAUDE.md](CLAUDE.md) · nächste Ideen: [docs/plan.md](docs/plan.md)
 

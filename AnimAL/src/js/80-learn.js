@@ -35,14 +35,19 @@ const STAGES=[
        'Wähle eine Figur, gehe in der Zeitleiste an die richtige Stelle und tippe rechts auf eine Bewegung. Danach kannst du sie mit Aufnehmen oder an den Gelenken noch verändern.'],
   quest:[{t:'Lass eine Figur gehen',ev:'move',test:d=>d.kind==='gehen'},{t:'Lass eine Figur winken',ev:'move',test:d=>d.kind==='winken'},{t:'Probiere noch 2 andere Bewegungen',ev:'move',uniq:'kind',n:4}]},
  {id:'posen',name:'Posen',short:'Wie die Profis: Posen setzen, AnimAL rechnet dazwischen',feats:['poses'],
-  tut:['Profis animieren mit <b>Posen</b>: Du stellst die Figur an einer Stelle hin und drückst <b>Pose merken</b>.',
+  tut:['Profis animieren mit <b>Posen</b>: Du stellst die Figur an einer Stelle hin und drückst den Knopf <b>Pose</b>.',
        'Dann gehst du in der Zeitleiste weiter, stellst eine neue Pose und merkst sie wieder. AnimAL rechnet die Bewegung dazwischen <b>weich</b> aus.',
-       'Mit den Pfeilen neben «Pose merken» springst du von Pose zu Pose und kannst sie verbessern.'],
+       'Mit den Pfeilen neben «Pose» springst du von Pose zu Pose und kannst sie verbessern.'],
   quest:[{t:'Merke eine erste Pose',ev:'pose'},{t:'Merke 3 Posen an verschiedenen Stellen',ev:'pose',uniq:'t',n:3},{t:'Schau die Bewegung an',ev:'play'}]},
  {id:'baukasten',name:'Figuren bauen',short:'Eigene Figuren zusammensetzen',feats:['build'],
   tut:['Im <b>Baukasten</b> setzt du eigene Figuren zusammen: Haut oder Fell, Haare, Mütze, Kleider, Brille und mehr.',
        'In der Bibliothek unter <b>Meine</b> findest du den Baukasten und alle Figuren, die du gebaut hast. Bei Figuren auf der Bühne kannst du rechts das <b>Aussehen ändern</b>.'],
-  quest:[{t:'Öffne den Baukasten (Bibliothek, «Meine»)',ev:'buildOpen'},{t:'Baue eine Figur und gib ihr einen Namen',ev:'build'},{t:'Stelle deine Figur auf die Bühne',ev:'addMine'}]}
+  quest:[{t:'Öffne den Baukasten (Bibliothek, «Meine»)',ev:'buildOpen'},{t:'Baue eine Figur und gib ihr einen Namen',ev:'build'},{t:'Stelle deine Figur auf die Bühne',ev:'addMine'}]},
+ {id:'kamera',name:'Kamera',short:'Ranzoomen, schwenken, wackeln: wie im echten Film',feats:['cam'],
+  tut:['Jetzt führst du auch die <b>Kamera</b>! Mit dem Knopf <b>Kamera</b> siehst du die ganze Bühne und einen <b>gelben Rahmen</b>. Nur was im Rahmen ist, sieht man im Film.',
+       'Ziehe den Rahmen, um die Kamera zu bewegen. Ziehe an einer <b>Ecke</b> oder drehe am Mausrad, um zu zoomen. <b>Kamera merken</b> funktioniert wie bei den Posen: Zwischen zwei gemerkten Stellen fährt die Kamera weich.',
+       'Rechts gibt es <b>fertige Kamerafahrten</b>: Ranzoomen, Rauszoomen, Schwenken, Schnitt, Folgen und Wackeln. Mit <b>Aufnehmen</b> kannst du die Kamera auch live führen, solange du ziehst.'],
+  quest:[{t:'Öffne die Kamera',ev:'camOn'},{t:'Zoome heran oder verschiebe die Kamera',ev:'camKey'},{t:'Füge eine fertige Kamerafahrt ein',ev:'camMove'},{t:'Schau den Film an',ev:'play'}]}
 ];
 const LS_KEY='animal.lernpfad';
 let FS={done:[],cur:null,free:false,ver:0};
@@ -71,7 +76,7 @@ function emit(ev,d={}){
 
 /* ---------- Lernpfad-Menü ---------- */
 function renderLearnMenu(){
-  const m=$('#learnMenu');let h='<h2>Lernpfad</h2><p class="sub">Neun Stufen. Jede hat ein kurzes Tutorial und eine Aufgabe. Danach kannst du das Neue im Film benutzen.</p>';
+  const m=$('#learnMenu');let h='<h2>Lernpfad</h2><p class="sub">Zehn Stufen. Jede hat ein kurzes Tutorial und eine Aufgabe. Danach kannst du das Neue im Film benutzen.</p>';
   STAGES.forEach((s,i)=>{const done=FS.free||FS.done.includes(s.id),open=stageOpen(i),cur=FS.cur&&FS.cur.id===s.id&&!FS.cur.fin;
     h+=`<div class="stg${done?' done':''}${open?'':' locked'}"><div class="num">${done?icon('check',22):i+1}</div><div><b>${esc(s.name)}</b><p>${esc(s.short)}</p></div>
       <div>${done?`<button class="learn" data-tut="${i}" style="background:#fff;border:1px solid var(--line2)">Nochmals</button>`:open?`<button class="learn" data-tut="${i}">${cur?'Weiter':'Lernen'}</button>`:`<span class="ok" style="color:var(--soft)">${icon('lock',16)}gesperrt</span>`}</div></div>`;});
@@ -139,6 +144,7 @@ function hideModal(){$('#modal').classList.add('hidden');$('#dlg').innerHTML='';
 const HP={on:false,last:null,raf:0};
 function stageHelp(){
   const a=S.sel&&actorById(S.sel);
+  if(S.cam)return'Kamera: Der gelbe Rahmen zeigt, was im Film zu sehen ist. Rahmen ziehen bewegt die Kamera, an einer Ecke ziehen oder das Mausrad zoomt.';
   if(S.rec)return'Aufnahme-Modus ist an: Ziehe eine Figur oder einen Körperteil. Solange du ziehst, läuft die Zeit, und AnimAL speichert die Bewegung.';
   if(a&&featOn('joints')&&a.kind!=='prop')return'Ausgewählt: '+a.name+'. Blauer Punkt: ganze Figur verschieben. Gelbe Punkte: Gelenke. Ziehe an einem Körperteil, um ihn zu drehen.';
   if(a)return'Ausgewählt: '+a.name+'. Ziehe die Figur, um sie zu verschieben.';

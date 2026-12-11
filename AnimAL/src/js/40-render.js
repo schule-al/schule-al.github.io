@@ -26,18 +26,19 @@ function drawActor(ctx,a,t,base,pickIdx){
 }
 /* k: Massstab Bühne -> Pixel; ui: Auswahl und Gelenkpunkte zeigen */
 function renderScene(ctx,t,k,ui){
-  S.tNow=t;RS=k;const base=[k,0,0,k,0,0];
-  ctx.setTransform(k,0,0,k,0,0);ctx.lineJoin='round';
+  S.tNow=t;const full=ui&&S.cam,cm=full?M.id():camMat(t),zz=full?1:camState(t).z;RS=k*zz;const base=M.mul([k,0,0,k,0,0],cm);
+  ctx.setTransform(base[0],base[1],base[2],base[3],base[4],base[5]);ctx.lineJoin='round';
   (BGS[P.bg.id]||BGS.einfarbig).draw(ctx,P.bg);
   let selInfo=null;
   for(const a of P.actors){const r=drawActor(ctx,a,t,base);if(ui&&a.id===S.sel)selInfo={a,...r};}
-  if(ui&&selInfo)drawSelection(ctx,selInfo,k);
+  if(ui&&selInfo&&!full)drawSelection(ctx,selInfo,k,cm);
+  if(full)drawCamFrame(ctx,t,k);
   ctx.setTransform(1,0,0,1,0,0);ctx.shadowColor='transparent';
 }
 function jointList(a,mats){const rig=rigOf(a),out=[];for(const p of rig.parts){const m=mats[p.id];const[x,y]=M.ap(m,0,0);out.push({id:p.id,x,y,root:!p.parent});}return out;}
-function drawSelection(ctx,{a,mats},k){
+function drawSelection(ctx,{a,mats},k,cm){
   ctx.setTransform(k,0,0,k,0,0);
-  const js=jointList(a,mats),showJ=featOn('joints')&&a.kind!=='prop';
+  const js=jointList(a,mats).map(j=>{const q=M.ap(cm,j.x,j.y);return{...j,x:q[0],y:q[1]};}),showJ=featOn('joints')&&a.kind!=='prop';
   for(const j of js){
     if(!j.root&&!showJ)continue;
     const r=j.root?13:9,on=S.part===j.id;
@@ -47,12 +48,23 @@ function drawSelection(ctx,{a,mats},k){
   }
 }
 
+/* Kamerarahmen: zeigt, welcher Teil der Bühne im Film zu sehen ist */
+function camRect(t){const c=camState(t),w=W/c.z,h=H/c.z;return{x:c.x-w/2,y:c.y-h/2,w,h,c};}
+function drawCamFrame(ctx,t,k){
+  const r=camRect(t);ctx.setTransform(k,0,0,k,0,0);ctx.shadowColor='transparent';
+  ctx.fillStyle='rgba(35,28,51,.5)';ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(r.x,r.y,r.w,r.h);ctx.fill('evenodd');
+  ctx.lineWidth=5;ctx.strokeStyle='#ffd23f';ctx.strokeRect(r.x,r.y,r.w,r.h);
+  for(const[x,y]of[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]]){ctx.fillStyle='#ffd23f';ctx.fillRect(x-13,y-13,26,26);ctx.lineWidth=2.5;ctx.strokeStyle=OUT;ctx.strokeRect(x-13,y-13,26,26);}
+  const cx=r.x+r.w/2,cy=r.y+r.h/2;ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-14,cy);ctx.lineTo(cx+14,cy);ctx.moveTo(cx,cy-14);ctx.lineTo(cx,cy+14);ctx.stroke();
+  ctx.font='600 26px Fredoka,sans-serif';const lab='Kamera '+Math.round(r.c.z*100)+' %';const tw=ctx.measureText(lab).width;
+  const ly=r.y>44?r.y-12:r.y+r.h+34;ctx.fillStyle='#ffd23f';ctx.fillRect(r.x,ly-26,tw+18,34);ctx.fillStyle=OUT;ctx.fillText(lab,r.x+9,ly);
+}
 /* Antippen: Szene in Erkennungsfarben auf eine kleine, unsichtbare Fläche malen */
 const pickCv=document.createElement('canvas');pickCv.width=W/2;pickCv.height=H/2;
 const pickCtx=pickCv.getContext('2d',{willReadFrequently:true});
 function pickAt(x,y,t){
   pickCtx.setTransform(1,0,0,1,0,0);pickCtx.clearRect(0,0,W/2,H/2);
-  const base=[0.5,0,0,0.5,0,0];
+  const base=M.mul([0.5,0,0,0.5,0,0],camMat(t));
   P.actors.slice(0,36).forEach((a,i)=>drawActor(pickCtx,a,t,base,i));
   pickCtx.setTransform(1,0,0,1,0,0);
   const d=pickCtx.getImageData(Math.round(x/2),Math.round(y/2),1,1).data;

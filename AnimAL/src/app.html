@@ -52,6 +52,7 @@ main{display:grid;grid-template-columns:250px 1fr 250px;min-height:0}
 aside{background:var(--panel);overflow-y:auto;min-height:0}
 #lib{border-right:1px solid var(--line);padding:10px 10px 20px}
 #props{border-left:1px solid var(--line);padding:10px 12px 90px}
+#coach.min{margin-bottom:10px}
 .tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
 .tabs button{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:5px 2px;font-weight:500;font-size:13.5px;min-width:0}
 .tabs button.on{background:var(--blue-l);border-color:var(--blue);color:var(--brand)}
@@ -71,17 +72,18 @@ aside{background:var(--panel);overflow-y:auto;min-height:0}
 #recBadge i{width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
 #stageHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(35,28,51,.85);color:#fff;padding:6px 14px;border-radius:12px;font-size:14px;pointer-events:none;max-width:90%;text-align:center}
-#transport{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap}
-.tb{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--line2);background:#fff;border-radius:12px;padding:6px 12px;font-weight:600;min-height:42px}
+#transport{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap}
+.tb{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line2);background:#fff;border-radius:12px;padding:5px 10px;font-weight:600;min-height:42px;font-size:14.5px}
 .tb:hover:not(:disabled){border-color:var(--blue)}
 .tb:disabled{opacity:.4;cursor:default}
 .tb.icon{padding:6px 9px}
-#bPlay{background:var(--brand);border-color:var(--brand);color:#fff;min-width:110px;justify-content:center}
+#bPlay{background:var(--brand);border-color:var(--brand);color:#fff;min-width:118px;justify-content:center}
 #bRec.on{background:var(--red);border-color:var(--red);color:#fff}
+#bCam.on{background:var(--yellow);border-color:#111318}
 #bRec .dot{width:12px;height:12px;border-radius:50%;background:var(--red)}
 #bRec.on .dot{background:#fff}
 #bMic{border-color:#f3b9bd}
-#timeLbl{font-variant-numeric:tabular-nums;font-weight:600;min-width:110px;text-align:center;font-size:16px}
+#timeLbl{font-variant-numeric:tabular-nums;font-weight:600;min-width:96px;text-align:center;font-size:16px}
 .tsep{width:1px;height:28px;background:var(--line2)}
 
 /* ---------- Eigenschaften ---------- */
@@ -99,6 +101,7 @@ aside{background:var(--panel);overflow-y:auto;min-height:0}
 .rng{width:100%;accent-color:var(--blue)}
 .exprs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .moves{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.moves .mb{justify-content:center;padding:6px 4px;min-width:0}
 .lbl{font-size:13px;font-weight:600;margin:8px 0 2px;display:flex;justify-content:space-between}
 .lbl span{font-weight:400;color:var(--soft)}
 select.sel{width:100%;border:1px solid var(--line2);border-radius:9px;padding:6px 8px;background:#fff}
@@ -178,13 +181,13 @@ select.sel{width:100%;border:1px solid var(--line2);border-radius:9px;padding:6p
 .tutill{background:var(--yellow-l);border-radius:14px;padding:10px;margin:10px 0;display:grid;place-items:center}
 .tutill canvas{max-width:100%;border-radius:10px}
 
-#coach{position:fixed;left:262px;top:64px;z-index:70;width:min(320px,calc(100vw - 300px));background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:12px 14px}
+#coach{position:relative;margin-bottom:10px;background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:12px 14px}
 #coach .k{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--brand)}
-#coach .qt{display:block;font-size:17px;font-weight:600;margin-top:2px}
+#coach .qt{display:block;font-size:16px;font-weight:600;margin-top:2px}
 #coach.done{border-color:var(--green);background:var(--green-l)}
 #coach.min{width:auto;padding:0;border:0;background:none;box-shadow:none}
 .qs{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:5px}
-.qs li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.3}
+.qs li{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;line-height:1.3}
 .qs .qb{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line2);display:grid;place-items:center;background:#fff;color:#fff;margin-top:-1px}
 .qs li.ok{color:var(--soft);text-decoration:line-through}
 .qs li.ok .qb{background:var(--green);border-color:var(--green)}
@@ -234,7 +237,7 @@ body.helpmode #helpBtn,body.helpmode #learnBtn{cursor:pointer!important}
   <span class="sp"></span>
   <span class="save" id="saveState" data-h="Automatisch gesichert|AnimAL merkt sich deinen Film im Browser. Sicherer ist es, am Ende der Lektion auf «Speichern» zu drücken.">&nbsp;</span>
   <button class="hbtn" id="exportBtn" data-h="Film speichern|Macht aus deinem Projekt einen fertigen Film als MP4 oder WebM. Den kannst du abgeben, vorführen oder verschicken.">IC:film<span>Film speichern</span></button>
-  <button class="hbtn" id="learnBtn" aria-expanded="false" data-h="Lernpfad|Hier lernst du Schritt für Schritt neue Werkzeuge. Jede Stufe hat ein kurzes Tutorial und eine kleine Aufgabe.">IC:path<span>Lernpfad</span><span class="cnt" id="learnCnt">0/9</span></button>
+  <button class="hbtn" id="learnBtn" aria-expanded="false" data-h="Lernpfad|Hier lernst du Schritt für Schritt neue Werkzeuge. Jede Stufe hat ein kurzes Tutorial und eine kleine Aufgabe.">IC:path<span>Lernpfad</span><span class="cnt" id="learnCnt">0/10</span></button>
 </header>
 
 <main>
@@ -262,14 +265,15 @@ body.helpmode #helpBtn,body.helpmode #learnBtn{cursor:pointer!important}
       <button class="tb hidden" id="bRec" data-feat="rec" data-h="Aufnehmen|Schaltet den Aufnahme-Modus ein. Dann ziehst du eine Figur oder einen Körperteil: Solange du ziehst, läuft die Zeit, und AnimAL speichert die Bewegung.">
         <span class="dot"></span><span>Aufnehmen</span></button>
       <button class="tb hidden" id="bMic" data-feat="voice" data-h="Stimme|Nimmt deine Stimme mit dem Mikrofon des Computers auf. Wenn du eine Figur auswählst, bewegt sich ihr Mund automatisch dazu.">IC:mic<span>Stimme</span></button>
+      <button class="tb hidden" id="bCam" data-feat="cam" data-h="Kamera|Zeigt die ganze Bühne mit einem gelben Kamerarahmen. Damit bewegst du die Kamera, zoomst heran und fügst Kamerafahrten ein. Nochmals drücken: wieder den Film sehen.">IC:cam<span>Kamera</span></button>
       <span class="tsep hidden" data-feat="poses"></span>
       <button class="tb icon hidden" id="bPrevKey" data-feat="poses" data-h="Vorherige Pose|Springt zur vorherigen Pose der ausgewählten Figur.">IC:prev</button>
-      <button class="tb hidden" id="bPose" data-feat="poses" data-h="Pose merken|Merkt sich, wie die ausgewählte Figur jetzt gerade steht. Zwischen zwei Posen rechnet AnimAL die Bewegung selbst aus.">IC:pin<span>Pose merken</span></button>
+      <button class="tb hidden" id="bPose" data-feat="poses" data-h="Pose merken|Merkt sich, wie die ausgewählte Figur jetzt gerade steht. Zwischen zwei Posen rechnet AnimAL die Bewegung selbst aus.">IC:pin<span>Pose</span></button>
       <button class="tb icon hidden" id="bNextKey" data-feat="poses" data-h="Nächste Pose|Springt zur nächsten Pose der ausgewählten Figur.">IC:next</button>
     </div>
   </section>
 
-  <aside id="props" data-h="Eigenschaften|Hier stellst du ein, was du gerade ausgewählt hast: eine Figur, ein Ding oder einen Ton."></aside>
+  <aside id="props"><div id="coach" class="hidden" data-h="Aufgabe|Die Aufgabe der aktuellen Stufe im Lernpfad. Abgehakt wird von selbst, sobald du es geschafft hast."></div><div id="propsBody" data-h="Eigenschaften|Hier stellst du ein, was du gerade ausgewählt hast: eine Figur, ein Ding, einen Ton oder die Kamera."></div></aside>
 </main>
 
 <section id="tl">
@@ -284,7 +288,6 @@ body.helpmode #helpBtn,body.helpmode #learnBtn{cursor:pointer!important}
 
 <div id="modal" class="modal hidden"><div class="dlg" id="dlg"></div></div>
 <div id="learnMenu" class="hidden"></div>
-<div id="coach" class="hidden"></div>
 <div id="toast" class="hidden"></div>
 <input type="file" id="fileIn" accept=".animal,application/json" class="hidden">
 

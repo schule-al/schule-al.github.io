@@ -8,6 +8,7 @@
   - `src/app.html`: Aufbau und CSS. `src/js/*.js` werden in Nummern-Reihenfolge zusammengesetzt.
   - `src/vendor/`: mp4-muxer und webm-muxer (MIT) für den Film-Export, eingebettet, damit die App ohne Internet läuft.
 - **Schwerpunkt ist die Animation** mit Gelenkfiguren (Stil South Park). Kein Comic-Modus (dafür gibt es ALComic), kein Stop-Motion. Ton ist für Voice-Over; der automatische Mund ist sehr wichtig.
+- **Kamera:** `P.cam` mit Kanälen x, y, z (Zoom 1 bis 4), gleiche Spuren wie Figuren. `camMat(t)` wird beim Zeichnen, Antippen und Export angewendet. Im Kamera-Modus (`S.cam`) zeigt die Bühne alles mit gelbem Rahmen.
 - **Mikrofon:** immer das Standardmikrofon des Systems (kein Auswahlmenü).
 - **Export:** MP4 und WebM. Weg 1 WebCodecs (Bild für Bild), Weg 2 MediaRecorder in Echtzeit.
 - **Lernpfad:** `STAGES` in `src/js/80-learn.js`. Jede Stufe: Tutorial-Texte, `feats` (schaltet Knöpfe mit `data-feat` frei), Aufgabe mit 3–4 Schritten, die über `emit()` zählen. Neue Ereignisse in der App mit `emit('name',{…})` melden.
