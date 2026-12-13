@@ -640,3 +640,81 @@ body.kontrast-dunkel .ziel-k, body.kontrast-dunkel .ziel-tutorial { background: 
 .lp-version { font-family: var(--schrift-klar, sans-serif); font-size: 14px; color: var(--tinte-blass); margin-left: 8px; }
 #modulmenue:not([hidden]) { z-index: 40; }
 body:has(#modulmenue:not([hidden])) .ziel-karten { visibility: hidden; }
+
+/* ============ Ziel-Kärtchen als Abzeichen (Spielstil) ============ */
+.ziel-k { flex-direction: row; align-items: center; gap: 10px; color: #f3ede2; border: 0; border-radius: 10px; padding: 8px 12px 8px 8px;
+  background: linear-gradient(135deg, #36302a, #1f1b17); box-shadow: 0 6px 16px rgba(0,0,0,.5), inset 0 0 0 1.5px color-mix(in srgb, var(--bf) 70%, #000), inset 4px 0 0 var(--bf); }
+.ziel-k .zk-abz { flex: none; width: 52px; height: 55px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.ziel-k .zk-abz svg { width: 100%; height: 100%; display: block; }
+.ziel-k .zk-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ziel-k .zk-bereich { color: color-mix(in srgb, var(--bf) 55%, #fff); opacity: 1; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.ziel-k .zk-ich { font-size: 14.5px; line-height: 1.28; }
+.ziel-k .zk-unten { display: flex; align-items: center; min-height: 14px; }
+.zk-fort { display: inline-flex; gap: 4px; }
+.zk-fort i { width: 22px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); }
+.zk-fort i.ja { background: #6fcf8a; }
+.ziel-k.st-bronze { box-shadow: 0 6px 16px rgba(0,0,0,.5), inset 0 0 0 1.5px #b8692e, inset 4px 0 0 var(--bf); }
+.ziel-k.st-silber { box-shadow: 0 6px 16px rgba(0,0,0,.5), inset 0 0 0 1.5px #b9c4cc, inset 4px 0 0 var(--bf); }
+.ziel-k.st-gold { box-shadow: 0 0 16px rgba(233,178,27,.45), 0 6px 16px rgba(0,0,0,.5), inset 0 0 0 2px #e9b21b, inset 4px 0 0 var(--bf); }
+.ziel-k.st-grau { filter: none; }
+.ziel-k.st-grau .zk-ich { color: #cfc9bf; }
+.ziel-k.art-hinweis { background: linear-gradient(135deg, #4a2a1d, #261813); box-shadow: 0 6px 16px rgba(0,0,0,.5), inset 0 0 0 1.5px #e0874f, inset 4px 0 0 #e0874f; }
+.ziel-k.art-hinweis .zk-bereich { color: #ffb27d; }
+.ziel-k .zk-hinweis { color: #ffb27d; font-size: 12px; }
+.abz-sterne { display: inline-flex; gap: 2px; color: #e9b21b; }
+.abz-sterne i { width: 14px; height: 14px; display: inline-block; }
+.abz-sterne svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.abz-sterne i.voll svg { fill: currentColor; }
+.abz-sterne.grau { color: #8f8a80; }
+.ziel-karten.kompakt .ziel-k { padding: 6px 9px 6px 6px; gap: 8px; }
+.ziel-karten.kompakt .zk-abz { width: 40px; height: 42px; }
+.ziel-karten.kompakt .zk-ich { font-size: 13px; }
+.ziel-karten.schmal .ziel-k { flex-direction: column; align-items: center; text-align: center; padding: 8px 6px; }
+.ziel-karten.schmal .zk-text { align-items: center; }
+.ziel-karten.schmal .zk-bereich { font-size: 10px; }
+.ziel-karten.schmal .abz-sterne i { width: 11px; height: 11px; }
+.ziel-karten.mini .ziel-k { width: 44px; height: 48px; padding: 2px; background: transparent; box-shadow: none; border-left: 0; }
+.ziel-karten.mini .ziel-k::after { display: none; }
+.ziel-karten.mini .zk-abz { width: 42px; height: 44px; }
+.ziel-karten.mini .zk-text { display: none; }
+
+/* ============ Grosse Sammelkarten (Album, Geschafft) ============ */
+.abz-karte { --bf: #555; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 150px; aspect-ratio: 63 / 88;
+  padding: 8px 10px 8px; border-radius: 12px; color: #f3ede2; text-align: center; cursor: help; outline: none;
+  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--bf) 45%, #2a241f) 0, #1d1915 68%); box-shadow: 0 6px 16px rgba(0,0,0,.35), inset 0 0 0 2px color-mix(in srgb, var(--bf) 70%, #000); }
+.abz-karte:focus-visible { box-shadow: 0 0 0 3px var(--bf), 0 6px 16px rgba(0,0,0,.35); }
+.abz-bereich { align-self: stretch; display: flex; justify-content: center; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--bf) 50%, #fff); }
+.abz-bild { width: 74%; margin-top: 2px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)); }
+.abz-bild svg { width: 100%; height: auto; display: block; }
+.abz-titel { font-weight: 700; font-size: 13px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
+.abz-fuss { margin-top: auto; align-self: stretch; display: flex; justify-content: space-between; font-size: 10.5px; color: #b9b1a3; border-top: 1px solid rgba(255,255,255,.12); padding-top: 4px; }
+.abz-karte.st-bronze { box-shadow: 0 6px 16px rgba(0,0,0,.35), inset 0 0 0 2.5px #b8692e; }
+.abz-karte.st-silber { box-shadow: 0 6px 16px rgba(0,0,0,.35), inset 0 0 0 2.5px #c9d2d8; }
+.abz-karte.st-gold { box-shadow: 0 0 22px rgba(233,178,27,.55), 0 6px 16px rgba(0,0,0,.35), inset 0 0 0 3px #e9b21b; }
+.abz-karte.st-grau { filter: grayscale(.85); }
+.abz-karte.st-ziel .abz-bild { opacity: .85; }
+.abz-glanz { position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.28) 50%, transparent 58%); animation: abz-glanz 4.5s ease-in-out infinite; pointer-events: none; }
+@keyframes abz-glanz { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+.abz-karte.st-leer { cursor: default; background: repeating-linear-gradient(45deg, rgba(0,0,0,.04) 0 8px, transparent 8px 16px); color: var(--tinte-blass); box-shadow: inset 0 0 0 2px rgba(0,0,0,.18); border: 2px dashed transparent; }
+.abz-karte.st-leer .abz-bereich { color: var(--bf); }
+.abz-frage { font-size: 54px; font-weight: 700; color: color-mix(in srgb, var(--bf) 40%, #bbb); margin: auto 0 0; }
+.abz-karte.st-leer .abz-titel { margin-bottom: auto; font-size: 12.5px; }
+.abz-karte.neu { animation: abz-neu .9s cubic-bezier(.2, 1.4, .4, 1) both; }
+.abz-karte.neu:nth-child(2) { animation-delay: .25s; } .abz-karte.neu:nth-child(3) { animation-delay: .5s; } .abz-karte.neu:nth-child(4) { animation-delay: .75s; }
+@keyframes abz-neu { 0% { transform: scale(.3) rotateY(180deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .abz-karte.neu, .abz-glanz { animation: none; } }
+.abz-reihe { display: flex; gap: 12px; overflow-x: auto; padding: 6px 2px 12px; }
+.abz-reihe .abz-karte { flex: none; width: 128px; }
+.abz-reihe .abz-titel { font-size: 12px; }
+.pk-sammlung { margin-top: 18px; }
+.pk-s-kopf { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pk-zaehler { font-size: 14px; }
+.zf-gewonnen { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin: 6px 0 14px; perspective: 800px; }
+.dialog.album-dialog { width: min(1040px, 96vw); max-width: none; max-height: 92vh; overflow: auto; }
+.album h2 small { font-weight: 400; font-size: 16px; color: var(--tinte-blass); margin-left: 8px; }
+.album-info { color: var(--tinte-blass); font-size: 14.5px; }
+.album h3 { margin: 18px 0 8px; padding-left: 10px; border-left: 6px solid var(--bf); font-size: 16px; }
+.album h3 small { font-weight: 400; color: var(--tinte-blass); font-size: 13px; margin-left: 6px; }
+.abz-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.abz-raster .abz-karte { width: auto; }
+.abz-reihe .abz-karte { width: 140px; aspect-ratio: auto; min-height: 200px; }

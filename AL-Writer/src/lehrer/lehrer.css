@@ -193,3 +193,6 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .frei-wahl button[aria-pressed="true"][data-w="0"] { background: #a33; color: #fff; }
 .kd-hilfen { margin-top: 14px; }
 .lp-leiste-r .knopf + .knopf { margin-left: 6px; }
+.karten-wahl { display: grid; gap: 6px; margin: 10px 0; }
+.karten-wahl label, .karten-opt { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.karten-opt { display: inline-flex; margin-right: 18px; }

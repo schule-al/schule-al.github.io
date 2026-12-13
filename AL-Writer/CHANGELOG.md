@@ -1,5 +1,15 @@
 # Änderungen
 
+## Alpha 0.2 – 13.12.2026
+**Neu**
+- **Sammelkarten wie Abzeichen in einem Spiel:** Jedes Ziel ist ein Abzeichen mit eigenem Zeichen. Die Form zeigt den Bereich (Schild, Sechseck, Rosette, Medaille). Mit den Sternen steigt die Karte auf: 1–2 Sterne Bronze, 3–4 Silber, 5 Gold.
+- **Album:** Auf der Startseite steht «Meine Sammlung» mit Zähler (z. B. «5 von 74 Karten»). «Ganzes Album ansehen» zeigt alle Bereiche; noch nicht entdeckte Karten erscheinen als Fragezeichen.
+- **Geschafft-Fenster:** Neue Karten drehen sich ins Bild, goldene Karten glänzen. Auch Kompetenzen, die kein Ziel waren, geben eine Karte, sobald sie zwei Mal geklappt haben.
+- **Druckbare Sammelkarten:** In der Lehrer-App unter «Kompetenzen» > «Sammelkarten drucken» (alle oder ein Bereich, 63 × 88 mm, 9 pro A4-Seite, Rückseiten, Sammelpass). Beim einzelnen Kind druckt «Sammelkarten drucken» nur seine Karten, mit Name und Sternen.
+
+**Geändert**
+- Die Ziel-Kärtchen beim Schreiben zeigen das Abzeichen und bei einem neuen Ziel zwei Balken für die zwei guten Texte.
+
 ## Alpha 0.1 – 11.12.2026
 **Neu**
 - Erste veröffentlichte Version des AL-Writers: schlichte Schreib-App im Schreibmaschinen-Stil, läuft offline als eine einzige Datei.

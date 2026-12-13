@@ -3,7 +3,7 @@
 ![Schreiben im AL-Writer](docs/bilder/schreiben.jpg)
 
 Eine schlichte Schreib-App im Schreibmaschinen-Stil für die 4. bis 6. Klasse. Die Kinder schreiben, wählen eine Textform mit Checkliste und schalten Hilfen dazu: Rechtschreibhilfe, Synonymfinder, Adjektivfinder, Rechtschreibregeln. Wenn ein Kind mit seinem Text zufrieden ist, prüft die App still 74 Schreibkompetenzen. Die Lehrperson sieht den Stand der Klasse in einer eigenen App und setzt pro Kind 1 bis 2 Ziele.
-Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version: **Alpha 0.1** (Änderungen: [CHANGELOG.md](CHANGELOG.md))
+Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version: **Alpha 0.2** (Änderungen: [CHANGELOG.md](CHANGELOG.md))
 
 ## Benutzen
 1. **Kinder:** [`dist/AL-Writer.html`](dist/AL-Writer.html) öffnen oder herunterladen und per Doppelklick in **Chrome oder Edge** öffnen. Keine Installation, kein Konto, läuft auch ohne Internet.
@@ -15,6 +15,8 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 | ![Schreiben](docs/bilder/schreiben.jpg) | ![Tipp](docs/bilder/tipp.jpg) |
 | **Hilfen im Menü** | **Verlauf als Zeitleiste** |
 | ![Hilfen](docs/bilder/hilfen.jpg) | ![Verlauf](docs/bilder/verlauf.jpg) |
+| **Sammlung auf der Startseite** | **Album mit allen Bereichen** |
+| ![Sammlung](docs/bilder/sammlung.jpg) | ![Album](docs/bilder/album.jpg) |
 | **Lehrer-App: Klasse** | **Lehrer-App: ein Kind** |
 | ![Klasse](docs/bilder/lehrer-klasse.jpg) | ![Kind](docs/bilder/lehrer-kind.jpg) |
 | **Zürcher Textanalyseraster** | **Hilfen freigeben oder sperren** |
@@ -27,6 +29,7 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 - **Hilfen:** Rechtschreibhilfe, Synonymfinder, Adjektivfinder, 21 Rechtschreibregeln. Tipps zuerst als Hilfe zur Selbsthilfe, die Lösung erst auf Wunsch.
 - **Rechtschreibung und Grammatik offline:** Wörterbuch de_CH, Wortformen-Lexikon (rund 126 000 Formen), Regeln zu Begleiter und Nomen, Fall, Verb und Person, Adjektiv-Endungen, Regelwerk 2024.
 - **Kompetenzen:** 74 Kompetenzen in vier Bereichen (A Rechtschreibung, B Sätze und Satzzeichen, C Stil und Wortschatz, D Textaufbau). Geschafft nach 2 guten Texten, bis 5 Sterne. Die Kinder sehen nur ihre Ziele.
+- **Sammelkarten:** Jedes Ziel ist ein Abzeichen, das mit den Sternen von Bronze über Silber zu Gold aufsteigt. Die Kinder sammeln alle Karten in einem Album. Zum Ausdrucken und Ausschneiden: [Sammelkarten als PDF](docs/AL-Writer-Sammelkarten.pdf) oder in der Lehrer-App (auch pro Kind mit Name und Sternen).
 - **Lehrer-App:** Klasse, Übersicht als Tabelle, Kompetenzen mit Prüfregeln, Daten. Ordnung nach Bereichen oder nach dem Zürcher Textanalyseraster. Texte in Zahlen (Wortzahl, Satzlänge, LIX, Flesch, Wiener Sachtextformel, Wortvielfalt). Hilfen für die Klasse oder einzelne Kinder freigeben oder sperren.
 
 ## Datenschutz

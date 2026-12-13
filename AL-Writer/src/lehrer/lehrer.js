@@ -110,6 +110,18 @@
     K.hilfen.forEach(function (h) { r[h.id] = k.hilfen && typeof k.hilfen[h.id] === 'boolean' ? k.hilfen[h.id] : kl[h.id] !== false; });
     return r;
   }
+  /* Leere Sammelkarten fuer den Vorrat: alle oder ein Bereich, mit Rueckseiten und Sammelpass */
+  function kartenDialog() {
+    var dl = dialog('<h2>Sammelkarten drucken</h2><p>Karten im Format 63 × 88 mm, 9 pro A4-Seite, mit gestrichelter Schnittlinie. Die Rückseiten kommen jeweils auf die nächste Seite: beidseitig drucken, an der langen Kante wenden. ' +
+      'Am Schluss kommt der Sammelpass zum Ausmalen. Für die Karten eines einzelnen Kindes mit Name und Sternen: beim Kind auf «Sammelkarten drucken».</p>' +
+      '<div class="karten-wahl">' + [{ id: '', n: 'Alle ' + K.liste.length + ' Karten' }].concat(K.bereiche.map(function (b) { return { id: b.id, n: b.id + ' ' + b.name, f: b.farbe }; })).map(function (x) {
+        return '<label><input type="radio" name="kb" value="' + x.id + '"' + (x.id ? '' : ' checked') + '> ' + esc(x.n) + '</label>'; }).join('') + '</div>' +
+      '<label class="karten-opt"><input type="checkbox" id="kr" checked> Rückseiten</label><label class="karten-opt"><input type="checkbox" id="kp" checked> Sammelpass</label>',
+      [{ text: 'Abbrechen', leise: true }, { text: 'Druckansicht öffnen', fn: function () {
+        var b = (W.$('input[name="kb"]:checked', dl.el) || {}).value;
+        K.druckbogenOeffnen({ ids: b ? K.liste.filter(function (k) { return k.b === b; }).map(function (k) { return k.id; }) : null, rueckseiten: W.$('#kr', dl.el).checked, pass: W.$('#kp', dl.el).checked });
+      } }]);
+  }
   function hilfenDialog() {
     var dl = dialog('<div id="hd"></div>', [{ text: 'Schliessen' }]);
     var box = W.$('#hd', dl.el);
@@ -381,6 +393,13 @@
   function kindDetail(id) {
     var k = kinder()[id]; if (!k) return;
     var dl = dialog('<div id="kd"></div>', [
+      { text: 'Sammelkarten drucken', leise: true, fn: function () {
+        var kk = kinder()[id], ids = [], st = {};
+        K.liste.forEach(function (x) { var s = stand(kk, x.id); if (s.st > 0 && (s.s === 'erreicht' || s.z)) { ids.push(x.id); st[x.id] = s.st; } });
+        if (!ids.length) { W.meldung(kk.name + ' hat noch keine Sammelkarte.'); return false; }
+        K.druckbogenOeffnen({ ids: ids, name: kk.name, sterne: st, pass: false });
+        return false;
+      } },
       { text: 'Neues Gerät zulassen', leise: true, fn: function () {
         if (!confirmDialog('Beim nächsten Verbinden ein neues Gerät für «' + k.name + '» annehmen? Nur nötig, wenn das Kind auf einem anderen Gerät ohne seine Datei schreibt.')) return false;
         var a = kinder(); if (a[id]) { delete a[id].geraet; kinderSpeichern(a); } W.meldung('Das nächste Gerät von ' + k.name + ' wird angenommen.');
@@ -545,8 +564,9 @@
     var box = W.$('#tab-kompetenzen');
     if (box.getAttribute('data-fertig')) return;
     box.innerHTML = '<div class="lp-leiste"><div><h2 class="lp-h2">Kompetenzen und Ziele</h2><p class="klein-grau">' + K.liste.length + ' Kompetenzen in 4 Bereichen. Der AL-Writer prüft sie nach jedem Text still im Hintergrund.</p></div>' +
-      '<button class="knopf klein" id="ue-druck">Drucken</button></div><div class="papier-seite">' + K.uebersichtHtml() + K.rasterHtml() + '</div>';
+      '<button class="knopf klein" id="ue-karten">Sammelkarten drucken</button><button class="knopf klein" id="ue-druck">Drucken</button></div><div class="papier-seite">' + K.uebersichtHtml() + K.rasterHtml() + '</div>';
     box.setAttribute('data-fertig', '1');
+    W.$('#ue-karten', box).addEventListener('click', kartenDialog);
     W.$('#ue-druck', box).addEventListener('click', function () { document.body.classList.add('druck-kompetenzen'); window.print(); setTimeout(function () { document.body.classList.remove('druck-kompetenzen'); }, 500); });
     W.$$('.ue-nav a', box).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var z = W.$(a.getAttribute('href'), box); if (z) z.scrollIntoView({ behavior: 'smooth' }); }); });
   }

@@ -91,15 +91,22 @@
   }
   KI.sterneHtml = sterneHtml;
   /* art: 'ziel' (Ziel), 'hinweis' (Pass auf), 'sammlung' (früheres Ziel) */
+  /* Ziel als Abzeichen-Kärtchen wie bei einem Spiel: links das Abzeichen, rechts Ich-Satz und Sterne */
   function karteHtml(z, st, art) {
     var k = K.nachId[z.id], b = K.bereich(k.b), s = st[z.id];
     art = art || 'ziel';
-    var etikett = art === 'hinweis' ? 'Pass auf' : b.etikett;
-    return '<div class="ziel-k art-' + art + (s.status === 'erreicht' ? ' geschafft' : '') + (s.zurueck ? ' zurueck' : '') + (s.warnung ? ' warnung' : '') + '" tabindex="0" role="button" data-id="' + z.id + '" style="--bf:' + b.farbe + '" aria-label="' + (art === 'hinweis' ? 'Pass auf: ' : 'Ziel: ') + W.esc(k.ich) + '">' +
-      '<span class="zk-oben"><span class="zk-bereich">' + W.esc(etikett) + '</span>' + sterneHtml(s) + '</span>' +
+    var stufe = K.stufeVon(s);
+    var etikett = art === 'hinweis' ? 'Pass auf' : (stufe === 'ziel' ? 'Ziel' : K.stufenName(stufe === 'grau' ? 'grau' : stufe)) + ' · ' + b.etikett;
+    if (stufe === 'grau' && art !== 'hinweis') etikett = 'Wieder üben · ' + b.etikett;
+    var fort = '';
+    if (stufe === 'ziel' || stufe === 'grau') { var g = Math.min(2, s.gutSeitReset || 0); fort = '<span class="zk-fort" title="' + g + ' von 2 guten Texten"><i class="' + (g > 0 ? 'ja' : '') + '"></i><i class="' + (g > 1 ? 'ja' : '') + '"></i></span>'; }
+    return '<div class="ziel-k art-' + art + ' st-' + stufe + (s.warnung ? ' warnung' : '') + '" tabindex="0" role="button" data-id="' + z.id + '" style="--bf:' + b.farbe + '" aria-label="' + (art === 'hinweis' ? 'Pass auf: ' : 'Ziel: ') + W.esc(k.ich) + '">' +
+      '<span class="zk-abz">' + K.abzeichenSvg(z.id, stufe) + '</span>' +
+      '<span class="zk-text"><span class="zk-bereich">' + W.esc(etikett) + '</span>' +
       '<span class="zk-ich">' + W.esc(k.ich) + '</span>' +
       '<span class="zk-kurz">' + W.esc(k.kind) + '</span>' +
-      (s.warnung && art === 'ziel' ? '<span class="zk-hinweis">Pass auf: Im letzten Text hat es nicht geklappt.</span>' : '') + '</div>';
+      '<span class="zk-unten">' + (stufe === 'ziel' ? fort : K.sterneReihe(s.sterne || 0, stufe === 'grau')) + '</span>' +
+      (s.warnung && art === 'ziel' ? '<span class="zk-hinweis">Pass auf: Im letzten Text hat es nicht geklappt.</span>' : '') + '</span></div>';
   }
   function tutorialHtml(id) {
     var k = K.nachId[id], b = K.bereich(k.b), z = PR.lernziele().filter(function (x) { return x.id === id; })[0], s = PR.stand()[id];
@@ -145,7 +152,7 @@
     if (sofort === true) weg(); else tutTimer = setTimeout(weg, 180);
   }
   function bindeKarten(box) {
-    W.$$('.ziel-k', box).forEach(function (el) {
+    W.$$('.ziel-k, .abz-karte[data-id]', box).forEach(function (el) {
       el.addEventListener('mouseenter', function () { zeigeTutorial(el); });
       el.addEventListener('mouseleave', function () { versteckeTutorial(); });
       el.addEventListener('focus', function () { zeigeTutorial(el); });
@@ -153,7 +160,7 @@
       el.addEventListener('click', function (e) { e.stopPropagation(); if (tutFuer === el && !tut.hidden) versteckeTutorial(true); else zeigeTutorial(el); });
     });
   }
-  document.addEventListener('pointerdown', function (e) { if (tut && !tut.hidden && !tut.contains(e.target) && !(e.target.closest && e.target.closest('.ziel-k'))) versteckeTutorial(true); });
+  document.addEventListener('pointerdown', function (e) { if (tut && !tut.hidden && !tut.contains(e.target) && !(e.target.closest && e.target.closest('.ziel-k, .abz-karte'))) versteckeTutorial(true); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tut && !tut.hidden) versteckeTutorial(true); });
 
   /* Kärtchen beim Schreiben */
@@ -194,15 +201,19 @@
       (ziele.length ? ziele.map(function (z) { return karteHtml(z, st); }).join('')
         : '<div class="pk-ziel-leer">Schreib einen Text und tippe danach auf «Ich bin zufrieden». Dann bekommst du dein Ziel. Auch deine Lehrperson kann dir Ziele geben.</div>') +
       hinweise.map(function (id) { return karteHtml({ id: id }, st, 'hinweis'); }).join('') + '</div>';
-    var chronik = PR.zielchronik(), samm = Object.keys(chronik).filter(function (id) { return K.nachId[id] && !PR.istZiel(id) && st[id].sterne > 0 && (st[id].status === 'erreicht' || st[id].zurueck); })
-      .sort(function (a, b) { return chronik[a] - chronik[b]; });
-    if (samm.length) html += '<div class="pk-ziele pk-sammlung"><span class="pk-label">Meine Sterne</span>' + samm.map(function (id) { return karteHtml({ id: id }, st, 'sammlung'); }).join('') + '</div>';
+    var samm = KI.gesammelt(st);
+    html += '<div class="pk-sammlung"><div class="pk-s-kopf"><span class="pk-label">Meine Sammlung</span><span class="pk-zaehler"><b>' + samm.length + '</b> von ' + K.liste.length + ' Karten</span>' +
+      '<button class="link-knopf" id="pk-album">Ganzes Album ansehen</button></div>' +
+      (samm.length ? '<div class="abz-reihe">' + samm.map(function (id) { return K.karteGross(id, st[id]); }).join('') + '</div>'
+        : '<div class="pk-ziel-leer">Noch keine Karte. Wenn du etwas zwei Mal gut machst, bekommst du eine Sammelkarte.</div>') + '</div>';
     html += '<div class="pk-fuss">' + dateiZeile() + '<span>Zuletzt verbunden: ' + zeit(PR.letzteVerbindung()) + '</span>' +
       '<button class="link-knopf" id="pk-name">' + (name ? 'Name ändern' : 'Name eingeben') + '</button></div>';
     box.innerHTML = html;
     bindeKarten(box);
     W.$('#pk-verbinden', box).addEventListener('click', function () { KI.verbinden(); });
     W.$('#pk-name', box).addEventListener('click', KI.nameAendern);
+    W.$('#pk-album', box).addEventListener('click', KI.album);
+
     var da = W.$('#pk-datei', box);
     if (da) da.addEventListener('click', function () {
       var s = PR.dateiStatus();
@@ -211,6 +222,31 @@
       else if (!PR.kannDateiZugriff()) PR.dateiHerunterladen();
       else KI.dateiEinrichten();
     });
+  };
+  /* Gesammelte Karten: geschafft oder zurueckgesetzt mit Sternen, nach Gold, Silber, Bronze, Grau */
+  KI.gesammelt = function (st) {
+    st = st || PR.stand();
+    var rang = { gold: 0, silber: 1, bronze: 2, grau: 3 };
+    return K.liste.filter(function (k) { var s = st[k.id]; return s.sterne > 0 && (s.status === 'erreicht' || s.zurueck); })
+      .map(function (k) { return k.id; })
+      .sort(function (a, b) { return rang[K.stufeVon(st[a])] - rang[K.stufeVon(st[b])] || K.liste.indexOf(K.nachId[a]) - K.liste.indexOf(K.nachId[b]); });
+  };
+  /* Album: alle Bereiche, gesammelte Karten offen, die anderen als Fragezeichen */
+  KI.album = function () {
+    var st = PR.stand(), samm = KI.gesammelt(st), ziele = PR.lernziele().map(function (z) { return z.id; });
+    var h = '<div class="album"><h2>Mein Album <small>' + samm.length + ' von ' + K.liste.length + ' Karten</small></h2>' +
+      '<p class="album-info">Für jede Sache, die du zwei Mal gut machst, bekommst du eine Karte. Mit jedem weiteren guten Text bekommt sie einen Stern: Bronze, dann Silber, mit fünf Sternen Gold.</p>';
+    K.bereiche.forEach(function (b) {
+      var l = K.liste.filter(function (k) { return k.b === b.id; }), hat = l.filter(function (k) { return samm.indexOf(k.id) >= 0 || ziele.indexOf(k.id) >= 0; });
+      var gold = l.filter(function (k) { return K.stufeVon(st[k.id]) === 'gold'; }).length;
+      h += '<h3 style="--bf:' + b.farbe + '">' + W.esc(b.etikett) + ' <small>' + l.filter(function (k) { return samm.indexOf(k.id) >= 0; }).length + ' von ' + l.length + (gold ? ' · ' + gold + ' Gold' : '') + '</small></h3><div class="abz-raster">' +
+        hat.map(function (k) { return K.karteGross(k.id, st[k.id]); }).join('') +
+        (l.length > hat.length ? K.karteLeer(b.id, 'Noch ' + (l.length - hat.length) + ' Karten zu entdecken') : '') + '</div>';
+    });
+    var dl = W.dialog(h + '</div>', [{ text: 'Schliessen' }]), d = dl.el || dl;
+    d.classList.add('album-dialog');
+    d.scrollTop = 0;
+    bindeKarten(d);
   };
   function dateiZeile() {
     var s = PR.dateiStatus();
@@ -279,10 +315,18 @@
         if (!ids.length) return;
         h += '<p class="zf-titel"><b>' + titel + '</b>' + (text ? ' ' + text : '') + '</p><div class="zf-karten">' + ids.slice(0, 3).map(function (id) { return karteHtml({ id: id }, st, art); }).join('') + '</div>';
       }
+      /* Gewonnene Sammelkarten gross, mit Glanz wie bei einem Spiel */
+      function gewonnen(titel, ids, text) {
+        if (!ids.length) return;
+        h += '<p class="zf-titel"><b>' + titel + '</b>' + (text ? ' ' + text : '') + '</p><div class="zf-gewonnen">' + ids.slice(0, 4).map(function (id) { return K.karteGross(id, st[id], { neu: true }); }).join('') + '</div>';
+      }
       function istZiel(id) { return zieleVorher.indexOf(id) >= 0 && fertig.indexOf(id) < 0; }
-      abschnitt('Ziel geschafft!', r.neu.filter(istZiel), 'Zweimal hat es gut geklappt. Für jeden weiteren guten Text bekommst du einen Stern.');
-      abschnitt('Ein Stern mehr!', r.sterne.filter(istZiel), '');
-      abschnitt('Fünf Sterne!', fertig, 'Das kannst du jetzt. Dieses Ziel kommt in deine Sammlung «Meine Sterne».', 'sammlung');
+      gewonnen('Ziel geschafft!', r.neu.filter(istZiel), 'Zweimal hat es gut geklappt. Die Karte ist jetzt in deinem Album. Für jeden weiteren guten Text bekommt sie einen Stern.');
+      gewonnen('Neue Sammelkarte!', r.neu.filter(function (id) { return zieleVorher.indexOf(id) < 0; }), 'Das hast du schon zwei Mal gut gemacht.');
+      var aufstieg = r.sterne.filter(function (id) { var s = st[id]; return zieleVorher.indexOf(id) >= 0 && (s.sterne === 3 || s.sterne === 5); });
+      gewonnen('Ein Stern mehr!', r.sterne.filter(istZiel).filter(function (id) { return aufstieg.indexOf(id) < 0; }), '');
+      gewonnen('Aufgestiegen!', aufstieg.filter(function (id) { return fertig.indexOf(id) < 0; }), 'Deine Karte ist jetzt aus Silber.');
+      gewonnen('Gold!', fertig, 'Fünf Sterne: Das kannst du jetzt. Die goldene Karte bleibt in deinem Album.');
       abschnitt('Pass auf:', r.hinweise, 'In diesem Text hat es nicht so gut geklappt. Achte im nächsten Text wieder darauf.', 'hinweis');
       abschnitt('Das übst du wieder:', r.zurueck, 'Deine Sterne bleiben, sie sind jetzt grau. Nach zwei guten Texten leuchten sie wieder.');
       if (r.neuesZiel) abschnitt(zieleVorher.length ? 'Dazu kommt ein neues Ziel:' : 'Dein Ziel:', [r.neuesZiel], '');
