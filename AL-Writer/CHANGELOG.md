@@ -1,5 +1,12 @@
 # Änderungen
 
+## Alpha 0.7 – 14.12.2026
+**Neu**
+- **Eine Sicherungsdatei für die ganze Klasse:** Knopf oben in der Lehrer-App («Nicht gesichert» / «Gesichert 14:05»). Beim ersten Sichern wählt die Lehrperson ein Passwort (mindestens 8 Zeichen) und den Ort der Datei. Die Datei enthält alles (Kinder, Stand, alle Texte, Meldungen), ist verschlüsselt und wird jedes Mal überschrieben.
+- **Automatisch sichern:** Nach dem Passwort sichert die App bis zum Schliessen nach jeder Änderung von selbst in dieselbe Datei. Das Passwort wird nicht gespeichert; in der nächsten Sitzung wird es einmal abgefragt und mit der bestehenden Datei geprüft.
+- Gibt es ungesicherte Änderungen, erinnert die Lehrer-App nach einer Minute mit einem Fenster und in «Klasse» mit einem Hinweis.
+- **Warnung beim Schliessen:** Die Lehrer-App fragt nach, wenn noch nicht gesichert ist. Die Kinder-App fragt nach, wenn ein Text weder in der eigenen Datei noch bei der Lehrperson ist.
+
 ## Alpha 0.6 – 14.12.2026
 **Neu**
 - **Kinder exportieren** (Lehrer-App, «Daten» oder im Kind-Detail): ein oder mehrere Kinder auf einmal, pro Kind eine Datei mit allem (Texte mit Fassungen und Zeitleiste, Kompetenzen, Sterne, Ziele, Einstellungen, Meldungen). Immer mit Passwort verschlüsselt.

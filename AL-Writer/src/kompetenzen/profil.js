@@ -255,13 +255,19 @@
     if (!handle || dateiStatus !== 'bereit') return Promise.resolve(false);
     if (schreibtGerade) { nochmal = true; return schreibtGerade; }
     schreibtGerade = handle.createWritable().then(function (w) { return w.write(PR.dateiInhalt()).then(function () { return w.close(); }); })
-      .then(function () { schreibtGerade = null; meldeStatus('bereit', handle.name); if (nochmal) { nochmal = false; PR.dateiSpeichern(); } return true; })
+      .then(function () { schreibtGerade = null; zuletztGeschrieben = Date.now(); meldeStatus('bereit', handle.name); if (nochmal) { nochmal = false; PR.dateiSpeichern(); } return true; })
       .catch(function (e) { schreibtGerade = null; meldeStatus('fehler', String(e && e.message || e)); return false; });
     return schreibtGerade;
   };
   PR.dateiHerunterladen = function () { S.alsDatei(PR.dateiname(), PR.dateiInhalt(), 'application/json'); };
   var dateiTimer = null;
-  function geaendert() { clearTimeout(dateiTimer); dateiTimer = setTimeout(function () { PR.dateiSpeichern(); }, 4000); }
+  var zuletztGeaendert = 0, zuletztGeschrieben = 0;
+  function geaendert() { zuletztGeaendert = Date.now(); clearTimeout(dateiTimer); dateiTimer = setTimeout(function () { PR.dateiSpeichern(); }, 4000); }
+  /* Gibt es etwas, das weder in der eigenen Datei noch bei der Lehrperson ist? (Warnung beim Schliessen) */
+  PR.ungesichert = function () {
+    if (!PR.syncStand().offen.length && !S.liste().some(function (x) { return x.privat && (x.geaendert || 0) > zuletztGeschrieben; })) return false;
+    return !(dateiStatus === 'bereit' && zuletztGeschrieben >= zuletztGeaendert && !schreibtGerade);
+  };
   PR.geaendert = geaendert;
 
   // ---------- Verbindung mit der Lehrperson (Code) ----------

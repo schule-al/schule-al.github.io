@@ -230,3 +230,9 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .ex-alle { grid-column: 1 / -1; font-weight: 700; border-bottom: 1px solid rgba(0,0,0,.15); padding-bottom: 4px; }
 .ex-opt { margin: 8px 0; align-items: flex-start; }
 .ex-opt input, .ex-auswahl input { width: 18px; height: 18px; flex: none; }
+.lp-sicher { display: inline-flex; align-items: center; gap: 8px; margin-left: 14px; padding: 7px 12px; border-radius: 8px; border: 1.5px solid var(--leiste-rand); background: transparent; color: var(--hell-text); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.lp-sicher i { width: 10px; height: 10px; border-radius: 50%; background: #888; }
+.lp-sicher.ok i { background: #3fae5a; }
+.lp-sicher.offen { border-color: #e0a030; color: #f4c46a; }
+.lp-sicher.offen i { background: #e0a030; }
+.lp-sicher.laeuft i { background: #6aa6e8; }

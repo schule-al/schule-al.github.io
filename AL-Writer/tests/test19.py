@@ -9,7 +9,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         lctx = await b.new_context(viewport={'width': 1366, 'height': 850}, accept_downloads=True)
-        await lctx.add_init_script(FAKE)
+        await lctx.add_init_script(FAKE); await lctx.add_init_script('delete window.showSaveFilePicker')
         lp = await lctx.new_page()
         fehler = []
         lp.on('pageerror', lambda e: fehler.append('lp: ' + str(e)))
@@ -91,10 +91,9 @@ async def main():
         # Sicherung
         await lp.click('[data-tab="klasse"]'); await lp.wait_for_timeout(200)
         print('ERINNERUNG:', await lp.locator('.lp-erinnerung').count())
-        await lp.click('#jetzt-sichern'); await lp.wait_for_selector('.dialog input[type=password]')
-        pw = lp.locator('.dialog input[type=password]')
-        await pw.nth(0).fill('test-pw-123'); await pw.nth(1).fill('test-pw-123')
-        async with lp.expect_download() as dl: await lp.click('.dialog-knoepfe .knopf >> nth=-1')
+        await lp.click('#jetzt-sichern'); await lp.wait_for_selector('#sp1')
+        await lp.fill('#sp1', 'test-pw-123'); await lp.fill('#sp2', 'test-pw-123')
+        async with lp.expect_download() as dl: await lp.click('.dialog-knoepfe .knopf:has-text("Sichern")')
         d = await dl.value; pfad = await d.path()
         print('SICHERUNG:', d.suggested_filename, os.path.getsize(pfad), 'Bytes | Erinnerung danach:', await lp.locator('.lp-erinnerung').count())
         print('FEHLER:', fehler)

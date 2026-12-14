@@ -8,7 +8,8 @@
   var STATUS_NAME = { erreicht: 'Geschafft', unterwegs: 'Unterwegs', offen: 'Noch offen' };
 
   function lies(k, std) { try { var v = localStorage.getItem(P + k); return v ? JSON.parse(v) : std; } catch (e) { return std; } }
-  function schreib(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); return true; } catch (e) { W.meldung('Speicher voll. Bitte Daten exportieren.'); return false; } }
+  var NICHT_SICHERN = { letzteSicherung: 1, ordnung: 1, sort: 1, rueckgabe: 1 };
+  function schreib(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); if (!NICHT_SICHERN[k] && window.__lpGeaendert) window.__lpGeaendert(); return true; } catch (e) { W.meldung('Speicher voll. Bitte Daten exportieren.'); return false; } }
   function kinder() { return lies('kinder', {}); }
 
   /* ---------- Texte und Sicherungen der Kinder (IndexedDB, viel Platz) ----------
@@ -18,8 +19,8 @@
     var p = null;
     function db() {
       if (!p) p = new Promise(function (ok, nein) {
-        var r = indexedDB.open('alwriter-lehrer', 1);
-        r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('texte', { keyPath: 'key' }); d.createObjectStore('sicherung', { keyPath: 'kind' }); };
+        var r = indexedDB.open('alwriter-lehrer', 2);
+        r.onupgradeneeded = function () { var d = r.result; ['texte:key', 'sicherung:kind', 'einst:key'].forEach(function (x) { var t = x.split(':'); if (!d.objectStoreNames.contains(t[0])) d.createObjectStore(t[0], { keyPath: t[1] }); }); };
         r.onsuccess = function () { ok(r.result); }; r.onerror = function () { nein(r.error); };
       });
       return p;
@@ -32,11 +33,11 @@
       }); });
     }
     return {
-      put: function (store, werte) { return tx(store, 'readwrite', function (s) { (Array.isArray(werte) ? werte : [werte]).forEach(function (v) { s.put(v); }); }); },
+      put: function (store, werte) { if (store !== 'einst' && window.__lpGeaendert) window.__lpGeaendert(); return tx(store, 'readwrite', function (s) { (Array.isArray(werte) ? werte : [werte]).forEach(function (v) { s.put(v); }); }); },
       get: function (store, key) { return tx(store, 'readonly', function (s) { return s.get(key); }); },
-      del: function (store, keys) { return tx(store, 'readwrite', function (s) { (Array.isArray(keys) ? keys : [keys]).forEach(function (k) { s.delete(k); }); }); },
+      del: function (store, keys) { if (store !== 'einst' && window.__lpGeaendert) window.__lpGeaendert(); return tx(store, 'readwrite', function (s) { (Array.isArray(keys) ? keys : [keys]).forEach(function (k) { s.delete(k); }); }); },
       alle: function (store) { return tx(store, 'readonly', function (s) { return s.getAll(); }); },
-      leeren: function () { return Promise.all([tx('texte', 'readwrite', function (s) { s.clear(); }), tx('sicherung', 'readwrite', function (s) { s.clear(); })]); }
+      leeren: function () { if (window.__lpGeaendert) window.__lpGeaendert(); return Promise.all([tx('texte', 'readwrite', function (s) { s.clear(); }), tx('sicherung', 'readwrite', function (s) { s.clear(); })]); }
     };
   })();
   function texteVon(kind) { return DB.alle('texte').then(function (l) { return l.filter(function (t) { return t.kind === kind; }); }); }
@@ -549,7 +550,7 @@
       box.innerHTML = h; bindeKlasse(box); return;
     }
     var gesichert = lies('letzteSicherung', 0);
-    if (Date.now() - gesichert > 7 * 86400000) h += '<div class="lp-erinnerung"><div><b>Bitte sichern.</b> Die Texte und Daten der Kinder sind nur in diesem Browser gespeichert. ' + (gesichert ? 'Letzte Sicherung: ' + zeit(gesichert) + '.' : 'Es gibt noch keine Sicherung.') + '</div><button class="knopf klein" id="jetzt-sichern">Jetzt sichern</button></div>';
+    if ((ungesichert && !(sitzungsPw && griff)) || Date.now() - gesichert > 7 * 86400000) h += '<div class="lp-erinnerung"><div><b>Bitte sichern.</b> Die Texte und Daten der Kinder sind nur in diesem Browser gespeichert. ' + (gesichert ? 'Letzte Sicherung: ' + zeit(gesichert) + '.' : 'Es gibt noch keine Sicherung.') + ' Mit dem Passwort sichert die App danach bis zum Schliessen von selbst.</div><button class="knopf klein" id="jetzt-sichern">Jetzt sichern</button></div>';
     h += '<div class="kinder">';
     l.forEach(function (k) {
       var z = zaehle(k), neuH = heute(k.neuAm) && k.neu && k.neu.length;
@@ -983,19 +984,93 @@
       }).catch(function () { W.meldung('Der Import hat nicht ganz geklappt.'); });
     }
   }
-  /* Klassensicherung mit allen Texten (verschlüsselt mit Passwort) */
-  function klasseSichern() {
-    passwortDialog(true, function (pw) {
-      return Promise.all([DB.alle('texte'), DB.alle('sicherung')]).then(function (r) {
-        var daten = { format: 'al-writer-klasse', version: 3, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null),
-          hilfen: klassenHilfen(), skSchluessel: lies('skSchluessel', null), skGesperrt: lies('skGesperrt', false), meldungen: meldungen(), texte: r[0], sicherungen: r[1] };
-        return W.sicher.mitPasswort(daten, pw, 'al-writer-klasse-verschluesselt');
-      }).then(function (box) {
-        speichereDatei('AL-Writer Klasse ' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(box));
-        schreib('letzteSicherung', Date.now()); zeichneAlles();
-      });
+  /* ---------- Sicherung der ganzen Klasse: eine Datei, verschlüsselt, wird jedes Mal überschrieben ----------
+     Das Passwort gilt nur, solange die Lehrer-App offen ist (nie gespeichert). Danach sichert die App nach jeder
+     Änderung von selbst in dieselbe Datei (Chrome, Edge). Ohne Dateizugriff: Download. */
+  var sitzungsPw = null, ungesichert = false, sicherTimer = null, griff = null, sichertGerade = false, gefragt = false;
+  var DATEINAME = 'AL-Writer Klasse Sicherung.json';
+  window.__lpGeaendert = function () {
+    if (!ungesichert) { ungesichert = true; sicherStatus(); }
+    clearTimeout(sicherTimer);
+    if (sitzungsPw && griff) sicherTimer = setTimeout(function () { sichern(true); }, 15000);
+    else if (!gefragt) { gefragt = true; setTimeout(function () { if (ungesichert && !sitzungsPw && !W.$('.schleier')) sicherungEinrichten(); }, 60000); }
+  };
+  function sicherStatus(text) {
+    var b = W.$('#lp-sicher'); if (!b) return;
+    var t = lies('letzteSicherung', 0);
+    b.className = 'lp-sicher ' + (sichertGerade ? 'laeuft' : ungesichert ? 'offen' : t ? 'ok' : 'offen');
+    W.$('span', b).textContent = text || (sichertGerade ? 'Sichert …' : ungesichert ? (sitzungsPw && griff ? 'Sichert gleich …' : 'Nicht gesichert') : t ? 'Gesichert ' + new Date(t).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) : 'Noch keine Sicherung');
+    b.title = sitzungsPw && griff ? 'Automatische Sicherung ist an: ' + (griff.name || DATEINAME) : 'Klicken: Klasse sichern (verschlüsselt)';
+  }
+  function klassenPaket() {
+    return Promise.all([DB.alle('texte'), DB.alle('sicherung')]).then(function (r) {
+      return { format: 'al-writer-klasse', version: 3, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null),
+        hilfen: klassenHilfen(), skSchluessel: lies('skSchluessel', null), skGesperrt: lies('skGesperrt', false), meldungen: meldungen(), texte: r[0], sicherungen: r[1] };
     });
   }
+  function griffSchreiben(h, inhalt) { return h.createWritable().then(function (w) { return w.write(inhalt).then(function () { return w.close(); }); }).then(function () { return true; }); }
+  function dateiSchreiben(inhalt, still) {
+    if (griff) {
+      return griff.queryPermission({ mode: 'readwrite' }).then(function (p) { return p === 'granted' || still ? p : griff.requestPermission({ mode: 'readwrite' }); })
+        .then(function (p) { return p === 'granted' ? griffSchreiben(griff, inhalt) : false; });
+    }
+    if (still) return Promise.resolve(false);
+    if (typeof window.showSaveFilePicker === 'function') {
+      return window.showSaveFilePicker({ suggestedName: DATEINAME, types: [{ description: 'AL-Writer Sicherung', accept: { 'application/json': ['.json'] } }] }).then(function (h) {
+        griff = h; DB.put('einst', { key: 'griff', h: h }).catch(function () {});
+        return griffSchreiben(h, inhalt);
+      }, function () { return false; });
+    }
+    speichereDatei(DATEINAME, inhalt); return Promise.resolve(true);
+  }
+  /* still: automatisch, ohne Fragen */
+  function sichern(still) {
+    if (!sitzungsPw) { if (!still) sicherungEinrichten(); return Promise.resolve(false); }
+    if (sichertGerade) return Promise.resolve(false);
+    sichertGerade = true; ungesichert = false; sicherStatus();
+    return klassenPaket().then(function (d) { return W.sicher.mitPasswort(d, sitzungsPw, 'al-writer-klasse-verschluesselt'); })
+      .then(function (box) { return dateiSchreiben(JSON.stringify(box), still); })
+      .then(function (ok) {
+        sichertGerade = false;
+        if (ok) { localStorage.setItem(P + 'letzteSicherung', JSON.stringify(Date.now())); if (!still) W.meldung('Klasse gesichert'); }
+        else ungesichert = true;
+        sicherStatus(); if (aktiverTab === 'klasse' || aktiverTab === 'daten') zeichneAlles();
+        return ok;
+      }, function () { sichertGerade = false; ungesichert = true; sicherStatus('Sichern fehlgeschlagen'); return false; });
+  }
+  /* Passwort für diese Sitzung: bei bestehender Datei prüfen, sonst neu festlegen */
+  function sicherungEinrichten(neuesPw) {
+    gefragt = true;
+    var hatDatei = !!griff && !neuesPw;
+    dialog('<h2>Klasse sichern</h2><p>Alles kommt in <b>eine</b> verschlüsselte Datei: Kinder, Stand, Texte, Meldungen. Sie wird jedes Mal überschrieben. ' +
+      (hatDatei ? 'Geben Sie das Passwort Ihrer Sicherung «' + esc(griff.name || DATEINAME) + '» ein.' : 'Wählen Sie ein Passwort (mindestens 8 Zeichen) und danach, wo die Datei liegen soll. Ohne Passwort lässt sie sich nicht öffnen.') + '</p>' +
+      '<p><input type="password" id="sp1" autocomplete="' + (hatDatei ? 'current-password' : 'new-password') + '" placeholder="Passwort"></p>' + (hatDatei ? '' : '<p><input type="password" id="sp2" autocomplete="new-password" placeholder="Passwort wiederholen"></p>') +
+      '<p class="klein-grau">Danach sichert die App bis zum Schliessen nach jeder Änderung von selbst. Das Passwort wird nicht gespeichert.</p><p class="pw-fehler" id="sp-f"></p>',
+      [{ text: 'Später', leise: true }].concat(hatDatei ? [{ text: 'Neues Passwort und neue Datei', leise: true, fn: function () { setTimeout(function () { sicherungEinrichten(true); }, 10); } }] : []).concat([{ text: 'Sichern', fn: function (d) {
+        var p1 = W.$('#sp1', d).value, f = W.$('#sp-f', d);
+        if (!hatDatei) {
+          if (p1.length < 8) { f.textContent = 'Mindestens 8 Zeichen.'; return false; }
+          if (p1 !== W.$('#sp2', d).value) { f.textContent = 'Die beiden Passwörter sind nicht gleich.'; return false; }
+          if (neuesPw) griff = null;
+          sitzungsPw = p1; sichern(false).then(function (ok) { if (ok) d.closest('.schleier').remove(); else { sitzungsPw = null; f.textContent = 'Nicht gesichert. Bitte nochmals versuchen.'; } });
+          return false;
+        }
+        f.textContent = 'Wird geprüft …';
+        griff.queryPermission({ mode: 'readwrite' }).then(function (p) { return p === 'granted' ? p : griff.requestPermission({ mode: 'readwrite' }); })
+          .then(function (p) { if (p !== 'granted') throw new Error('erlaubnis'); return griff.getFile(); })
+          .then(function (file) { return file.text(); })
+          .then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return j ? W.sicher.ohnePasswort(j, p1).then(function () { return true; }, function () { return false; }) : true; })
+          .then(function (ok) {
+            if (!ok) { f.textContent = 'Das Passwort passt nicht zu dieser Sicherung.'; return; }
+            sitzungsPw = p1; d.closest('.schleier').remove(); sichern(false);
+          }, function () { f.textContent = 'Kein Zugriff auf die Datei. Bitte «Neues Passwort und neue Datei» wählen.'; });
+        return false;
+      } }]), function (d) { W.$('#sp1', d).focus(); });
+  }
+  function klasseSichern() { if (sitzungsPw) sichern(false); else sicherungEinrichten(); }
+  DB.get('einst', 'griff').then(function (x) { if (x && x.h) griff = x.h; sicherStatus(); }).catch(function () {});
+  /* Schliessen: warnen, wenn nicht gesichert (der Browser zeigt seine eigene Meldung) */
+  window.addEventListener('beforeunload', function (e) { if (ungesichert || sichertGerade) { e.preventDefault(); e.returnValue = ''; return ''; } });
   /* Passwort für die Sicherungsdatei. neu: zweimal eingeben. aktion(pw) gibt ein Promise zurück. */
   function passwortDialog(neu, aktion) {
     dialog('<h2>' + (neu ? 'Sicherung verschlüsseln' : 'Sicherung öffnen') + '</h2>' +
@@ -1022,6 +1097,8 @@
 
   // ---------- Start ----------
   function start() {
+    W.$('#lp-sicher').addEventListener('click', klasseSichern);
+    sicherStatus();
     W.$('#lp-code').textContent = code();
     W.$$('.lp-tabs button').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); }); });
     W.$('#lp-code').addEventListener('click', function () {

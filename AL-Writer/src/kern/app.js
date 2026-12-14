@@ -256,6 +256,12 @@
     W.$('#wiederholen').addEventListener('click', function () { E.befehl('redo'); });
     W.$('#fassung-knopf').addEventListener('click', fassungSichern);
     W.$('#privat-knopf').addEventListener('click', privatUmschalten);
+    /* Beim Schliessen warnen, wenn etwas weder in der eigenen Datei noch bei der Lehrperson gesichert ist.
+       Der Browser zeigt dabei seine eigene Meldung («Website verlassen?»), eigener Text ist nicht möglich. */
+    window.addEventListener('beforeunload', function (e) {
+      try { speichernJetzt(); } catch (x) {}
+      if (W.profil && W.profil.ungesichert && W.profil.ungesichert()) { e.preventDefault(); e.returnValue = ''; return ''; }
+    });
     W.$('#ff-ja').addEventListener('click', function () { fassungSichern(); E.fokus(); });
     W.$('#ff-nein').addEventListener('click', function () { versteckeFassungFrage(); E.fokus(); });
 
