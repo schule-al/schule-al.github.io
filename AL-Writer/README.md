@@ -30,6 +30,7 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 - **Rechtschreibung und Grammatik offline:** Wörterbuch de_CH, Wortformen-Lexikon (rund 126 000 Formen), Regeln zu Begleiter und Nomen, Fall, Verb und Person, Adjektiv-Endungen, Regelwerk 2024.
 - **Kompetenzen:** 74 Kompetenzen in vier Bereichen (A Rechtschreibung, B Sätze und Satzzeichen, C Stil und Wortschatz, D Textaufbau). Geschafft nach 2 guten Texten, bis 5 Sterne. Die Kinder sehen nur ihre Ziele.
 - **Sammelkarten:** Jedes Ziel ist ein Abzeichen, das mit den Sternen von Bronze über Silber zu Gold aufsteigt. Die Kinder sammeln alle Karten in einem Album. Zum Ausdrucken und Ausschneiden: [Sammelkarten als PDF](docs/AL-Writer-Sammelkarten.pdf) oder in der Lehrer-App (auch pro Kind mit Name und Sternen).
+- **Schreibkarten:** 45 Schreibideen («45 Schreibideen», IQES online) auf einem Kartenbrett: ziehen, ordnen, gross ansehen, eine Karte nehmen. Sie liegt dann neben dem Blatt, bei Bedarf mit Würfel, und rechts steht eine Checkliste mit den Bedingungen der Karte. Die Karten sind verschlüsselt in der App und erst nutzbar, wenn die Lehrperson sie mit ihrem Passwort freischaltet (einmal auf dem Gerät des Kindes oder in der Lehrer-App unter «Hilfen freigeben»). Ohne Freischaltung sind sie ausgegraut.
 - **Lehrer-App:** Klasse, Übersicht als Tabelle, Kompetenzen mit Prüfregeln, Daten. Ordnung nach Bereichen oder nach dem Zürcher Textanalyseraster. Texte in Zahlen (Wortzahl, Satzlänge, LIX, Flesch, Wiener Sachtextformel, Wortvielfalt). Hilfen für die Klasse oder einzelne Kinder freigeben oder sperren.
 
 ## Datenschutz
@@ -42,6 +43,7 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 - Bauen: `npm i @fontsource/special-elite @fontsource/courier-prime @fontsource/atkinson-hyperlegible peerjs@1.5.4`, dann `python3 build.py`. Ergebnis in `dist/`.
 - Tests: `python3 tests/test14.py` usw. (Playwright mit Chrome). `tests/messung/messen.py` misst die Fehlererkennung.
 - Lexikon und Thesaurus neu bauen: `werkzeuge/`.
+- Schreibkarten: Auf GitHub liegt nur `app/schreibkarten/karten-geschuetzt.js` (AES-256-GCM, Schlüssel aus dem Passwort mit PBKDF2). Die lesbaren Karten und das Passwort bleiben lokal (`.gitignore`). `werkzeuge/schreibkarten_bauen.py` schneidet die Karten aus dem PDF, `werkzeuge/schreibkarten_verschluesseln.mjs` verschlüsselt sie. `python3 build.py --ohne-karten` baut die App ohne Karten.
 
 ## Lizenzen
 Der eigene Code steht unter **CC BY-NC 4.0** wie die ganze Seite. Wörterbücher und Daten von anderen behalten ihre Lizenz, siehe [LIZENZEN.md](LIZENZEN.md).

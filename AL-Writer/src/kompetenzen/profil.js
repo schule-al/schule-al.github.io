@@ -94,7 +94,7 @@
       Object.keys(ctx.klass).forEach(function (rid) { ctx.klass[rid].forEach(function (x) { PR.lernwortDazu(x.s, x.m.wort, rid); }); });
       var A = auswertungen();
       var masse = null; try { masse = W.pruefer.masse(ctx); } catch (e) { masse = null; }
-      A[doc.id] = { datum: doc.erstellt || Date.now(), zeit: Date.now(), geaendert: doc.geaendert, sorte: doc.textsorte || 'frei', woerter: woerter, titel: doc.titel || '', erg: erg, masse: masse };
+      A[doc.id] = { datum: doc.erstellt || Date.now(), zeit: Date.now(), geaendert: doc.geaendert, sorte: doc.textsorte || 'frei', karte: doc.schreibkarte && doc.schreibkarte.nr || undefined, woerter: woerter, titel: doc.titel || '', erg: erg, masse: masse };
       schreib('auswertungen', A);
       var nachher = PR.stand();
       delete laeuft[doc.id];
@@ -179,7 +179,7 @@
     var st = PR.stand();
     // Pro Text nur Kennzahlen (Wortzahl, Satzlaenge, Lesbarkeit), nie der Text, der Titel oder Fehler
     var A = auswertungen(), texte = Object.keys(A).map(function (k) { return A[k]; }).filter(function (x) { return x.masse; })
-      .sort(function (x, y) { return x.zeit - y.zeit; }).slice(-40).map(function (x) { return { d: x.zeit, s: x.sorte, m: x.masse }; });
+      .sort(function (x, y) { return x.zeit - y.zeit; }).slice(-40).map(function (x) { return { d: x.zeit, s: x.sorte, k: x.karte, m: x.masse }; });
     return { id: PR.id(), name: PR.name(), zeit: Date.now(), anzahlTexte: Object.keys(A).length, texte: texte,
       lernziele: PR.lernziele(), kompetenzen: KAT.liste.map(function (k) { var s = st[k.id]; return { id: k.id, s: s.status, t: s.texte, g: s.geklappt, v: s.verlauf.map(function (e) { return e.charAt(0); }).join(''), st: s.sterne, w: s.warnung ? 1 : 0, z: s.zurueck ? 1 : 0 }; }) };
   };
@@ -194,7 +194,7 @@
       kompetenzen: KAT.liste.map(function (k) { var s = st[k.id]; return { id: k.id, name: k.kind, fuerLehrpersonen: k.lp, status: KAT.status[s.status].name, sterne: s.sterne + ' von ' + PR.MAX_STERNE + (s.zurueck ? ' (grau, wieder am Üben)' : ''), hinweis: s.warnung ? 'Im letzten Text hat es nicht geklappt.' : null, stand: s.kurz, verlauf: s.verlauf.map(function (e) { return KAT.ergebnisse[e].name; }), lernziel: s.ziel ? (s.ziel === 'lp' ? 'von der Lehrperson' : 'automatisch gewählt') : null }; }),
       lernziele: PR.lernziele(), lernwoerter: PR.lernwoerter(),
       zusammenfassung: PR.zusammenfassung(),
-      texte: texte.map(function (d) { return { id: d.id, titel: d.titel, blaetter: d.blaetter, module: d.module, modulDaten: d.modulDaten, textsorte: d.textsorte, selbst: d.selbst, korrektur: d.korrektur, fertig: d.fertig, erstellt: d.erstellt, geaendert: d.geaendert, fassungen: d.fassungen }; }),
+      texte: texte.map(function (d) { return { id: d.id, titel: d.titel, blaetter: d.blaetter, module: d.module, modulDaten: d.modulDaten, textsorte: d.textsorte, selbst: d.selbst, korrektur: d.korrektur, fertig: d.fertig, erstellt: d.erstellt, geaendert: d.geaendert, fassungen: d.fassungen, schreibkarte: d.schreibkarte || null }; }),
       intern: { auswertungen: auswertungen(), lpStatus: lpStatus(), zielchronik: PR.zielchronik(), code: PR.code(), schluessel: lies('schluessel', null), lpSchluessel: PR.lpSchluessel(), hilfen: PR.hilfen() }
     }, null, 1);
   };
@@ -205,7 +205,7 @@
     var vorhanden = new Set(S.liste().map(function (x) { return x.id; }));
     (j.texte || []).forEach(function (t) {
       var d = { id: t.id || S.neueId(), titel: t.titel || '', blaetter: t.blaetter || [''], module: t.module || [], modulDaten: t.modulDaten || {}, textsorte: t.textsorte, selbst: t.selbst, korrektur: t.korrektur,
-        fertig: t.fertig, erstellt: t.erstellt || Date.now(), geaendert: t.geaendert || Date.now(), fassungen: t.fassungen || [] };
+        fertig: t.fertig, erstellt: t.erstellt || Date.now(), geaendert: t.geaendert || Date.now(), fassungen: t.fassungen || [], schreibkarte: t.schreibkarte || null };
       var alt = vorhanden.has(d.id) ? S.lade(d.id) : null;
       if (!alt || (alt.geaendert || 0) < d.geaendert) { try { localStorage.setItem('alwriter.text.' + d.id, JSON.stringify(d)); } catch (e) {} S.speichere(d); }
     });
@@ -325,6 +325,7 @@
                 if (x.typ === 'abgelehnt') return ende(new Error(String(x.text || 'Die Lehrer-App hat die Daten nicht angenommen.')));
                 if (x.typ !== 'antwort') return;
                 if (x.hilfen && typeof x.hilfen === 'object') { PR.hilfenSetzen(x.hilfen); if (W.module && W.module.sperrenAnwenden) W.module.sperrenAnwenden(); }
+                if (W.schreibkarten && W.schreibkarten.oeffne) { if (typeof x.schreibkarten === 'string') W.schreibkarten.oeffne(x.schreibkarten); else if (x.schreibkarten === false) W.schreibkarten.sperren(); }
                 if (x.lernziele) PR.lpZiele(x.lernziele);
                 else if (!PR.lernziele().some(function (z) { return z.von === 'lp'; })) PR.autoZiel();
                 if (x.status) PR.lpStatusSetzen(x.status);

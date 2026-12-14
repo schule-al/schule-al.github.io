@@ -1,3 +1,8 @@
 node_modules/
 tests/*.png
 __pycache__/
+# Schreibkarten (© IQES online): lesbare Quellen und Passwort nur lokal, auf GitHub nur verschlüsselt
+app/schreibkarten/karten.js
+app/schreibkarten/bilder.js
+app/schreibkarten/passwort.txt
+app/schreibkarten/*.png

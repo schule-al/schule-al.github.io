@@ -734,6 +734,73 @@ body:has(#modulmenue:not([hidden])) .ziel-karten { visibility: hidden; }
 .abz-raster .abz-karte { width: auto; }
 .abz-reihe .abz-karte { width: 140px; aspect-ratio: auto; min-height: 200px; }
 
+/* --- Schreibkarten: Kartenbrett, grosse Ansicht, Karte auf dem Tisch, Würfel --- */
+.sk-schleier { position: fixed; inset: 0; z-index: 85; background: rgba(20,17,13,.72); display: grid; place-items: center; padding: 14px; animation: sk-ein .2s ease-out; }
+.sk-schleier.weg { opacity: 0; transition: opacity .2s; }
+@keyframes sk-ein { from { opacity: 0; } }
+.sk-brett { width: 100%; height: 100%; max-width: 1600px; display: flex; flex-direction: column; border-radius: 16px; padding: 10px 14px 14px;
+  background: linear-gradient(180deg, #74513a, #5e412b); border: 3px solid #45301f; box-shadow: 0 24px 60px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.07); }
+.sk-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 2px 4px 10px; color: var(--hell-text); }
+.sk-kopf h2 { margin: 0; font-size: 22px; }
+.sk-kopf p { margin: 2px 0 0; color: #eadbc3; font-size: 14px; }
+.sk-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
+.sk-knopf { border: 2px solid var(--leiste-rand); border-radius: 10px; padding: 7px 14px; min-height: 40px; font-weight: 700; font-size: 15px; background: var(--leiste); color: var(--hell-text); cursor: pointer; font-family: var(--ui); }
+.sk-knopf.hell { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28); }
+.sk-knopf:hover { filter: brightness(1.12); }
+.sk-knopf.gruen { background: #2f7d3c; border-color: #1f5a29; color: #fff; }
+.sk-knopf.rot { background: #b3261e; border-color: #7f1a14; color: #fff; }
+.sk-flaeche { position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; touch-action: none; isolation: isolate;
+  background-color: #c89f6d; background-image: radial-gradient(rgba(96,62,28,.28) 1px, transparent 1.7px), radial-gradient(rgba(255,240,212,.25) 1px, transparent 1.8px);
+  background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px; box-shadow: inset 0 2px 14px rgba(0,0,0,.38); }
+.sk-karte { position: absolute; width: var(--sk-k, 120px); height: var(--sk-k, 120px); padding: 0; border: 0; border-radius: 4px; background: #fff; cursor: grab; touch-action: none;
+  transform: rotate(var(--rot, 0deg)); box-shadow: 0 3px 8px rgba(0,0,0,.35); transition: box-shadow .15s, transform .15s; user-select: none; -webkit-user-select: none; }
+.sk-karte img { width: 100%; height: 100%; display: block; border-radius: 4px; pointer-events: none; }
+.sk-karte:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.sk-karte.zieht { cursor: grabbing; transform: rotate(0deg) scale(1.06); box-shadow: 0 16px 30px rgba(0,0,0,.45); }
+.sk-flaeche.ordnet .sk-karte { transition: left .4s ease, top .4s ease, transform .4s ease, box-shadow .15s; }
+.sk-zoom { position: fixed; inset: 0; z-index: 90; background: rgba(15,12,9,.72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; animation: sk-ein .2s; }
+.sk-zoom.weg { background: transparent; transition: background .25s; }
+.sk-zoom.weg .sk-zoom-knoepfe, .sk-zoom.weg .sk-zoom-hinweis { opacity: 0; }
+.sk-zoom-karte { width: min(66vh, 88vw, 560px); aspect-ratio: 1; transform-origin: 0 0; transition: transform .28s cubic-bezier(.3,.7,.2,1); box-shadow: 0 20px 50px rgba(0,0,0,.6); border-radius: 8px; background: #fff; }
+.sk-zoom-karte img { width: 100%; height: 100%; display: block; border-radius: 8px; }
+.sk-zoom-hinweis { margin: 0; color: var(--hell-text); font-size: 15px; text-align: center; }
+.sk-zoom-knoepfe { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.sk-zoom-knoepfe .sk-knopf { min-width: 170px; min-height: 52px; font-size: 18px; }
+.sk-tisch { position: fixed; z-index: 31; display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
+.sk-tisch > * { pointer-events: auto; }
+.sk-tisch-karte { width: var(--sk-g, 150px); height: var(--sk-g, 150px); padding: 0; border: 0; border-radius: 4px; background: #fff; transform: rotate(-2deg); box-shadow: 0 8px 20px rgba(0,0,0,.5); cursor: zoom-in; transition: transform .15s; }
+.sk-tisch-karte:hover { transform: rotate(0) scale(1.03); }
+.sk-tisch-karte img { width: 100%; height: 100%; display: block; border-radius: 4px; }
+.sk-wuerfel-spalte { display: flex; flex-direction: column; align-items: center; gap: 7px; max-width: 124px; }
+.sk-wuerfel-reihe { display: flex; gap: 6px; }
+.sk-wuerfel { width: 52px; height: 52px; padding: 0; border: 0; background: transparent; cursor: pointer; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); border-radius: 12px; }
+.sk-wuerfel svg { width: 100%; height: 100%; display: block; }
+.sk-wuerfel:focus-visible { outline: 3px solid var(--papier); outline-offset: 2px; }
+.sk-wuerfel.rollt { animation: sk-rollen .65s ease-out; }
+@keyframes sk-rollen { 0% { transform: rotate(0) translateY(0); } 30% { transform: rotate(160deg) translateY(-14px); } 60% { transform: rotate(300deg) translateY(0); } 80% { transform: rotate(350deg) translateY(-4px); } 100% { transform: rotate(360deg); } }
+.sk-wurf-text { margin: 0; background: var(--papier); color: var(--tinte); font-size: 13px; line-height: 1.3; padding: 5px 8px; border-radius: 6px; box-shadow: 0 3px 8px rgba(0,0,0,.35); text-align: center; }
+.sk-flug { position: fixed; z-index: 95; border-radius: 4px; box-shadow: 0 14px 30px rgba(0,0,0,.5); pointer-events: none;
+  transition: left .6s cubic-bezier(.3,.7,.2,1), top .6s cubic-bezier(.3,.7,.2,1), width .6s cubic-bezier(.3,.7,.2,1), height .6s cubic-bezier(.3,.7,.2,1), transform .6s; }
+body:has(#modulmenue:not([hidden])) .sk-tisch { visibility: hidden; }
+.sk-sl-karte { display: flex; gap: 10px; align-items: flex-start; background: #3a352e; border-radius: 8px; padding: 8px; margin: 0 0 12px; cursor: zoom-in; }
+.sk-sl-karte img { width: 64px; height: 64px; border-radius: 3px; flex: none; }
+.sk-sl-karte p { margin: 0; font-size: 13px; line-height: 1.35; color: var(--hell-text); }
+.sk-sl-karte p.sk-sl-wurf { margin-top: 6px; font-weight: 700; }
+.tf-wahl.tf-karten { grid-column: -2 / -1; position: relative; padding-right: 92px; min-height: 86px; border-color: #6b4a2f; background: #f1e2c6; }
+.tf-wahl.tf-karten:hover, .tf-wahl.tf-karten.gewaehlt { border-color: var(--tinte); }
+.tf-stapel { position: absolute; right: 12px; top: 50%; width: 66px; height: 60px; transform: translateY(-50%); }
+.tf-stapel img { position: absolute; width: 50px; height: 50px; border-radius: 2px; box-shadow: 0 2px 5px rgba(0,0,0,.35); left: 8px; top: 5px; }
+.tf-stapel img:nth-child(1) { transform: rotate(-14deg) translateX(-8px); }
+.tf-stapel img:nth-child(2) { transform: rotate(8deg) translateX(9px); }
+.tf-stapel img:nth-child(3) { transform: rotate(-2deg); }
+@media print { .sk-tisch, .sk-schleier, .sk-zoom, .sk-flug { display: none !important; } }
+.tf-wahl.tf-karten.gesperrt { background: rgba(0,0,0,.06); border-style: dashed; border-color: rgba(0,0,0,.3); }
+.tf-wahl.tf-karten.gesperrt b, .tf-wahl.tf-karten.gesperrt span { color: var(--tinte-blass); }
+.tf-schloss { position: absolute; right: 22px; top: 50%; width: 40px; height: 40px; transform: translateY(-50%); color: var(--tinte-blass); }
+.tf-schloss svg { width: 100%; height: 100%; }
+.mm-tf.gesperrt { opacity: .6; }
+.mm-tf.gesperrt .schloss { width: 14px; height: 14px; vertical-align: -2px; }
+
 /* AL-Writer Lehrperson – baut auf stil.css auf */
 body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .lp-kopf { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 12px 24px; background: var(--leiste); border-bottom: 1px solid var(--leiste-rand); }
@@ -932,13 +999,15 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .karten-wahl { display: grid; gap: 6px; margin: 10px 0; }
 .karten-wahl label, .karten-opt { display: flex; gap: 8px; align-items: center; font-size: 15px; }
 .karten-opt { display: inline-flex; margin-right: 18px; }
+.sk-lp-pw { display: flex; gap: 8px; align-items: center; }
+.sk-lp-pw input { font: inherit; font-size: 15px; padding: 6px 8px; border: 1.5px solid rgba(0,0,0,.3); border-radius: 6px; width: 160px; }
 
 </style>
 </head>
 <body class="lehrer">
 
 <header class="lp-kopf">
-  <div class="lp-marke">AL-Writer<small>Lehrperson · Alpha 0.2</small></div>
+  <div class="lp-marke">AL-Writer<small>Lehrperson · Alpha 0.3</small></div>
   <div class="lp-code-box">
     <span class="lp-code-label">Code für die Kinder</span>
     <span class="lp-code" id="lp-code">-----</span>
@@ -971,6 +1040,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 //# sourceMappingURL=peerjs.min.js.map
 
 </script>
+<script>window.SCHREIBKARTEN_PRUEF = {"v": 1, "salz": "H+Cka0+k28wPjTWomu4k4Q==", "runden": 250000, "pruefIv": "+TRu6fQ9MOCdmq1T", "pruef": "Oh1s9aDkFlnkG7GF5HfrXHzBWZceVPjOyQ4TkXSDbqz+TZ8124fz"};</script>
 <script>/* kern/hilfen.js */
 /* AL-Writer – Hilfsfunktionen und Textanalyse, die alle Module benutzen koennen */
 (function () {
@@ -1033,7 +1103,8 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
     return r;
   };
 
-  var ABK = /(?:z\.\s?B|d\.\s?h|u\.\s?a|usw|bzw|etc|ca|Dr|Hr|Fr|Nr|St|evtl|vgl|inkl|bspw|Mio|Mrd|Jh)\.$/i;
+  /* Abkürzungen: nur als ganzes Wort (sonst endet «Er hat Durst.» oder «Sie staunte sehr.» keinen Satz) */
+  var ABK = /(?:^|[^A-Za-zÀ-ÖØ-öø-ÿß])(?:z\.\s?B|d\.\s?h|u\.\s?a|usw|bzw|etc|ca|Dr|Hr|Fr|Nr|St|evtl|vgl|inkl|bspw|Mrd|Jh)\.$/i;
   /* Saetze mit Position. Zeilenumbruch beendet auch einen Satz. */
   T.saetze = function (text) {
     var r = [], start = 0, i = 0, n = text.length;
@@ -1047,6 +1118,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
       var c = text.charAt(i);
       if (c === '\n') { push(i); start = i + 1; i++; continue; }
       if (c === '.' || c === '!' || c === '?' || c === '…') {
+        if (c === '.' && /(?:^|[^A-Za-zÀ-ÖØ-öø-ÿß])[zdu]$/i.test(text.slice(Math.max(0, i - 2), i)) && /^\s?[bha]\./i.test(text.slice(i + 1, i + 4))) { i++; continue; } // "z. B."
         if (c === '.' && (ABK.test(text.slice(Math.max(0, i - 6), i + 1)) || /\d/.test(text.charAt(i - 1)) && /\d/.test(text.charAt(i + 1)))) { i++; continue; }
         if (c === '.' && /\d/.test(text.charAt(i - 1)) && /\s[a-zäöü]/.test(text.slice(i + 1, i + 3))) { i++; continue; } // "am 3. Stock"
         if (c === '.' && /(^|\D)\d{1,2}$/.test(text.slice(Math.max(0, i - 3), i)) && /^\s+(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b/.test(text.slice(i + 1, i + 14))) { i++; continue; } // "am 3. März"
@@ -1381,7 +1453,8 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
     { id: 'frei', name: 'Freier Text' }, { id: 'erzaehlung', name: 'Erzählung' }, { id: 'maerchen', name: 'Märchen' },
     { id: 'fabel', name: 'Fabel' }, { id: 'bericht', name: 'Bericht' }, { id: 'beschreibung', name: 'Beschreibung' },
     { id: 'brief', name: 'Brief oder E-Mail' }, { id: 'anleitung', name: 'Anleitung oder Rezept' },
-    { id: 'zusammenfassung', name: 'Zusammenfassung' }, { id: 'meinung', name: 'Meinung begründen' }, { id: 'gedicht', name: 'Elfchen oder Akrostichon' }
+    { id: 'zusammenfassung', name: 'Zusammenfassung' }, { id: 'meinung', name: 'Meinung begründen' }, { id: 'gedicht', name: 'Elfchen oder Akrostichon' },
+    { id: 'schreibkarte', name: 'Schreibkarte', karte: true }
   ];
   K.erzaehlend = ['frei', 'erzaehlung', 'maerchen', 'fabel'];
   K.ergebnisse = {
@@ -1985,6 +2058,43 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
         K.druckbogenOeffnen({ ids: b ? K.liste.filter(function (k) { return k.b === b; }).map(function (k) { return k.id; }) : null, rueckseiten: W.$('#kr', dl.el).checked, pass: W.$('#kp', dl.el).checked });
       } }]);
   }
+  /* Schreibkarten («45 Schreibideen», IQES online): einmal mit dem Passwort freischalten.
+     Gespeichert wird nur der abgeleitete Schlüssel. Die Kinder bekommen ihn beim nächsten Verbinden (Ende-zu-Ende verschlüsselt). */
+  var SKP = window.SCHREIBKARTEN_PRUEF || null;
+  function skBytes(s) { var t = atob(s), u = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+  function skFreischalten(pw) {
+    var c = crypto.subtle, roh;
+    return c.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return c.deriveBits({ name: 'PBKDF2', salt: skBytes(SKP.salz), iterations: SKP.runden, hash: 'SHA-256' }, k, 256);
+    }).then(function (bits) {
+      roh = btoa(String.fromCharCode.apply(null, new Uint8Array(bits)));
+      return c.importKey('raw', bits, 'AES-GCM', false, ['decrypt']);
+    }).then(function (k) { return c.decrypt({ name: 'AES-GCM', iv: skBytes(SKP.pruefIv) }, k, skBytes(SKP.pruef)); })
+      .then(function (t) { if (new TextDecoder().decode(t) !== 'AL-Writer Schreibkarten') throw new Error('falsch'); schreib('skSchluessel', roh); schreib('skGesperrt', false); return true; })
+      .catch(function () { return false; });
+  }
+  function skHtml() {
+    if (!SKP) return '';
+    var frei = !!lies('skSchluessel', null), zu = lies('skGesperrt', false);
+    return '<h2 style="margin-top:22px">Schreibkarten</h2><div class="hilfe-zeile"><div><b>45 Schreibideen (IQES online)</b><span>' +
+      (!frei ? 'Noch nicht freigeschaltet. Ohne Freischaltung sehen die Kinder die Karten nur ausgegraut. Geben Sie einmal Ihr Passwort ein.' :
+        zu ? 'Gesperrt. Beim nächsten Verbinden werden die Karten beim Kind wieder ausgegraut.' : 'Freigeschaltet. Jedes Kind bekommt die Karten beim nächsten Verbinden.') + '</span></div>' +
+      (!frei ? '<div class="sk-lp-pw"><input type="password" id="sk-lp-pw" autocomplete="off" placeholder="Passwort" aria-label="Passwort für die Schreibkarten"><button class="knopf klein" id="sk-lp-los">Freischalten</button></div>'
+        : '<div class="frei-wahl" role="group" aria-label="Schreibkarten"><button id="sk-lp-frei" aria-pressed="' + !zu + '">Frei</button><button id="sk-lp-zu" aria-pressed="' + zu + '">Gesperrt</button></div>') +
+      '</div><p class="klein-grau" id="sk-lp-info" aria-live="polite"></p>';
+  }
+  function skBinden(box, neu) {
+    var los = W.$('#sk-lp-los', box), f = W.$('#sk-lp-pw', box), info = W.$('#sk-lp-info', box);
+    function pruefe() {
+      if (!f.value) return;
+      info.textContent = 'Einen Moment …';
+      skFreischalten(f.value).then(function (ok) { if (ok) { neu(); W.meldung('Schreibkarten freigeschaltet'); } else { info.textContent = 'Das Passwort stimmt nicht.'; f.select(); } });
+    }
+    if (los) { los.addEventListener('click', pruefe); f.addEventListener('keydown', function (e) { if (e.key === 'Enter') pruefe(); }); }
+    var a = W.$('#sk-lp-frei', box), b = W.$('#sk-lp-zu', box);
+    if (a) a.addEventListener('click', function () { schreib('skGesperrt', false); neu(); });
+    if (b) b.addEventListener('click', function () { schreib('skGesperrt', true); neu(); });
+  }
   function hilfenDialog() {
     var dl = dialog('<div id="hd"></div>', [{ text: 'Schliessen' }]);
     var box = W.$('#hd', dl.el);
@@ -1996,7 +2106,8 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
           var frei = kl[h.id] !== false;
           return '<div class="hilfe-zeile"><div><b>' + esc(h.name) + '</b><span>' + esc(h.text) + '</span></div>' +
             '<div class="frei-wahl" role="group" aria-label="' + esc(h.name) + '"><button data-h="' + h.id + '" data-w="1" aria-pressed="' + frei + '">Frei</button><button data-h="' + h.id + '" data-w="0" aria-pressed="' + !frei + '">Gesperrt</button></div></div>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' + skHtml();
+      skBinden(box, zeichne);
       W.$$('[data-h]', box).forEach(function (b) {
         b.addEventListener('click', function () { var kl2 = klassenHilfen(); if (b.getAttribute('data-w') === '1') delete kl2[b.getAttribute('data-h')]; else kl2[b.getAttribute('data-h')] = false; schreib('hilfen', kl2); zeichne(); zeichneAlles(); });
       });
@@ -2017,6 +2128,8 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
   function antwortFuer(id) {
     var k = kinder()[id];
     var a = { typ: 'antwort', lehrperson: lies('lpName', ''), hilfen: hilfenFuer(id) };
+    var skS = lies('skSchluessel', null);
+    if (skS) a.schreibkarten = lies('skGesperrt', false) ? false : skS;
     if (k && k.ausstehend) {
       if (k.ausstehend.lernziele) a.lernziele = k.ausstehend.lernziele;
       if (k.ausstehend.status && Object.keys(k.ausstehend.status).length) a.status = k.ausstehend.status;
@@ -2178,7 +2291,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
     }
     h += '<div class="masse-rahmen"><table class="kd-tabelle masse"><thead><tr><th>Datum</th><th>Textform</th>' + M.map(function (m) { return '<th title="' + esc(m.raster + ': ' + m.text) + '">' + esc(m.name) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       t.slice().reverse().map(function (x) {
-        return '<tr><td>' + new Date(x.d).toLocaleDateString('de-CH') + '</td><td>' + esc(sorte(x.s)) + '</td>' + M.map(function (m) { var v = x.m[m.k]; return '<td>' + (v == null ? '–' : v + (m.k === 'mv' || m.k === 'sel' ? ' %' : '')) + '</td>'; }).join('') + '</tr>';
+        return '<tr><td>' + new Date(x.d).toLocaleDateString('de-CH') + '</td><td>' + esc(sorte(x.s)) + (x.k ? ' ' + x.k : '') + '</td>' + M.map(function (m) { var v = x.m[m.k]; return '<td>' + (v == null ? '–' : v + (m.k === 'mv' || m.k === 'sel' ? ' %' : '')) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div></div>';
     return h;
   }
@@ -2455,7 +2568,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
     });
     W.$('#export', box).addEventListener('click', function () {
       passwortDialog(true, function (pw) {
-        var daten = { format: 'al-writer-klasse', version: 2, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null), hilfen: klassenHilfen() };
+        var daten = { format: 'al-writer-klasse', version: 2, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null), hilfen: klassenHilfen(), skSchluessel: lies('skSchluessel', null), skGesperrt: lies('skGesperrt', false) };
         return W.sicher.mitPasswort(daten, pw, 'al-writer-klasse-verschluesselt').then(function (box) {
           speichereDatei('AL-Writer Klasse ' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(box));
         });
@@ -2473,7 +2586,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
       function uebernehmen(j) {
         var a = kinder(), n = 0;
         Object.keys(j.kinder || {}).forEach(function (id) { var x = j.kinder[id]; if (!a[id] || (a[id].zuletzt || 0) < (x.zuletzt || 0)) { a[id] = x; n++; } });
-        kinderSpeichern(a); if (j.hilfen) schreib('hilfen', j.hilfen); if (j.lpName && !lies('lpName', '')) schreib('lpName', j.lpName);
+        kinderSpeichern(a); if (j.hilfen) schreib('hilfen', j.hilfen); if (j.skSchluessel) { schreib('skSchluessel', j.skSchluessel); schreib('skGesperrt', !!j.skGesperrt); } if (j.lpName && !lies('lpName', '')) schreib('lpName', j.lpName);
         var neuerSchluessel = j.schluessel && JSON.stringify(j.schluessel) !== JSON.stringify(lies('schluessel', null));
         if (neuerSchluessel && confirmDialog('Die Sicherung enthält den Schlüssel einer Lehrer-App. Übernehmen? Dann erkennen die Kinder diese Lehrer-App wieder.')) {
           schreib('schluessel', j.schluessel); lpPaar = null;

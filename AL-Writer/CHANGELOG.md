@@ -1,5 +1,20 @@
 # Änderungen
 
+## Alpha 0.3 – 14.12.2026
+**Neu**
+- **Schreibkarten:** Bei «Was schreibst du?» steht unten rechts «Schreibkarten». Dann öffnet sich der Text wie immer, und darüber erscheint ein Kartenbrett mit 45 Schreibideen («45 Schreibideen», IQES online). Die Karten lassen sich ziehen, übereinanderlegen und nach Nummer oder Farbe ordnen oder mischen. Ein Doppelklick (oder zweimal tippen) zeigt die Karte gross, mit «Nehmen» (grün) und «Zurücklegen» (rot).
+- **Karte auf dem Tisch:** Die genommene Karte liegt unten rechts neben dem Blatt und bleibt sichtbar. Ein Klick zeigt sie gross; «Zurück aufs Brett» legt sie zurück.
+- **Würfel:** Karten mit Würfel (1, 8, 13, 15, 22, 29; Karte 11 mit zwei Würfeln) haben einen Würfel neben der Karte. Ein Klick würfelt neu, das Ergebnis steht darüber.
+- **Checkliste pro Karte:** Rechts steht, was die Karte verlangt, mit 2 bis 5 Punkten pro Karte, zum Beispiel genau 10 Sätze, kein «N», alle Wörter mit M, jede Zeile ein Wort weniger, der Anfang oder Titel von der Karte, das Würfelergebnis im Text. Verbotene Buchstaben und Wörter werden im Text markiert. Was das Programm nicht prüfen kann, hakt das Kind selbst ab.
+- **Freischalten durch die Lehrperson:** Die Karten sind verschlüsselt in der App und zuerst ausgegraut. Die Lehrperson gibt einmal ihr Passwort ein, entweder auf dem Gerät des Kindes oder in der Lehrer-App unter «Hilfen freigeben». Von dort bekommt jedes Kind die Karten beim nächsten Verbinden. Dort lassen sie sich auch wieder sperren. Gespeichert wird nie das Passwort, nur der daraus abgeleitete Schlüssel.
+- Für Lehrpersonen: Alle 45 Karten mit ihren Bedingungen stehen unter «Mehr» > «Für Lehrpersonen». In der Lehrer-App steht bei «Texte in Zahlen» die Kartennummer.
+
+**Geändert**
+- Kompetenzen: Ein Text zu einer Schreibkarte zählt wie eine Geschichte, ein Gedicht, ein Brief oder ein Bericht, je nach Karte. Die Textsorten-Kompetenzen (D8 bis D17) zählen nicht. Bei Unsinn-Texten zählen erfundene Wörter nicht als Rechtschreibfehler.
+
+**Behoben**
+- Sätze, die auf «st», «hr», «fr» oder «ca» enden (zum Beispiel «Er hat Durst.» oder «Sie staunte sehr.»), wurden nicht als Satzende erkannt. «z. B.» trennt keinen Satz mehr.
+
 ## Alpha 0.2 – 13.12.2026
 **Neu**
 - **Sammelkarten wie Abzeichen in einem Spiel:** Jedes Ziel ist ein Abzeichen mit eigenem Zeichen. Die Form zeigt den Bereich (Schild, Sechseck, Rosette, Medaille). Mit den Sternen steigt die Karte auf: 1–2 Sterne Bronze, 3–4 Silber, 5 Gold.

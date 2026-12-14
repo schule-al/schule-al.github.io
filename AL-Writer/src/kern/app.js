@@ -116,6 +116,7 @@
     fassungTimer = setInterval(frageFassung, FASSUNG_MS);
     try { history.replaceState(null, '', '#text=' + d.id); } catch (e) {}
     if (W.kind) W.kind.karten();
+    if (W.schreibkarten && W.schreibkarten.zeigeTisch) W.schreibkarten.zeigeTisch();
   }
 
   // ---------- Speichern ----------

@@ -108,6 +108,7 @@
       if (def.seitenleiste === 'auto') leiste(true);
     }
     zeichneLeiste();
+    if (W.schreibkarten && W.schreibkarten.zeigeTisch) W.schreibkarten.zeigeTisch();
   };
 
   M.oeffneDokument = function (d) {
@@ -215,6 +216,18 @@
       b.addEventListener('click', function () { W.kind.textformSetzen(t.id); zeichneMenue(); });
       liste.appendChild(b);
     });
+    var SKS = W.schreibkarten;
+    if (SKS && SKS.vorhanden && SKS.vorhanden()) {
+      var skFrei = SKS.verfuegbar();
+      var sk = W.el('button', { class: 'mm-tf' + (akt === 'schreibkarte' ? ' gewaehlt' : '') + (skFrei ? '' : ' gesperrt'), role: 'radio', 'aria-checked': akt === 'schreibkarte' ? 'true' : 'false',
+        title: skFrei ? 'Eine Karte mit einer Schreibidee vom Kartenbrett nehmen' : 'Deine Lehrperson muss die Karten zuerst freischalten' },
+        '<span class="mm-punkt"></span>Schreibkarte' + (skFrei ? '' : ' ' + SCHLOSS));
+      sk.addEventListener('click', function () {
+        menue(false);
+        if (skFrei) SKS.starten(); else if (!SKS.frei()) SKS.freischalten(SKS.starten); else W.meldung('Diese Hilfe hat deine Lehrperson gesperrt.');
+      });
+      liste.appendChild(sk);
+    }
     mm.appendChild(liste);
     // Wortschatz: Synonymfinder, Adjektivfinder
     var wort = M.liste.filter(function (d) { return d.gruppe === 'Wortschatz' && !d.versteckt; });

@@ -196,3 +196,5 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .karten-wahl { display: grid; gap: 6px; margin: 10px 0; }
 .karten-wahl label, .karten-opt { display: flex; gap: 8px; align-items: center; font-size: 15px; }
 .karten-opt { display: inline-flex; margin-right: 18px; }
+.sk-lp-pw { display: flex; gap: 8px; align-items: center; }
+.sk-lp-pw input { font: inherit; font-size: 15px; padding: 6px 8px; border: 1.5px solid rgba(0,0,0,.3); border-radius: 6px; width: 160px; }

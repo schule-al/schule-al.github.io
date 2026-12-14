@@ -12,6 +12,7 @@ Eingebaute Teile von anderen behalten ihre eigene Lizenz:
 | Häufigkeiten | in `lexikon.js` und im Thesaurus-Filter | wordfreq (Robyn Speer) | CC BY-SA 4.0 |
 | Wortauswahl (häufigste Grundformen) | `werkzeuge/lexikon_bauen.py` | @langle/de | CC BY-SA 4.0 |
 | Synonyme | `app/lektor/daten/thesaurus.js` | OpenThesaurus (Daniel Naber) | LGPL 2.1 |
+| Schreibkarten | `app/schreibkarten/karten-geschuetzt.js` (verschlüsselt) | «45 Schreibideen» (Extrablatt), © IQES online, www.iqesonline.net, mit Bildern von Freepik | Nur für die Schule mit IQES-Lizenz. Nicht frei verwendbar; deshalb verschlüsselt und nur mit dem Passwort der Lehrperson lesbar. |
 | Grammatikregeln | `app/lektor/grammatik-kern.js` | neu geschrieben nach dem Vorbild von LanguageTool | eigener Code |
 | PeerJS 1.5.4 | in beiden Apps eingebettet | peers/peerjs | MIT |
 | Schriften Special Elite (Apache 2.0), Courier Prime und Atkinson Hyperlegible (OFL 1.1) | in beiden Apps eingebettet | Fontsource | Apache 2.0 / OFL 1.1 |

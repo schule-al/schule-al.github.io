@@ -28,6 +28,7 @@
     return { key: 'titel', name: 'Überschrift', status: ok ? 'ok' : (t ? 'teil' : 'fehlt'), text: !t ? 'Noch keine Überschrift' : (ok ? '«' + t + '»' : 'Etwas genauer?'),
       tipp: 'Die Überschrift macht neugierig und passt zum Inhalt, zum Beispiel «Der Fuchs im Schulhaus».' };
   }
+  TS.titelKriterium = titelKriterium;
   function gliederung(ab, min) {
     min = min || 3;
     return { key: 'gliederung', name: 'Absätze', status: ab.anzahl >= min ? 'ok' : (ab.anzahl === min - 1 ? 'teil' : 'fehlt'),

@@ -140,6 +140,12 @@
     var text = doc.blaetter.join('\n'), a = T.analyse(text);
     var ctx = { doc: doc, text: text, titel: doc.titel || '', a: a, sorte: doc.textsorte || 'frei',
       woerter: a.woerter.filter(function (w) { return !w.zahl; }).length };
+    /* Schreibkarte: zählt wie eine Geschichte, ein Gedicht, ein Brief … je nach Karte. Die Textsorten-Checklisten (D8–D17) zählen nicht. */
+    if (ctx.sorte === 'schreibkarte') {
+      var karte = W.schreibkarten && W.schreibkarten.vonDoc ? W.schreibkarten.vonDoc(doc) : null;
+      ctx.karte = karte || true;
+      ctx.sorte = !karte ? 'frei' : karte.sorte === 'kartengedicht' ? 'gedicht' : karte.sorte;
+    }
     ctx.erzaehlend = KAT.erzaehlend.indexOf(ctx.sorte) >= 0;
     ctx.ab = TS.abschnitte(a);
     var opt = W.lektor.optionen(); opt.lex = true;
@@ -808,6 +814,7 @@
   function textsorte(id) {
     return function (ctx) {
       var k = KAT.nachId[id];
+      if (ctx.karte) return { erg: 'keine', gel: 0, tref: 0, gut: [], stellen: [], live: 'Bei Schreibkarten zählt die Checkliste der Karte, nicht die Textsorte.' };
       if (k.nur.indexOf(ctx.sorte) < 0) return { erg: 'keine', gel: 0, tref: 0, gut: [], stellen: [], live: 'Wähle beim Schreiben die Textsorte «' + KAT.textsorten.filter(function (t) { return t.id === k.nur[0]; })[0].name + '».' };
       var def = W.module.nachId[k.modul];
       var mctx = { text: ctx.text, titel: ctx.titel, analyse: ctx.a, doc: ctx.doc, daten: (ctx.doc.modulDaten || {})[k.modul] || {}, einstellungen: W.speicher.einstellungen(), speichere: function () {}, neuPruefen: function () {} };
@@ -872,6 +879,7 @@
   var BEI_GEDICHT = /^(A(1|[3-9]|1\d|2\d)|D1|D17)$/;
   P.pruefe = function (ctx, id) {
     var f = R[id];
+    if (id === 'A1' && ctx.karte && ctx.karte.unsinn) return { erg: 'keine', gel: 0, tref: 0, gut: [], stellen: [], live: 'Bei Unsinn-Texten zählen erfundene Wörter nicht als Fehler.' };
     if (ctx.sorte === 'gedicht' && !BEI_GEDICHT.test(id)) return { erg: 'keine', gel: 0, tref: 0, gut: [], stellen: [], live: 'Zählt bei Gedichten nicht.' };
     if (!f) return { erg: 'keine', gel: 0, tref: 0, gut: [], stellen: [], live: '' };
     try { return mitNur(id, f)(ctx); } catch (e) { console.error('Kompetenz', id, e); return { erg: 'keine', gel: 0, tref: 0, gut: [], stellen: [], live: '' }; }

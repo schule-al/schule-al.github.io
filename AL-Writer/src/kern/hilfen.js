@@ -59,7 +59,8 @@
     return r;
   };
 
-  var ABK = /(?:z\.\s?B|d\.\s?h|u\.\s?a|usw|bzw|etc|ca|Dr|Hr|Fr|Nr|St|evtl|vgl|inkl|bspw|Mio|Mrd|Jh)\.$/i;
+  /* Abkürzungen: nur als ganzes Wort (sonst endet «Er hat Durst.» oder «Sie staunte sehr.» keinen Satz) */
+  var ABK = /(?:^|[^A-Za-zÀ-ÖØ-öø-ÿß])(?:z\.\s?B|d\.\s?h|u\.\s?a|usw|bzw|etc|ca|Dr|Hr|Fr|Nr|St|evtl|vgl|inkl|bspw|Mrd|Jh)\.$/i;
   /* Saetze mit Position. Zeilenumbruch beendet auch einen Satz. */
   T.saetze = function (text) {
     var r = [], start = 0, i = 0, n = text.length;
@@ -73,6 +74,7 @@
       var c = text.charAt(i);
       if (c === '\n') { push(i); start = i + 1; i++; continue; }
       if (c === '.' || c === '!' || c === '?' || c === '…') {
+        if (c === '.' && /(?:^|[^A-Za-zÀ-ÖØ-öø-ÿß])[zdu]$/i.test(text.slice(Math.max(0, i - 2), i)) && /^\s?[bha]\./i.test(text.slice(i + 1, i + 4))) { i++; continue; } // "z. B."
         if (c === '.' && (ABK.test(text.slice(Math.max(0, i - 6), i + 1)) || /\d/.test(text.charAt(i - 1)) && /\d/.test(text.charAt(i + 1)))) { i++; continue; }
         if (c === '.' && /\d/.test(text.charAt(i - 1)) && /\s[a-zäöü]/.test(text.slice(i + 1, i + 3))) { i++; continue; } // "am 3. Stock"
         if (c === '.' && /(^|\D)\d{1,2}$/.test(text.slice(Math.max(0, i - 3), i)) && /^\s+(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b/.test(text.slice(i + 1, i + 14))) { i++; continue; } // "am 3. März"

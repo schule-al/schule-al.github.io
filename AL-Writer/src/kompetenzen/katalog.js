@@ -17,7 +17,8 @@
     { id: 'frei', name: 'Freier Text' }, { id: 'erzaehlung', name: 'Erzählung' }, { id: 'maerchen', name: 'Märchen' },
     { id: 'fabel', name: 'Fabel' }, { id: 'bericht', name: 'Bericht' }, { id: 'beschreibung', name: 'Beschreibung' },
     { id: 'brief', name: 'Brief oder E-Mail' }, { id: 'anleitung', name: 'Anleitung oder Rezept' },
-    { id: 'zusammenfassung', name: 'Zusammenfassung' }, { id: 'meinung', name: 'Meinung begründen' }, { id: 'gedicht', name: 'Elfchen oder Akrostichon' }
+    { id: 'zusammenfassung', name: 'Zusammenfassung' }, { id: 'meinung', name: 'Meinung begründen' }, { id: 'gedicht', name: 'Elfchen oder Akrostichon' },
+    { id: 'schreibkarte', name: 'Schreibkarte', karte: true }
   ];
   K.erzaehlend = ['frei', 'erzaehlung', 'maerchen', 'fabel'];
   K.ergebnisse = {

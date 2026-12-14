@@ -264,7 +264,7 @@
 
   // ---------------- Textform wählen ----------------
   KI.textformen = function () {
-    return K.textsorten.map(function (t) { var m = W.module.nachId[t.id]; return { id: t.id, name: t.name, kurz: m ? m.kurz : 'Ohne Checkliste. Du schreibst einfach los.' }; });
+    return K.textsorten.filter(function (t) { return !t.karte; }).map(function (t) { var m = W.module.nachId[t.id]; return { id: t.id, name: t.name, kurz: m ? m.kurz : 'Ohne Checkliste. Du schreibst einfach los.' }; });
   };
   KI.aktiveTextform = function () {
     var doc = W.app && W.app.doc(); if (!doc) return 'frei';
@@ -281,12 +281,22 @@
   };
   KI.textformWaehlen = function (neu) {
     var akt = KI.aktiveTextform();
+    /* Unten rechts: Schreibkarten (nur wenn die Kartenbilder in der App sind) */
+    function karten() {
+      var SK = W.schreibkarten;
+      if (!SK || !SK.vorhanden || !SK.vorhanden()) return '';
+      if (!SK.verfuegbar()) return '<button class="tf-wahl tf-karten gesperrt" data-karten="zu" title="Noch nicht freigeschaltet"><b>Schreibkarten</b><span>Deine Lehrperson muss die Karten zuerst freischalten.</span><i class="tf-schloss">' + SK.schloss + '</i></button>';
+      return '<button class="tf-wahl tf-karten' + (akt === 'schreibkarte' ? ' gewaehlt' : '') + '" data-karten="1"><b>Schreibkarten</b><span>Zieh eine Karte mit einer Schreibidee vom Kartenbrett.</span>' +
+        '<i class="tf-stapel" aria-hidden="true">' + [12, 2, 22].map(function (n) { return '<img alt="" src="' + SK.bild(n) + '">'; }).join('') + '</i></button>';
+    }
     var dl = W.dialog('<h2>' + (neu ? 'Was schreibst du?' : 'Textform') + '</h2><p>Wähle eine Textform. Rechts siehst du dann, was dazugehört, und kannst abhaken, was du schon hast.</p>' +
       '<div class="tf-raster">' + KI.textformen().map(function (t) {
         return '<button class="tf-wahl' + (t.id === akt ? ' gewaehlt' : '') + '" data-tf="' + t.id + '"><b>' + W.esc(t.id === 'frei' ? 'Einfach schreiben' : t.name) + '</b><span>' + W.esc(t.kurz) + '</span></button>';
-      }).join('') + '</div>', [{ text: neu ? 'Später' : 'Schliessen', leise: true }], function (d) {
+      }).join('') + karten() + '</div>', [{ text: neu ? 'Später' : 'Schliessen', leise: true }], function (d) {
         W.$$('.tf-wahl', d).forEach(function (b) {
           b.addEventListener('click', function () {
+            if (b.getAttribute('data-karten') === 'zu') { dl.zu(); if (!W.schreibkarten.frei()) W.schreibkarten.freischalten(W.schreibkarten.starten); else W.meldung('Diese Hilfe hat deine Lehrperson gesperrt.'); return; }
+            if (b.hasAttribute('data-karten')) { dl.zu(); W.schreibkarten.starten(); return; }
             KI.textformSetzen(b.getAttribute('data-tf'));
             dl.zu();
             if (W.editor.fokus) W.editor.fokus();

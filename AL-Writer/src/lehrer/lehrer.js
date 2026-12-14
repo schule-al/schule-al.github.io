@@ -122,6 +122,43 @@
         K.druckbogenOeffnen({ ids: b ? K.liste.filter(function (k) { return k.b === b; }).map(function (k) { return k.id; }) : null, rueckseiten: W.$('#kr', dl.el).checked, pass: W.$('#kp', dl.el).checked });
       } }]);
   }
+  /* Schreibkarten («45 Schreibideen», IQES online): einmal mit dem Passwort freischalten.
+     Gespeichert wird nur der abgeleitete Schlüssel. Die Kinder bekommen ihn beim nächsten Verbinden (Ende-zu-Ende verschlüsselt). */
+  var SKP = window.SCHREIBKARTEN_PRUEF || null;
+  function skBytes(s) { var t = atob(s), u = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+  function skFreischalten(pw) {
+    var c = crypto.subtle, roh;
+    return c.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return c.deriveBits({ name: 'PBKDF2', salt: skBytes(SKP.salz), iterations: SKP.runden, hash: 'SHA-256' }, k, 256);
+    }).then(function (bits) {
+      roh = btoa(String.fromCharCode.apply(null, new Uint8Array(bits)));
+      return c.importKey('raw', bits, 'AES-GCM', false, ['decrypt']);
+    }).then(function (k) { return c.decrypt({ name: 'AES-GCM', iv: skBytes(SKP.pruefIv) }, k, skBytes(SKP.pruef)); })
+      .then(function (t) { if (new TextDecoder().decode(t) !== 'AL-Writer Schreibkarten') throw new Error('falsch'); schreib('skSchluessel', roh); schreib('skGesperrt', false); return true; })
+      .catch(function () { return false; });
+  }
+  function skHtml() {
+    if (!SKP) return '';
+    var frei = !!lies('skSchluessel', null), zu = lies('skGesperrt', false);
+    return '<h2 style="margin-top:22px">Schreibkarten</h2><div class="hilfe-zeile"><div><b>45 Schreibideen (IQES online)</b><span>' +
+      (!frei ? 'Noch nicht freigeschaltet. Ohne Freischaltung sehen die Kinder die Karten nur ausgegraut. Geben Sie einmal Ihr Passwort ein.' :
+        zu ? 'Gesperrt. Beim nächsten Verbinden werden die Karten beim Kind wieder ausgegraut.' : 'Freigeschaltet. Jedes Kind bekommt die Karten beim nächsten Verbinden.') + '</span></div>' +
+      (!frei ? '<div class="sk-lp-pw"><input type="password" id="sk-lp-pw" autocomplete="off" placeholder="Passwort" aria-label="Passwort für die Schreibkarten"><button class="knopf klein" id="sk-lp-los">Freischalten</button></div>'
+        : '<div class="frei-wahl" role="group" aria-label="Schreibkarten"><button id="sk-lp-frei" aria-pressed="' + !zu + '">Frei</button><button id="sk-lp-zu" aria-pressed="' + zu + '">Gesperrt</button></div>') +
+      '</div><p class="klein-grau" id="sk-lp-info" aria-live="polite"></p>';
+  }
+  function skBinden(box, neu) {
+    var los = W.$('#sk-lp-los', box), f = W.$('#sk-lp-pw', box), info = W.$('#sk-lp-info', box);
+    function pruefe() {
+      if (!f.value) return;
+      info.textContent = 'Einen Moment …';
+      skFreischalten(f.value).then(function (ok) { if (ok) { neu(); W.meldung('Schreibkarten freigeschaltet'); } else { info.textContent = 'Das Passwort stimmt nicht.'; f.select(); } });
+    }
+    if (los) { los.addEventListener('click', pruefe); f.addEventListener('keydown', function (e) { if (e.key === 'Enter') pruefe(); }); }
+    var a = W.$('#sk-lp-frei', box), b = W.$('#sk-lp-zu', box);
+    if (a) a.addEventListener('click', function () { schreib('skGesperrt', false); neu(); });
+    if (b) b.addEventListener('click', function () { schreib('skGesperrt', true); neu(); });
+  }
   function hilfenDialog() {
     var dl = dialog('<div id="hd"></div>', [{ text: 'Schliessen' }]);
     var box = W.$('#hd', dl.el);
@@ -133,7 +170,8 @@
           var frei = kl[h.id] !== false;
           return '<div class="hilfe-zeile"><div><b>' + esc(h.name) + '</b><span>' + esc(h.text) + '</span></div>' +
             '<div class="frei-wahl" role="group" aria-label="' + esc(h.name) + '"><button data-h="' + h.id + '" data-w="1" aria-pressed="' + frei + '">Frei</button><button data-h="' + h.id + '" data-w="0" aria-pressed="' + !frei + '">Gesperrt</button></div></div>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' + skHtml();
+      skBinden(box, zeichne);
       W.$$('[data-h]', box).forEach(function (b) {
         b.addEventListener('click', function () { var kl2 = klassenHilfen(); if (b.getAttribute('data-w') === '1') delete kl2[b.getAttribute('data-h')]; else kl2[b.getAttribute('data-h')] = false; schreib('hilfen', kl2); zeichne(); zeichneAlles(); });
       });
@@ -154,6 +192,8 @@
   function antwortFuer(id) {
     var k = kinder()[id];
     var a = { typ: 'antwort', lehrperson: lies('lpName', ''), hilfen: hilfenFuer(id) };
+    var skS = lies('skSchluessel', null);
+    if (skS) a.schreibkarten = lies('skGesperrt', false) ? false : skS;
     if (k && k.ausstehend) {
       if (k.ausstehend.lernziele) a.lernziele = k.ausstehend.lernziele;
       if (k.ausstehend.status && Object.keys(k.ausstehend.status).length) a.status = k.ausstehend.status;
@@ -315,7 +355,7 @@
     }
     h += '<div class="masse-rahmen"><table class="kd-tabelle masse"><thead><tr><th>Datum</th><th>Textform</th>' + M.map(function (m) { return '<th title="' + esc(m.raster + ': ' + m.text) + '">' + esc(m.name) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       t.slice().reverse().map(function (x) {
-        return '<tr><td>' + new Date(x.d).toLocaleDateString('de-CH') + '</td><td>' + esc(sorte(x.s)) + '</td>' + M.map(function (m) { var v = x.m[m.k]; return '<td>' + (v == null ? '–' : v + (m.k === 'mv' || m.k === 'sel' ? ' %' : '')) + '</td>'; }).join('') + '</tr>';
+        return '<tr><td>' + new Date(x.d).toLocaleDateString('de-CH') + '</td><td>' + esc(sorte(x.s)) + (x.k ? ' ' + x.k : '') + '</td>' + M.map(function (m) { var v = x.m[m.k]; return '<td>' + (v == null ? '–' : v + (m.k === 'mv' || m.k === 'sel' ? ' %' : '')) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div></div>';
     return h;
   }
@@ -592,7 +632,7 @@
     });
     W.$('#export', box).addEventListener('click', function () {
       passwortDialog(true, function (pw) {
-        var daten = { format: 'al-writer-klasse', version: 2, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null), hilfen: klassenHilfen() };
+        var daten = { format: 'al-writer-klasse', version: 2, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null), hilfen: klassenHilfen(), skSchluessel: lies('skSchluessel', null), skGesperrt: lies('skGesperrt', false) };
         return W.sicher.mitPasswort(daten, pw, 'al-writer-klasse-verschluesselt').then(function (box) {
           speichereDatei('AL-Writer Klasse ' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(box));
         });
@@ -610,7 +650,7 @@
       function uebernehmen(j) {
         var a = kinder(), n = 0;
         Object.keys(j.kinder || {}).forEach(function (id) { var x = j.kinder[id]; if (!a[id] || (a[id].zuletzt || 0) < (x.zuletzt || 0)) { a[id] = x; n++; } });
-        kinderSpeichern(a); if (j.hilfen) schreib('hilfen', j.hilfen); if (j.lpName && !lies('lpName', '')) schreib('lpName', j.lpName);
+        kinderSpeichern(a); if (j.hilfen) schreib('hilfen', j.hilfen); if (j.skSchluessel) { schreib('skSchluessel', j.skSchluessel); schreib('skGesperrt', !!j.skGesperrt); } if (j.lpName && !lies('lpName', '')) schreib('lpName', j.lpName);
         var neuerSchluessel = j.schluessel && JSON.stringify(j.schluessel) !== JSON.stringify(lies('schluessel', null));
         if (neuerSchluessel && confirmDialog('Die Sicherung enthält den Schlüssel einer Lehrer-App. Übernehmen? Dann erkennen die Kinder diese Lehrer-App wieder.')) {
           schreib('schluessel', j.schluessel); lpPaar = null;

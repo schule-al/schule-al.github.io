@@ -11,8 +11,28 @@ NM = os.path.join(HIER, 'node_modules', '@fontsource')
 KERN = ['kern/hilfen.js', 'kern/sicher.js', 'daten/verben.js', 'daten/wortschatz.js', 'daten/lehrpersonen.js', 'kern/speicher.js', 'kern/verlauf.js', 'kern/editor.js', 'kern/module.js', 'kern/textsorte.js', 'kern/lektor.js',
         'kompetenzen/katalog.js', 'kompetenzen/tipps.js', 'kompetenzen/abzeichen.js', 'kompetenzen/uebersicht.js']
 MODULE = ['module/rechtschreibung.js', 'module/adjektive.js', 'module/synonyme.js', 'module/maerchen.js', 'module/bericht.js', 'module/textsorten-weitere.js',
-          'module/regeln-woerter.js', 'module/regeln-kontext.js']
-ENDE = ['kompetenzen/pruefer.js', 'kompetenzen/profil.js', 'kompetenzen/kind-ui.js', 'kern/lehrpersonen.js', 'kern/app.js']
+          'module/regeln-woerter.js', 'module/regeln-kontext.js', 'module/schreibkarten.js']
+ENDE = ['kompetenzen/pruefer.js', 'kompetenzen/profil.js', 'kompetenzen/kind-ui.js', 'kern/schreibkarten-ui.js', 'kern/lehrpersonen.js', 'kern/app.js']
+# Schreibkarten (© IQES online): nur verschlüsselt in der App. Die Lehrperson schaltet sie mit ihrem Passwort frei.
+# Die lesbaren Quellen (karten.js, bilder.js, passwort.txt) bleiben lokal; auf GitHub liegt nur karten-geschuetzt.js.
+# «python3 build.py --ohne-karten» baut die App ganz ohne Karten.
+SKORDNER = os.path.join(HIER, 'app', 'schreibkarten')
+KARTEN = os.path.join(SKORDNER, 'karten-geschuetzt.js')
+
+def kartenVerschluesseln():
+    quellen = [os.path.join(SKORDNER, f) for f in ('karten.js', 'bilder.js')]
+    if not all(os.path.exists(q) for q in quellen): return
+    if not (os.environ.get('SK_PASSWORT') or os.path.exists(os.path.join(SKORDNER, 'passwort.txt'))): return
+    if os.path.exists(KARTEN) and os.path.getmtime(KARTEN) > max(os.path.getmtime(q) for q in quellen): return
+    import subprocess
+    subprocess.run(['node', os.path.join(HIER, 'werkzeuge', 'schreibkarten_verschluesseln.mjs')], check=True)
+
+def kartenPruef():
+    # Nur Salz und Prüfwert für die Lehrer-App (damit sie das Passwort prüfen kann), ohne Karten
+    import json
+    s = lies(KARTEN)
+    g = json.loads(s[s.index('=') + 1:].strip().rstrip(';'))
+    return '<script>window.SCHREIBKARTEN_PRUEF = ' + json.dumps({k: g[k] for k in ('v', 'salz', 'runden', 'pruefIv', 'pruef')}) + ';</script>'
 # Lehrer-App
 LEHRER = ['kern/hilfen.js', 'kern/sicher.js', 'kompetenzen/katalog.js', 'kompetenzen/tipps.js', 'kompetenzen/abzeichen.js', 'kompetenzen/uebersicht.js', 'lehrer/lehrer.js']
 PEER = os.path.join(HIER, 'node_modules', 'peerjs', 'dist', 'peerjs.min.js')
@@ -56,6 +76,14 @@ def main():
     teile = []
     teile.append('<script type="text/plain" id="lektor-quelle">' + worker + '</script>')
     teile.append(peerSkript())
+    mitKarten = '--ohne-karten' not in sys.argv
+    if mitKarten: kartenVerschluesseln()
+    mitKarten = mitKarten and os.path.exists(KARTEN)
+    if mitKarten:
+        teile.append('<script>/* app/schreibkarten/karten-geschuetzt.js */\n' + lies(KARTEN) + '\n</script>')
+        print('mit Schreibkarten')
+    else:
+        print('ohne Schreibkarten')
     for f in KERN + MODULE + ENDE:
         code = lies(os.path.join(SRC, f))
         if '</script' in code.lower():
@@ -72,7 +100,7 @@ def main():
     # ---- Lehrer-App ----
     lh = lies(os.path.join(SRC, 'lehrer', 'index.html'))
     lh = lh.replace('/*{{SCHRIFTEN}}*/', schriften).replace('/*{{CSS}}*/', lies(os.path.join(SRC, 'stil.css')) + '\n' + lies(os.path.join(SRC, 'lehrer', 'lehrer.css')))
-    lt = [peerSkript()]
+    lt = [peerSkript()] + ([kartenPruef()] if mitKarten else [])
     for f in LEHRER:
         code = lies(os.path.join(SRC, f))
         if '</script' in code.lower():

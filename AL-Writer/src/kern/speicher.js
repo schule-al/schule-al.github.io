@@ -95,7 +95,7 @@
   };
   S.alsAlw = function (dokumente) {
     return JSON.stringify({ format: 'al-writer', version: 1, texte: dokumente.map(function (d) {
-      return { titel: d.titel, blaetter: d.blaetter, module: d.module, modulDaten: d.modulDaten, erstellt: d.erstellt, geaendert: d.geaendert, fassungen: d.fassungen, verlauf: d.verlauf || null };
+      return { titel: d.titel, blaetter: d.blaetter, module: d.module, modulDaten: d.modulDaten, erstellt: d.erstellt, geaendert: d.geaendert, fassungen: d.fassungen, verlauf: d.verlauf || null, schreibkarte: d.schreibkarte || null };
     }) }, null, 1);
   };
   /* Liest eine Datei und gibt eine Liste neuer Texte zurueck */
@@ -107,7 +107,7 @@
         var j = JSON.parse(inhalt);
         (j.texte || []).forEach(function (t) {
           var d = S.neu(t.titel, t.blaetter);
-          d.module = t.module || []; d.modulDaten = t.modulDaten || {}; d.fassungen = t.fassungen || []; d.erstellt = t.erstellt || d.erstellt; if (t.verlauf) d.verlauf = t.verlauf;
+          d.module = t.module || []; d.modulDaten = t.modulDaten || {}; d.fassungen = t.fassungen || []; d.erstellt = t.erstellt || d.erstellt; if (t.verlauf) d.verlauf = t.verlauf; if (t.schreibkarte) d.schreibkarte = t.schreibkarte;
           S.speichere(d); neu.push(d);
         });
       } else {
