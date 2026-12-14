@@ -32,6 +32,22 @@
       if (!/\.(alw|json)$/i.test(datei.name)) return ausDatei(datei);
       return datei.text().then(function (inhalt) {
         var j = null; try { j = JSON.parse(inhalt); } catch (e) {}
+        if (j && j.format === 'al-writer-kind-verschluesselt') {
+          return new Promise(function (ok) {
+            var dl = W.dialog('<h2>Datei von deiner Lehrperson</h2><p>Diese Datei ist mit einem Passwort geschützt. Deine Lehrperson hat es dir gesagt.</p><p><input type="password" id="pk-pw" autocomplete="off" aria-label="Passwort"></p><p id="pk-pw-info" class="klein-grau" aria-live="polite"></p>',
+              [{ text: 'Abbrechen', leise: true, fn: function () { ok([]); } }, { text: 'Öffnen', fn: function (d) { pruefe(d); return false; } }],
+              function (d) { var f = W.$('#pk-pw', d); f.focus(); f.addEventListener('keydown', function (e) { if (e.key === 'Enter') pruefe(d); }); });
+            function pruefe(d) {
+              var info = W.$('#pk-pw-info', d); info.textContent = 'Einen Moment …';
+              W.sicher.ohnePasswort(j, W.$('#pk-pw', d).value).then(function (p) {
+                var n = PR.ausPaket(p);
+                dl.zu(); zieleNeu(); KI.ablageKopf(); if (W.app) W.app.zeigeAblage();
+                W.dialog('<h2>Alles wieder da</h2><p>Hallo ' + W.esc(PR.name()) + '! ' + n + (n === 1 ? ' Text ist' : ' Texte sind') + ' wieder auf diesem Gerät, dazu deine Ziele und Sammelkarten.</p><p class="klein-grau">Private Texte hat deine Lehrperson nicht. Die sind nur dort, wo du sie geschrieben hast.</p>', [{ text: 'Super' }]);
+                ok([]);
+              }, function () { info.textContent = 'Das Passwort stimmt nicht.'; W.$('#pk-pw', d).select(); });
+            }
+          });
+        }
         if (j && j.format === 'al-writer-kind') {
           return new Promise(function (ok) {
             var n = (j.kind && j.kind.name) || '?';

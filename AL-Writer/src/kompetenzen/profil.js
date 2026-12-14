@@ -318,6 +318,15 @@
     });
     syncGemerkt(ids, zeiten);
   }
+  /* Datei von der Lehrperson (entschlüsselt): alles übernehmen, was dort neuer ist */
+  PR.ausPaket = function (p) {
+    if (!p || p.format !== 'al-writer-kind-paket' || !p.kind) return 0;
+    if (p.kind.name) PR.setzeName(p.kind.name);
+    zurueckSicherung({ id: p.kind.id, sicherung: p.sicherung ? p.sicherung.daten : null });
+    var texte = (p.texte || []).filter(function (t) { return t && t.doc && !t.geloescht; }).map(function (t) { return t.doc; });
+    zurueckTexte(texte);
+    return texte.length;
+  };
   /* Texte in Paketen bis etwa 400 KB */
   function textPakete(ids) {
     var pakete = [], akt = [], gr = 0;

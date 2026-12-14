@@ -2378,7 +2378,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
 (function () {
   'use strict';
   var W = window.W, MD = W.meldungen = {};
-  var VERSION = 'Alpha 0.5', LOG = 'alwriter.fehlerlog', OFFEN = 'alwriter.meldungen';
+  var VERSION = 'Alpha 0.6', LOG = 'alwriter.fehlerlog', OFFEN = 'alwriter.meldungen';
   function lies(k, s) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : s; } catch (e) { return s; } }
   function schreib(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function kurz(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + ' …' : s; }
@@ -8176,6 +8176,15 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     });
     syncGemerkt(ids, zeiten);
   }
+  /* Datei von der Lehrperson (entschlüsselt): alles übernehmen, was dort neuer ist */
+  PR.ausPaket = function (p) {
+    if (!p || p.format !== 'al-writer-kind-paket' || !p.kind) return 0;
+    if (p.kind.name) PR.setzeName(p.kind.name);
+    zurueckSicherung({ id: p.kind.id, sicherung: p.sicherung ? p.sicherung.daten : null });
+    var texte = (p.texte || []).filter(function (t) { return t && t.doc && !t.geloescht; }).map(function (t) { return t.doc; });
+    zurueckTexte(texte);
+    return texte.length;
+  };
   /* Texte in Paketen bis etwa 400 KB */
   function textPakete(ids) {
     var pakete = [], akt = [], gr = 0;
@@ -8342,6 +8351,22 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
       if (!/\.(alw|json)$/i.test(datei.name)) return ausDatei(datei);
       return datei.text().then(function (inhalt) {
         var j = null; try { j = JSON.parse(inhalt); } catch (e) {}
+        if (j && j.format === 'al-writer-kind-verschluesselt') {
+          return new Promise(function (ok) {
+            var dl = W.dialog('<h2>Datei von deiner Lehrperson</h2><p>Diese Datei ist mit einem Passwort geschützt. Deine Lehrperson hat es dir gesagt.</p><p><input type="password" id="pk-pw" autocomplete="off" aria-label="Passwort"></p><p id="pk-pw-info" class="klein-grau" aria-live="polite"></p>',
+              [{ text: 'Abbrechen', leise: true, fn: function () { ok([]); } }, { text: 'Öffnen', fn: function (d) { pruefe(d); return false; } }],
+              function (d) { var f = W.$('#pk-pw', d); f.focus(); f.addEventListener('keydown', function (e) { if (e.key === 'Enter') pruefe(d); }); });
+            function pruefe(d) {
+              var info = W.$('#pk-pw-info', d); info.textContent = 'Einen Moment …';
+              W.sicher.ohnePasswort(j, W.$('#pk-pw', d).value).then(function (p) {
+                var n = PR.ausPaket(p);
+                dl.zu(); zieleNeu(); KI.ablageKopf(); if (W.app) W.app.zeigeAblage();
+                W.dialog('<h2>Alles wieder da</h2><p>Hallo ' + W.esc(PR.name()) + '! ' + n + (n === 1 ? ' Text ist' : ' Texte sind') + ' wieder auf diesem Gerät, dazu deine Ziele und Sammelkarten.</p><p class="klein-grau">Private Texte hat deine Lehrperson nicht. Die sind nur dort, wo du sie geschrieben hast.</p>', [{ text: 'Super' }]);
+                ok([]);
+              }, function () { info.textContent = 'Das Passwort stimmt nicht.'; W.$('#pk-pw', d).select(); });
+            }
+          });
+        }
         if (j && j.format === 'al-writer-kind') {
           return new Promise(function (ok) {
             var n = (j.kind && j.kind.name) || '?';
@@ -9088,7 +9113,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
 
   W.lehrpersonen = function () {
     var A = W.daten.lehrpersonen.allgemein;
-    var html = '<h2>Für Lehrpersonen <small class="lp-version">AL-Writer Alpha 0.5</small></h2><p>Hier steht genau, was die Module erwarten und prüfen. Die Vorgaben sind fest im Programm hinterlegt und lassen sich hier nicht ändern.</p>' +
+    var html = '<h2>Für Lehrpersonen <small class="lp-version">AL-Writer Alpha 0.6</small></h2><p>Hier steht genau, was die Module erwarten und prüfen. Die Vorgaben sind fest im Programm hinterlegt und lassen sich hier nicht ändern.</p>' +
       '<nav class="lp-nav"><a href="#lp-allgemein">Allgemein</a>' + (W.katalog ? '<a href="#lp-kompetenzen">Kompetenzen</a>' : '') + reihe().filter(function (id) { return W.module.nachId[id].gruppe !== 'Rechtschreibregeln'; }).map(function (id) { return '<a href="#lp-' + id + '">' + W.esc(W.module.nachId[id].name) + '</a>'; }).join('') +
       '<a href="#lp-regeln">Rechtschreibregeln</a><a href="#lp-geraet">Dieses Gerät</a></nav>' +
       '<section class="lp-abschnitt" id="lp-allgemein"><h3>Allgemein</h3><dl class="lp-liste">' +

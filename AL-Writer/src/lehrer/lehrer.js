@@ -418,6 +418,9 @@
                   return kette;
                 });
               }
+              if (bekannt && bekannt.geraet && bekannt.geraet !== sk && bekannt.geraetFrei > Date.now()) {
+                var ak = kinder(); ak[x.daten.id].geraet = sk; delete ak[x.daten.id].geraetFrei; kinderSpeichern(ak); bekannt = ak[x.daten.id];
+              }
               if (bekannt && bekannt.geraet && bekannt.geraet !== sk) {
                 protokolliere({ zeit: Date.now(), id: x.daten.id, name: bekannt.name, abgelehnt: true });
                 zeichneAlles();
@@ -564,6 +567,7 @@
     var log = logbuch().filter(function (x) { return heute(x.zeit); }).reverse();
     if (log.length) {
       h += '<h3 class="lp-h3">Heute</h3><ul class="logbuch">' + log.slice(0, 40).map(function (x) {
+        if (x.importiert) return '<li><span>' + new Date(x.zeit).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + esc(x.name) + '</b> importiert</li>';
         if (x.rueckgabe) return '<li><span>' + new Date(x.zeit).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + esc(x.name) + '</b>: Daten zurückgegeben (neues Gerät)</li>';
         if (x.abgelehnt) return '<li class="abgelehnt"><span>' + new Date(x.zeit).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + esc(x.name) + '</b>: Daten von einem unbekannten Gerät abgelehnt. Wenn das Kind ein neues Gerät hat: bei «' + esc(x.name) + '» auf «Neues Gerät zulassen» tippen.</li>';
         return '<li><span>' + new Date(x.zeit).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + esc(x.name) + '</b> ' + (x.quelle === 'datei' ? 'Datei eingelesen' : 'verbunden') +
@@ -636,7 +640,8 @@
         return false;
       } },
       { text: 'Daten zurückgeben', leise: true, fn: function () { rueckgabe(id); return false; } },
-      { text: 'Kind entfernen', leise: true, fn: function () { if (!confirmDialog('«' + k.name + '» und alle gespeicherten Angaben zu diesem Kind entfernen, auch seine Texte?')) return false; var a = kinder(); delete a[id]; kinderSpeichern(a); texteVon(id).then(function (l) { return DB.del('texte', l.map(function (t) { return t.key; })).then(function () { return DB.del('sicherung', id); }); }).catch(function () {}); zeichneAlles(); } },
+      { text: 'Exportieren', leise: true, fn: function () { exportDialog(id); return false; } },
+      { text: 'Kind entfernen', leise: true, fn: function () { if (!confirmDialog('«' + k.name + '» und alle gespeicherten Angaben zu diesem Kind entfernen, auch seine Texte?')) return false; entferneKind(id).then(zeichneAlles); zeichneAlles(); } },
       { text: 'Schliessen' }
     ], null, true);
     var box = W.$('#kd', dl.el), offenB = {};
@@ -817,6 +822,9 @@
       '<p><button class="knopf klein" id="export">Klassendaten sichern (' + n + ' Kinder)</button> <button class="knopf klein leise" id="import">Klassendaten laden</button></p><input type="file" id="import-datei" accept=".json" hidden></section>' +
       '<section><h3>Kinder-Datei einlesen</h3><p>Falls ein Kind keine Verbindung hat: Seine Datei «AL-Writer Name.alw» hier einlesen. Gelesen wird nur der Kompetenzstand, nicht die Texte.</p>' +
       '<p><button class="knopf klein leise" id="kind-datei">Kinder-Dateien einlesen</button></p><input type="file" id="kind-datei-in" accept=".alw,.json" multiple hidden></section>' +
+      '<section><h3>Kinder exportieren, weitergeben, importieren</h3><p>Pro Kind eine Datei mit allem: Texte mit Fassungen und Zeitleiste, Kompetenzen, Sterne, Ziele, Einstellungen. Immer mit Passwort verschlüsselt. ' +
+      'Für eine andere Lehrperson (sie importiert die Datei hier) oder für das Kind selbst (es öffnet die Datei im AL-Writer mit «Text laden» und gibt das Passwort ein).</p>' +
+      '<p><button class="knopf klein" id="kinder-export"' + (n ? '' : ' disabled') + '>Kinder exportieren</button> <button class="knopf klein leise" id="kinder-import">Kinder importieren</button></p><input type="file" id="kinder-import-in" accept=".alw,.json" multiple hidden></section>' +
       '<section><h3>Neues Schuljahr</h3><p>Alle Kinder und Verbindungen auf diesem Gerät löschen. Sichern Sie die Daten vorher.</p><p><button class="knopf klein gefahr" id="alles-weg">Alle Daten löschen</button></p></section>' +
       '</div>';
     W.$('#lp-name', box).addEventListener('change', function (e) { schreib('lpName', e.target.value.trim()); W.meldung('Gespeichert'); });
@@ -854,6 +862,9 @@
       }
       e.target.value = '';
     });
+    W.$('#kinder-export', box).addEventListener('click', function () { exportDialog(); });
+    W.$('#kinder-import', box).addEventListener('click', function () { W.$('#kinder-import-in', box).click(); });
+    W.$('#kinder-import-in', box).addEventListener('change', function (e) { var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; if (fs.length) importieren(fs); });
     W.$('#kind-datei', box).addEventListener('click', function () { W.$('#kind-datei-in', box).click(); });
     W.$('#kind-datei-in', box).addEventListener('change', function (e) {
       var fs = Array.prototype.slice.call(e.target.files || []);
@@ -866,6 +877,111 @@
       if (!confirmDialog('Wirklich alle Kinder und Verbindungen auf diesem Gerät löschen?')) return;
       kinderSpeichern({}); schreib('log', []); DB.leeren().catch(function () {}); zeichneAlles(); W.meldung('Alle Daten gelöscht');
     });
+  }
+  /* ---------- Kinder exportieren und importieren (pro Kind eine verschlüsselte Datei) ---------- */
+  function kindPaket(id) {
+    var k = kinder()[id];
+    return Promise.all([texteVon(id), DB.get('sicherung', id)]).then(function (r) {
+      return { format: 'al-writer-kind-paket', version: 1, gespeichert: new Date().toISOString(), lehrperson: lies('lpName', ''), kind: k, texte: r[0], sicherung: r[1] || null,
+        meldungen: meldungen().filter(function (m) { return m.von === k.name; }) };
+    });
+  }
+  function dateiName(k) { return 'AL-Writer ' + String(k.name || 'Kind').replace(/[^A-Za-zÀ-ÿ0-9 -]+/g, '').trim() + ' (Lehrperson ' + new Date().toISOString().slice(0, 10) + ').alw'; }
+  function exportDialog(nurId) {
+    var l = sortiert();
+    var dl = dialog('<h2>Kinder exportieren</h2><p>Pro Kind entsteht eine eigene Datei. Sie ist mit dem Passwort verschlüsselt, das Sie hier wählen. Geben Sie das Passwort getrennt von der Datei weiter, zum Beispiel mündlich.</p>' +
+      '<div class="ex-auswahl"><label class="ex-alle"><input type="checkbox" id="ex-alle"> Alle</label>' + l.map(function (k) {
+        return '<label><input type="checkbox" data-ex="' + esc(k.id) + '"' + (!nurId || nurId === k.id ? ' checked' : '') + '> ' + esc(k.name) + '</label>';
+      }).join('') + '</div>' +
+      '<p><input type="password" id="ex-pw1" placeholder="Passwort (mindestens 6 Zeichen)" autocomplete="new-password"></p><p><input type="password" id="ex-pw2" placeholder="Passwort wiederholen" autocomplete="new-password"></p>' +
+      '<label class="ex-opt"><input type="checkbox" id="ex-kind"> Die Datei ist für das Kind selbst: sein nächstes Gerät beim Verbinden annehmen (14 Tage)</label>' +
+      '<label class="ex-opt"><input type="checkbox" id="ex-weg"> Nach dem Export aus dieser Klasse entfernen (Weitergabe an eine andere Lehrperson)</label>' +
+      '<p class="klein-grau" id="ex-info" aria-live="polite"></p>',
+      [{ text: 'Abbrechen', leise: true }, { text: 'Exportieren', fn: function (d) { los(d); return false; } }], function (d) {
+        var alle = W.$('#ex-alle', d), boxen = W.$$('[data-ex]', d);
+        alle.checked = boxen.every(function (b) { return b.checked; });
+        alle.addEventListener('change', function () { boxen.forEach(function (b) { b.checked = alle.checked; }); });
+      }, true);
+    var laeuft = false;
+    function los(d) {
+      if (laeuft) return;
+      var ids = W.$$('[data-ex]', d).filter(function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-ex'); });
+      var p1 = W.$('#ex-pw1', d).value, p2 = W.$('#ex-pw2', d).value, info = W.$('#ex-info', d);
+      if (!ids.length) { info.textContent = 'Bitte mindestens ein Kind wählen.'; return; }
+      if (p1.length < 6) { info.textContent = 'Das Passwort braucht mindestens 6 Zeichen.'; return; }
+      if (p1 !== p2) { info.textContent = 'Die beiden Passwörter sind nicht gleich.'; return; }
+      var fuerKind = W.$('#ex-kind', d).checked, weg = W.$('#ex-weg', d).checked;
+      if (weg && !confirmDialog(ids.length + (ids.length === 1 ? ' Kind' : ' Kinder') + ' nach dem Export aus dieser Klasse entfernen, mit allen Texten? Prüfen Sie zuerst, ob die Dateien gespeichert sind.')) return;
+      laeuft = true;
+      var kette = Promise.resolve(), n = 0;
+      ids.forEach(function (id, i) {
+        kette = kette.then(function () {
+          info.textContent = 'Datei ' + (i + 1) + ' von ' + ids.length + ' …';
+          return kindPaket(id).then(function (p) { return W.sicher.mitPasswort(p, p1, 'al-writer-kind-verschluesselt'); }).then(function (box) {
+            speichereDatei(dateiName(kinder()[id]), JSON.stringify(box)); n++;
+            if (fuerKind) { var a = kinder(); a[id].geraetFrei = Date.now() + 14 * 86400000; kinderSpeichern(a); }
+            return new Promise(function (ok) { setTimeout(ok, 400); });   // Browser lässt mehrere Downloads nacheinander zu
+          });
+        });
+      });
+      kette.then(function () {
+        if (weg) return Promise.all(ids.map(function (id) { return entferneKind(id); }));
+      }).then(function () {
+        dl.zu(); W.meldung(n + (n === 1 ? ' Datei' : ' Dateien') + ' exportiert' + (weg ? ', aus der Klasse entfernt' : '')); zeichneAlles();
+      }).catch(function () { laeuft = false; info.textContent = 'Der Export hat nicht geklappt.'; });
+    }
+  }
+  function entferneKind(id) {
+    var a = kinder(); delete a[id]; kinderSpeichern(a);
+    return texteVon(id).then(function (l) { return DB.del('texte', l.map(function (t) { return t.key; })); }).then(function () { return DB.del('sicherung', id); }).catch(function () {});
+  }
+  /* Mehrere Dateien auf einmal. Gleiches Passwort wird für alle versucht, sonst wird nochmals gefragt. */
+  function importieren(dateien) {
+    var pakete = [], fehler = [];
+    Promise.all(dateien.map(function (f) { return f.text().then(function (t) { try { return { name: f.name, j: JSON.parse(t) }; } catch (e) { return { name: f.name, j: null }; } }); })).then(function (l) {
+      var boxen = l.filter(function (x) { return x.j && x.j.format === 'al-writer-kind-verschluesselt'; });
+      l.forEach(function (x) { if (!x.j || x.j.format !== 'al-writer-kind-verschluesselt') fehler.push(x.name); });
+      if (!boxen.length) { W.meldung('Keine exportierten Kinder-Dateien gefunden. Für Kinder-Dateien «AL-Writer Name.alw» bitte «Kinder-Dateien einlesen» verwenden.', 7000); return; }
+      var offen = boxen.slice(), pw = null, letztesGutes = null;
+      function weiter() {
+        if (!offen.length) return uebernehmen();
+        if (pw === null) return frage();
+        var x = offen[0];
+        W.sicher.ohnePasswort(x.j, pw).then(function (p) { letztesGutes = pw; pakete.push(p); offen.shift(); weiter(); }, function () { pw = null; frage(x.name); });
+      }
+      function frage(name) {
+        dialog('<h2>Passwort</h2><p>' + (name ? 'Das Passwort passt nicht zu «' + esc(name) + '». Bitte das Passwort für diese Datei eingeben.' : boxen.length + (boxen.length === 1 ? ' Datei' : ' Dateien') + ' importieren. Passwort eingeben:') + '</p><p><input type="password" id="im-pw" autocomplete="off"></p>',
+          [{ text: name ? 'Diese Datei überspringen' : 'Abbrechen', leise: true, fn: function () { if (name) { fehler.push(name); offen.shift(); pw = letztesGutes; setTimeout(weiter, 10); } } },
+           { text: 'Weiter', fn: function (d) { pw = W.$('#im-pw', d).value; setTimeout(weiter, 10); } }],
+          function (d) { var f = W.$('#im-pw', d); f.focus(); f.addEventListener('keydown', function (e) { if (e.key === 'Enter') W.$('.dialog-knoepfe .knopf:last-child', d).click(); }); });
+      }
+      weiter();
+    });
+    function uebernehmen() {
+      var n = 0, kette = Promise.resolve();
+      pakete.forEach(function (p) {
+        if (!p || p.format !== 'al-writer-kind-paket' || !p.kind || !p.kind.id) return;
+        kette = kette.then(function () {
+          var a = kinder(), alt = a[p.kind.id];
+          if (alt && !confirmDialog('«' + p.kind.name + '» ist schon in der Klasse. Mit der Datei zusammenführen? (Neuere Texte und der neuere Stand gewinnen.)')) return;
+          if (!alt || (alt.zuletzt || 0) <= (p.kind.zuletzt || 0)) { var k = p.kind; delete k.geraetFrei; a[k.id] = k; }
+          kinderSpeichern(a); n++;
+          return DB.alle('texte').then(function (vorh) {
+            var da = {}; vorh.forEach(function (t) { da[t.key] = t; });
+            var neu = (p.texte || []).filter(function (t) { return t && t.key && (!da[t.key] || (da[t.key].doc.geaendert || 0) < ((t.doc || {}).geaendert || 0)); });
+            return DB.put('texte', neu);
+          }).then(function () {
+            if (p.sicherung) return DB.get('sicherung', p.kind.id).then(function (s) { if (!s || (s.zeit || 0) < (p.sicherung.zeit || 0)) return DB.put('sicherung', p.sicherung); });
+          }).then(function () {
+            if (Array.isArray(p.meldungen) && p.meldungen.length) { var m = meldungen(), ids = {}; m.forEach(function (x) { ids[x.id] = 1; }); schreib('meldungen', m.concat(p.meldungen.filter(function (x) { return !ids[x.id]; }))); }
+          });
+        });
+      });
+      kette.then(function () {
+        protokolliere({ zeit: Date.now(), id: '-', name: n + (n === 1 ? ' Kind' : ' Kinder'), importiert: true });
+        W.meldung(n + (n === 1 ? ' Kind importiert' : ' Kinder importiert') + (fehler.length ? ' · nicht gelesen: ' + fehler.join(', ') : ''), 6000); zeichneAlles();
+      }).catch(function () { W.meldung('Der Import hat nicht ganz geklappt.'); });
+    }
   }
   /* Klassensicherung mit allen Texten (verschlüsselt mit Passwort) */
   function klasseSichern() {

@@ -225,3 +225,8 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .kd-lesetext { max-height: 60vh; overflow: auto; background: #fff; color: #111; border-radius: 8px; padding: 18px 22px; font-family: var(--schrift-courier, monospace); font-size: 16px; line-height: 1.6; }
 .kd-lesetext p { margin: 0 0 10px; white-space: pre-wrap; }
 .kd-lesetext hr { border: 0; border-top: 1px dashed #bbb; margin: 14px 0; }
+.ex-auswahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 4px 12px; max-height: 240px; overflow: auto; border: 1.5px solid rgba(0,0,0,.2); border-radius: 8px; padding: 10px; margin: 10px 0; }
+.ex-auswahl label, .ex-opt { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.ex-alle { grid-column: 1 / -1; font-weight: 700; border-bottom: 1px solid rgba(0,0,0,.15); padding-bottom: 4px; }
+.ex-opt { margin: 8px 0; align-items: flex-start; }
+.ex-opt input, .ex-auswahl input { width: 18px; height: 18px; flex: none; }

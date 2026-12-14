@@ -1,5 +1,12 @@
 # Änderungen
 
+## Alpha 0.6 – 14.12.2026
+**Neu**
+- **Kinder exportieren** (Lehrer-App, «Daten» oder im Kind-Detail): ein oder mehrere Kinder auf einmal, pro Kind eine Datei mit allem (Texte mit Fassungen und Zeitleiste, Kompetenzen, Sterne, Ziele, Einstellungen, Meldungen). Immer mit Passwort verschlüsselt.
+- **Weitergeben:** Beim Export lassen sich die Kinder gleich aus der Klasse entfernen. Die neue Lehrperson importiert die Dateien; das Kind nimmt beim ersten Verbinden die neue Lehrer-App an.
+- **Kinder importieren:** mehrere Dateien auf einmal. Ein Passwort für alle; passt es bei einer Datei nicht, fragt die App nach. Ist ein Kind schon in der Klasse, wird zusammengeführt (das Neuere gewinnt).
+- **Datei für das Kind:** Das Kind öffnet die Datei im AL-Writer mit «Text laden» und gibt das Passwort ein. Dann ist alles wieder da. Mit dem Häkchen «für das Kind selbst» nimmt die Lehrer-App sein neues Gerät beim nächsten Verbinden an (14 Tage).
+
 ## Alpha 0.5 – 14.12.2026
 **Neu**
 - **Texte bei der Lehrperson:** Beim Verbinden gehen alle Texte an die Lehrer-App, mit früheren Fassungen und Zeitleiste. Es geht nur mit, was neu oder geändert ist; grosse Mengen in Paketen. Die Lehrer-App speichert sie in einem grossen Speicher im Browser (IndexedDB).
