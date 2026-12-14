@@ -236,3 +236,28 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .lp-sicher.offen { border-color: #e0a030; color: #f4c46a; }
 .lp-sicher.offen i { background: #e0a030; }
 .lp-sicher.laeuft i { background: #6aa6e8; }
+/* Kind-Seite und Texte */
+.lp-seitentitel { margin: 0; font-size: 22px; }
+.kd-seite { background: var(--papier); color: var(--tinte); border-radius: 14px; padding: 18px 22px 26px; }
+.kd-zurueck { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.kd-zurueck select { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1.5px solid rgba(0,0,0,.25); }
+.kd-teile { display: flex; gap: 4px; border-bottom: 2px solid rgba(0,0,0,.12); margin: 14px 0 16px; flex-wrap: wrap; }
+.kd-teile button { border: 0; background: transparent; padding: 10px 16px; font: inherit; font-weight: 700; color: var(--tinte-blass); border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; }
+.kd-teile button[aria-selected="true"] { color: var(--tinte); border-bottom-color: var(--tinte); }
+.kd-aktionen { margin-top: 22px; }
+.kd-aktion { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(0,0,0,.1); }
+.kd-aktion div { display: flex; flex-direction: column; gap: 2px; }
+.kd-aktion span { font-size: 14px; color: var(--tinte-blass); }
+.kd-aktion.gefahr b { color: #a3261e; }
+.tx-lp { color: #1d5fa8; font-weight: 700; }
+.tx-akt { white-space: nowrap; }
+.tx-akt .knopf + .knopf { margin-left: 4px; }
+#tab-texte .kd-textliste, #tab-texte .lp-leer { background: var(--papier); color: var(--tinte); }
+#tab-texte .kd-textliste { border-radius: 10px; overflow: hidden; }
+#tab-texte .kd-textliste th, #tab-texte .kd-textliste td { padding: 8px 10px; }
+#tx-suche { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1.5px solid var(--leiste-rand); min-width: 220px; }
+.te-zeile { display: flex; gap: 16px; flex-wrap: wrap; margin: 10px 0; }
+.te-zeile label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; }
+.te-zeile select, .te-titel { font: inherit; padding: 8px; border-radius: 6px; border: 1.5px solid rgba(0,0,0,.3); }
+.te-titel { width: 100%; box-sizing: border-box; font-weight: 700; }
+.te-text { width: 100%; box-sizing: border-box; font-family: var(--schrift-courier, monospace); font-size: 16px; line-height: 1.6; padding: 12px; border-radius: 8px; border: 1.5px solid rgba(0,0,0,.3); resize: vertical; }

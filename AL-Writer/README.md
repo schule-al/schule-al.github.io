@@ -34,7 +34,8 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 - **Fehler oder Idee melden:** Knopf in «Meine Texte» und unter «Mehr». Die Meldung kommt verschlüsselt in der Lehrer-App an (Reiter «Meldungen»). «Für Claude kopieren» fasst die offenen Meldungen als Text zusammen.
 - **Kinder exportieren und importieren:** pro Kind eine mit Passwort verschlüsselte Datei mit allem, auch für mehrere Kinder auf einmal. Für die Weitergabe an eine andere Lehrperson oder für das Kind selbst (es öffnet die Datei mit «Text laden»).
 - **Sicherung:** Die Lehrer-App sichert die ganze Klasse in eine verschlüsselte Datei, die jedes Mal überschrieben wird. Nach dem Passwort sichert sie bis zum Schliessen automatisch. Beide Apps warnen beim Schliessen, wenn noch nicht gesichert ist.
-- **Lehrer-App:** Klasse, Übersicht als Tabelle, Kompetenzen mit Prüfregeln, Daten. Ordnung nach Bereichen oder nach dem Zürcher Textanalyseraster. Texte in Zahlen (Wortzahl, Satzlänge, LIX, Flesch, Wiener Sachtextformel, Wortvielfalt). Hilfen für die Klasse oder einzelne Kinder freigeben oder sperren.
+- **Texte eingeben:** Die Lehrperson tippt Texte für ein Kind ab (z. B. handgeschriebene). Sie kommen beim nächsten Verbinden zum Kind und zählen für die Kompetenzen.
+- **Lehrer-App:** Reiter Kinder (mit eigener Seite pro Kind: Überblick, Texte, Kompetenzen, Einstellungen), Texte, Übersicht, Kompetenzen, Meldungen, Einstellungen. Klasse, Übersicht als Tabelle, Kompetenzen mit Prüfregeln, Daten. Ordnung nach Bereichen oder nach dem Zürcher Textanalyseraster. Texte in Zahlen (Wortzahl, Satzlänge, LIX, Flesch, Wiener Sachtextformel, Wortvielfalt). Hilfen für die Klasse oder einzelne Kinder freigeben oder sperren.
 
 ## Datenschutz
 - Beim Verbinden gehen Name, Ziele, Kompetenzstand und die Texte (mit Fassungen und Zeitleiste) an die Lehrer-App. Texte, die das Kind als «Privat» markiert, bleiben nur beim Kind; die Lehrperson sieht nur ihre Anzahl.

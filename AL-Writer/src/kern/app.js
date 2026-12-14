@@ -77,7 +77,7 @@
         (x.module && x.module.length ? '<div class="karte-module">' + x.module.filter(function (id) { return M.nachId[id]; }).map(function (id) { return '<span class="mini-taste" title="' + W.esc(M.nachId[id].name) + '">' + W.esc(M.nachId[id].kuerzel) + '</span>'; }).join('') + '</div>' : '');
       o.addEventListener('click', function () { oeffne(x.id); });
       k.appendChild(o);
-      var fuss = W.el('div', { class: 'karte-fuss' }, '<span>' + x.woerter + ' Wörter · ' + zeit(x.geaendert) + '</span>');
+      var fuss = W.el('div', { class: 'karte-fuss' }, '<span>' + x.woerter + ' Wörter · ' + zeit(x.geaendert) + (x.vonLp ? ' · abgetippt von ' + W.esc(x.vonLp) : '') + '</span>');
       var akt = W.el('div', { class: 'karte-aktionen' });
       var dl = W.el('button', { title: 'Als Datei sichern', 'aria-label': 'Als Datei sichern' }, '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>');
       dl.addEventListener('click', function () { var d = S.lade(x.id); if (d) S.alsDatei(S.dateiname(d.titel, 'alw'), S.alsAlw([d]), 'application/json'); });

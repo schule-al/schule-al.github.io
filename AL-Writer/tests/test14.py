@@ -1,11 +1,10 @@
 """Test 14: Wortformen-Lexikon, Grammatikregeln, Regelwerk 2024, Synonyme (OpenThesaurus), Kennzahlen pro Text,
 Zuercher Raster in der Lehrer-App."""
-import asyncio, json
+import asyncio, os, json
 from playwright.async_api import async_playwright
-import os
-WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # Ordner AL-Writer
-KIND = 'file://' + WURZEL + '/dist/AL-Writer.html'
-LP = 'file://' + WURZEL + '/dist/AL-Writer-Lehrperson.html'
+WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KIND = 'file:///home/claude/work/dist/AL-Writer.html'
+LP = 'file:///home/claude/work/dist/AL-Writer-Lehrperson.html'
 FAKE = open(WURZEL + '/tests/fake_peer.js').read()
 # Text mit typischen Fehlern: Fall, Kongruenz, Endung, Person, um … zu, grösser wie, Jogurt
 TEXT1 = """Am Samstag ging ich mit mein Bruder in den Zoo. Wir ging zuerst zu den Affen. Ein grossen Affe sass auf einem Ast und ass eine Banane.
@@ -102,12 +101,13 @@ async def main():
         await lp.click('.kind-karte button'); await lp.wait_for_timeout(300)
         print('LP MASSE:', (await lp.inner_text('.kd-masse')).replace('\n', ' | ')[:600])
         await lp.screenshot(path=WURZEL + '/tests/n2-lp-detail.png')
+        await lp.click('[data-teil="kompetenzen"]'); await lp.wait_for_timeout(200)
         await lp.click('#kd [data-ord="raster"]'); await lp.wait_for_timeout(300)
         print('LP RASTER-TITEL:', await lp.evaluate("[...document.querySelectorAll('#kd .raster-titel')].map(x=>x.firstChild.textContent.trim())"))
         print('LP RASTER-GRUPPEN:', await lp.evaluate("[...document.querySelectorAll('#kd details.kd-bereich summary b')].map(x=>x.textContent)"))
         await lp.click('#kd details.kd-bereich summary')
         await lp.screenshot(path=WURZEL + '/tests/n3-lp-detail-raster.png')
-        await lp.click('.dialog-knoepfe .knopf:has-text("Schliessen")')
+        await lp.click('#kd-alle')
         await lp.click('[data-tab="matrix"]'); await lp.wait_for_timeout(300)
         print('MATRIX-GRUPPEN:', await lp.evaluate("[...document.querySelectorAll('.bereich-wahl button')].map(x=>x.textContent)"))
         await lp.click('.bereich-wahl button:has-text("A.M")'); await lp.wait_for_timeout(200)

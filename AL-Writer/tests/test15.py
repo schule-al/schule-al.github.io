@@ -1,10 +1,9 @@
 """Test 15: Hilfen sichtbar, von der Lehrperson sperren/freigeben; Verlauf als Zeitleiste."""
-import asyncio, json
+import asyncio, os, json
 from playwright.async_api import async_playwright
-import os
-WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # Ordner AL-Writer
-KIND = 'file://' + WURZEL + '/dist/AL-Writer.html'
-LP = 'file://' + WURZEL + '/dist/AL-Writer-Lehrperson.html'
+WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KIND = 'file:///home/claude/work/dist/AL-Writer.html'
+LP = 'file:///home/claude/work/dist/AL-Writer-Lehrperson.html'
 FAKE = open(WURZEL + '/tests/fake_peer.js').read()
 TEILE = ['Es war ein kalter Morgen im Dezember.', ' Lina stand am Fenster und schaute hinaus.', '\nDraussen lag Schnee auf den Dächern.', ' Sie zog ihre warme Jacke an und lief hinaus.', '\nIm Park traf sie ihren Freund Ben. Zusammen bauten sie einen riesigen Schneemann.']
 async def main():
@@ -74,11 +73,11 @@ async def main():
         await lp.click('[data-h="synonyme"][data-w="0"]'); await lp.wait_for_timeout(100)
         await lp.screenshot(path=WURZEL + '/tests/v5-lp-hilfen.png')
         await lp.click('.dialog-knoepfe .knopf:has-text("Schliessen")')
-        await lp.click('.kind-karte button'); await lp.wait_for_timeout(300)
+        await lp.click('.kind-karte button'); await lp.wait_for_timeout(300); await lp.click('[data-teil="einstellungen"]'); await lp.wait_for_timeout(200)
         await lp.select_option('[data-kh="adjektive"]', 'gesperrt'); await lp.wait_for_timeout(200)
         print('LP Kind-Hilfen:', (await lp.inner_text('.kd-hilfen')).replace('\n', ' | '))
         await lp.screenshot(path=WURZEL + '/tests/v6-lp-kind-hilfen.png')
-        await lp.click('.dialog-knoepfe .knopf:has-text("Schliessen")')
+        await lp.click('#kd-alle')
         await kind.click('#pk-verbinden'); await kind.fill('#vb-code', code); await kind.click('.dialog-knoepfe .knopf:has-text("Verbinden")')
         await kind.wait_for_selector('#vb-status.ok', timeout=30000); await kind.click('.dialog-knoepfe .knopf:has-text("Schliessen")')
         print('KIND hilfen:', await kind.evaluate('JSON.stringify(W.profil.hilfen())'))
@@ -91,7 +90,7 @@ async def main():
         print('INFO-Dialog:', (await kind.inner_text('.dialog h2')))
         await kind.click('.dialog-knoepfe .knopf:has-text("Einschalten")'); await kind.wait_for_timeout(300)
         print('Nach Einschalt-Versuch aktiv:', await kind.evaluate('W.module.aktiv()'), await kind.evaluate("(document.querySelector('.toast, .meldung')||{}).textContent"))
-        await lp.click('.kind-karte button'); await lp.wait_for_timeout(200)
+        await lp.click('.kind-karte button'); await lp.wait_for_timeout(200); await lp.click('[data-teil="einstellungen"]'); await lp.wait_for_timeout(200)
         print('LP nach Zustellung:', (await lp.inner_text('.kd-hilfen p')))
         print('FEHLER:', fehler)
         await b.close()

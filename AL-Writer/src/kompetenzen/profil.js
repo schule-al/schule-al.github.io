@@ -370,7 +370,7 @@
         }
         function wach() { clearTimeout(timer); timer = setTimeout(function () { ende(new Error('Keine Antwort. Ist die Lehrer-App offen und stimmt der Code?')); }, 20000); }
         wach();
-        var pakete = [], gesendet = 0, antwortX = null, rueckErwartet = 0;
+        var pakete = [], gesendet = 0, antwortX = null, rueckErwartet = 0, neueVonLp = 0;
         peer.on('error', function (e) { ende(new Error(e && e.type === 'peer-unavailable' ? 'Die Lehrperson ist gerade nicht erreichbar. Stimmt der Code?' : (e && e.type === 'network' || e && e.type === 'server-error' ? 'Keine Internetverbindung zum Verbindungsdienst.' : 'Verbindung fehlgeschlagen.'))); });
         peer.on('open', function () {
           var conn = peer.connect(raum, { reliable: true });
@@ -408,7 +408,7 @@
                 function senden(obj) { return kanal.zu(obj).then(function (m) { conn.send(m); }); }
                 function abschluss() {
                   senden({ typ: 'danke' }).catch(function () {});
-                  ende(null, { lernziele: PR.lernziele(), lehrperson: antwortX.lehrperson || '', fingerabdruck: lp.fp, texte: gesendet, zurueck: antwortX.zurueck ? antwortX.zurueck.anzahl : null });
+                  ende(null, { lernziele: PR.lernziele(), lehrperson: antwortX.lehrperson || '', fingerabdruck: lp.fp, texte: gesendet, zurueck: antwortX.zurueck ? antwortX.zurueck.anzahl : null, neueTexte: neueVonLp });
                 }
                 function naechstesPaket() {
                   if (!pakete.length) return abschluss();
@@ -439,6 +439,15 @@
                 if (x.status) PR.lpStatusSetzen(x.status);
                 schreib('lpSchluessel', lp);
                 schreib('verbunden', Date.now());
+                if (Array.isArray(x.neueTexte) && x.neueTexte.length) {
+                  var neu = x.neueTexte.filter(function (d) { return d && d.id && Array.isArray(d.blaetter) && !S.lade(d.id); });
+                  zurueckTexte(x.neueTexte);
+                  neueVonLp = neu.length;
+                  // Wie ein eigener Text auswerten (zählt für die Kompetenzen), nacheinander im Hintergrund
+                  var kette = Promise.resolve();
+                  neu.forEach(function (d) { kette = kette.then(function () { var dd = S.lade(d.id); return dd ? PR.auswerten(dd).catch(function () {}) : null; }); });
+                  kette.then(function () { if (W.kind && W.kind.karten) W.kind.karten(); });
+                }
                 if (x.zurueck) {
                   zurueckSicherung(x.zurueck);
                   rueckErwartet = x.zurueck.anzahl || 0;

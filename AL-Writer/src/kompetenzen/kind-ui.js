@@ -386,11 +386,12 @@
              st.className = 'vb-status ok';
              st.innerHTML = 'Verschlüsselt verbunden.' + (r.lernziele.length ? ' ' + (r.lernziele.length > 1 ? 'Deine Ziele: ' : 'Dein Ziel: ') + r.lernziele.map(function (z) { return '<b>' + W.esc(K.nachId[z.id].ich) + '</b>'; }).join(' ') : '') +
                (r.zurueck != null ? '<span class="vb-zurueck">Deine Daten sind zurück: ' + r.zurueck + (r.zurueck === 1 ? ' Text' : ' Texte') + ', deine Ziele und Sammelkarten.</span>' : '') +
+               (r.neueTexte ? '<span class="vb-zurueck">Deine Lehrperson hat ' + (r.neueTexte === 1 ? 'einen Text' : r.neueTexte + ' Texte') + ' von dir abgetippt. Du findest ' + (r.neueTexte === 1 ? 'ihn' : 'sie') + ' in «Meine Texte».</span>' : '') +
                (r.texte ? '<span class="vb-fp">' + r.texte + (r.texte === 1 ? ' Text' : ' Texte') + ' an die Lehrperson übertragen</span>' : '') +
                '<span class="vb-fp">Lehrer-App ' + W.esc(r.fingerabdruck) + '</span>';
              knopf.disabled = false; knopf.textContent = 'Nochmals verbinden';
              zieleNeu();
-             if (r.zurueck != null && W.app && !W.$('#ablage').hidden) W.app.zeigeAblage();
+             if ((r.zurueck != null || r.neueTexte) && W.app && !W.$('#ablage').hidden) W.app.zeigeAblage();
            }).catch(function (e) {
              st.className = 'vb-status fehler'; knopf.disabled = false;
              st.textContent = e.message || 'Verbindung fehlgeschlagen.';

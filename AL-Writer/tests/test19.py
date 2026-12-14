@@ -61,7 +61,7 @@ async def main():
         print('VERBINDEN 2:', await verbinden(kind))
         print('LP Text aktualisiert:', await lp.evaluate("""new Promise(ok => { const r = indexedDB.open('alwriter-lehrer'); r.onsuccess = () => { const q = r.result.transaction('texte').objectStore('texte').getAll(); q.onsuccess = () => ok(q.result.map(t => t.doc.blaetter.join(' ').slice(-20))); }; })"""))
         # Text im Kind-Detail lesen
-        await lp.click('.kind-karte .kk-oeffnen'); await lp.wait_for_selector('.kd-textliste'); await lp.wait_for_timeout(200)
+        await lp.click('.kind-karte .kk-oeffnen'); await lp.click('[data-teil="texte"]'); await lp.wait_for_selector('.kd-textliste'); await lp.wait_for_timeout(200)
         print('DETAIL:', await lp.inner_text('#kd-texte'))
         await lp.screenshot(path=WURZEL + '/tests/z4-lp-texte.png')
         await lp.click('[data-lesen]'); await lp.wait_for_selector('.kd-lesetext'); await lp.wait_for_timeout(200)
@@ -69,9 +69,9 @@ async def main():
         await lp.click('.dialog-knoepfe .knopf:has-text("Zeitleiste")'); await lp.wait_for_timeout(400)
         print('ZEITLEISTE offen:', await lp.locator('.vl-leiste, .vl-balken, .dialog:has-text("Verlauf")').count())
         for i in range(4): await lp.keyboard.press('Escape')
-        await lp.wait_for_timeout(200); await lp.click('.kind-karte .kk-oeffnen'); await lp.wait_for_selector('.kd-textliste')
+        await lp.wait_for_timeout(200); await lp.click('[data-teil="einstellungen"]')
         # Daten zurückgeben: Kind auf neuem Gerät
-        await lp.click('.dialog-knoepfe .knopf:has-text("Daten zurückgeben")'); await lp.wait_for_selector('.dialog:has-text("Bereit machen")')
+        await lp.click('[data-akt="rueckgabe"]'); await lp.wait_for_selector('.dialog:has-text("Bereit machen")')
         await lp.screenshot(path=WURZEL + '/tests/z6-lp-rueckgabe.png')
         await lp.click('.dialog-knoepfe .knopf:has-text("Bereit machen")'); await lp.keyboard.press('Escape'); await lp.wait_for_timeout(200)
         alte_id = await kind.evaluate("W.profil.id()")
@@ -90,6 +90,7 @@ async def main():
         print('LP TEXTE danach:', await lp.evaluate("""new Promise(ok => { const r = indexedDB.open('alwriter-lehrer'); r.onsuccess = () => { const q = r.result.transaction('texte').objectStore('texte').getAll(); q.onsuccess = () => ok(q.result.map(t => [t.doc.titel, t.geloescht])); }; })"""))
         # Sicherung
         await lp.click('[data-tab="klasse"]'); await lp.wait_for_timeout(200)
+        if await lp.locator('#kd-alle').count(): await lp.click('#kd-alle'); await lp.wait_for_timeout(200)
         print('ERINNERUNG:', await lp.locator('.lp-erinnerung').count())
         await lp.click('#jetzt-sichern'); await lp.wait_for_selector('#sp1')
         await lp.fill('#sp1', 'test-pw-123'); await lp.fill('#sp2', 'test-pw-123')

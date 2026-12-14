@@ -50,6 +50,7 @@
     return Promise.all([sync.sicherung ? DB.put('sicherung', { kind: kind, daten: sync.sicherung, zeit: Date.now() }) : null, texteVon(kind)]).then(function (r) {
       var loeschen = [], aendern = [];
       r[1].forEach(function (t) {
+        if (t.ausstehend) return;
         if (weg[t.id]) loeschen.push(t.key);
         else if (!alle[t.id] !== !!t.geloescht) { t.geloescht = !alle[t.id]; aendern.push(t); }
       });
@@ -327,6 +328,10 @@
     return a;
   }
   function zugestellt(id, antwort) {
+    if (antwort.neueTexte && antwort.neueTexte.length) {
+      var ids = {}; antwort.neueTexte.forEach(function (d) { ids[d.id] = 1; });
+      texteVon(id).then(function (l) { var u = l.filter(function (t) { return ids[t.id]; }); u.forEach(function (t) { t.ausstehend = false; t.uebergeben = Date.now(); }); return DB.put('texte', u); }).catch(function () {});
+    }
     var alle = kinder(), k = alle[id];
     if (k && antwort.hilfen) { k.hilfenGesendet = antwort.hilfen; kinderSpeichern(alle); }
     if (!k || !k.ausstehend) return;
@@ -433,7 +438,9 @@
               if (Array.isArray(x.daten.meldungen)) antwort.meldungenOk = x.daten.meldungen.map(function (m) { return m && m.id; }).filter(Boolean);
               W.meldung(kk.name + ' ist verbunden' + (kk.neu && kk.neu.length ? ' – neu geschafft: ' + kk.neu.length : ''));
               zeichneAlles();
-              return syncAufnehmen(kindId, x.daten.sync).catch(function () {}).then(function () { return kanal.zu(antwort); }).then(function (m) { conn.send(m); });
+              return syncAufnehmen(kindId, x.daten.sync).catch(function () {})
+                .then(function () { return texteVon(kindId).then(function (l) { var n = l.filter(function (t) { return t.ausstehend; }).map(function (t) { return t.doc; }); if (n.length) antwort.neueTexte = n; }, function () {}); })
+                .then(function () { return kanal.zu(antwort); }).then(function (m) { conn.send(m); });
             }
             if (x.typ === 'texte' && kindId) {
               return texteAufnehmen(kindId, x.texte).then(function (ids) {
@@ -466,7 +473,7 @@
   // ---------- Tabs ----------
   var aktiverTab = 'klasse';
   function tab(name) {
-    aktiverTab = name;
+    aktiverTab = name; kindSeiteGezeigt = null;
     W.$$('.lp-tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
     W.$$('.lp-tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + name; });
     zeichneAlles();
@@ -477,6 +484,7 @@
     if (aktiverTab === 'kompetenzen') zeichneKompetenzen();
     if (aktiverTab === 'daten') zeichneDaten();
     if (aktiverTab === 'meldungen') zeichneMeldungen();
+    if (aktiverTab === 'texte') zeichneTexteTab();
     zeichneMeldungsZahl();
   }
 
@@ -538,7 +546,13 @@
     if (aus) h += '<span class="chip neu" title="Wird beim nächsten Verbinden übertragen">als Nächstes: ' + (aus.length ? aus.join(', ') : 'automatisch') + '</span>';
     return h;
   }
-  function zeichneKlasse() {
+  var kindSeiteGezeigt = null;
+  function zeichneKlasse(erzwingen) {
+    if (aktivesKind) {
+      if (kindSeiteGezeigt === aktivesKind && !erzwingen) return;
+      kindSeiteGezeigt = aktivesKind; return kindSeite(W.$('#tab-klasse'), aktivesKind);
+    }
+    kindSeiteGezeigt = null;
     var box = W.$('#tab-klasse'), l = sortiert();
     var heuteN = l.filter(function (k) { return heute(k.zuletzt); }).length;
     var h = '<div class="lp-leiste"><div><b>' + l.length + (l.length === 1 ? ' Kind' : ' Kinder') + '</b> · heute verbunden: ' + heuteN + '</div>' +
@@ -602,14 +616,16 @@
     texteVon(id).then(function (l) {
       l.sort(function (a, b) { return (b.doc.geaendert || 0) - (a.doc.geaendert || 0); });
       var h = '<h3>Texte <small class="klein-grau">' + l.filter(function (t) { return !t.geloescht; }).length + ' gespeichert' + (priv ? ' · ' + priv + (priv === 1 ? ' privater Text' : ' private Texte') + ' (nur beim Kind)' : '') + '</small></h3>';
+      h += '<p><button class="knopf klein" id="kd-neuer-text">Text für ' + esc(k.name) + ' eingeben</button></p>';
       if (!l.length) h += '<p class="klein-grau">Noch keine Texte übertragen. Sie kommen beim nächsten Verbinden.</p>';
       else h += '<table class="kd-tabelle kd-textliste"><thead><tr><th>Titel</th><th>Textform</th><th>Wörter</th><th>Geändert</th><th></th></tr></thead><tbody>' + l.map(function (t) {
         var d = t.doc, w = (d.blaetter.join(' ').match(/[A-Za-zÀ-ÿß0-9]+/g) || []).length;
-        return '<tr' + (t.geloescht ? ' class="kd-geloescht"' : '') + '><td><b>' + esc(d.titel || 'Ohne Titel') + '</b>' + (t.geloescht ? ' <small class="hinweis">beim Kind gelöscht</small>' : '') + (d.fertig ? ' <small class="klein-grau">zufrieden</small>' : '') + '</td>' +
+        return '<tr' + (t.geloescht ? ' class="kd-geloescht"' : '') + '><td><b>' + esc(d.titel || 'Ohne Titel') + '</b>' + textMarken(t) + '</td>' +
           '<td>' + esc(sortenName(d.textsorte || 'frei')) + (d.schreibkarte && d.schreibkarte.nr ? ' ' + d.schreibkarte.nr : '') + '</td><td>' + w + '</td><td>' + zeit(d.geaendert) + '</td><td><button class="knopf klein leise" data-lesen="' + esc(t.key) + '">Lesen</button></td></tr>';
       }).join('') + '</tbody></table>';
       el.innerHTML = h;
       W.$$('[data-lesen]', el).forEach(function (b) { b.addEventListener('click', function () { var t = l.filter(function (x) { return x.key === b.getAttribute('data-lesen'); })[0]; if (t) textLesen(k, t); }); });
+      W.$('#kd-neuer-text', el).addEventListener('click', function () { textEingeben(id); });
     }).catch(function () { el.innerHTML = '<h3>Texte</h3><p class="klein-grau">Die Texte konnten nicht geladen werden.</p>'; });
   }
   function textLesen(k, t) {
@@ -618,6 +634,60 @@
       '<div class="kd-lesetext">' + d.blaetter.map(function (b) { return '<p>' + esc(b).replace(/\n/g, '<br>') + '</p>'; }).join('<hr>') + '</div>',
       [{ text: 'Zeitleiste', leise: true, fn: function () { if (!d.verlauf) { W.meldung('Zu diesem Text gibt es keine Zeitleiste.'); return false; } W.verlauf.zeige(JSON.parse(JSON.stringify(d))); return false; } },
        { text: 'Schliessen' }], null, true);
+  }
+  /* ---------- Reiter «Texte»: alle Texte aller Kinder ---------- */
+  var texteFilter = { kind: '', suche: '' };
+  function zeichneTexteTab() {
+    var box = W.$('#tab-texte'), alle = kinder(), l = sortiert();
+    box.innerHTML = '<div class="lp-leiste"><div><h2 class="lp-seitentitel">Texte</h2></div><div class="lp-leiste-r">' +
+      '<select id="tx-kind"><option value="">Alle Kinder</option>' + l.map(function (k) { return '<option value="' + esc(k.id) + '"' + (texteFilter.kind === k.id ? ' selected' : '') + '>' + esc(k.name) + '</option>'; }).join('') + '</select>' +
+      '<input type="search" id="tx-suche" placeholder="Titel oder Text suchen" value="' + esc(texteFilter.suche) + '">' +
+      '<button class="knopf klein" id="tx-neu"' + (l.length ? '' : ' disabled') + '>Text für ein Kind eingeben</button></div></div><div id="tx-liste"><p class="klein-grau">Wird geladen …</p></div>';
+    W.$('#tx-kind', box).addEventListener('change', function (e) { texteFilter.kind = e.target.value; liste(); });
+    W.$('#tx-suche', box).addEventListener('input', function (e) { texteFilter.suche = e.target.value; liste(); });
+    W.$('#tx-neu', box).addEventListener('click', function () { textEingeben(texteFilter.kind || null); });
+    var daten = [];
+    DB.alle('texte').then(function (r) { daten = r.filter(function (t) { return alle[t.kind]; }); liste(); }).catch(function () { W.$('#tx-liste', box).innerHTML = '<p>Die Texte konnten nicht geladen werden.</p>'; });
+    function liste() {
+      var q = norm(texteFilter.suche);
+      var f = daten.filter(function (t) { return (!texteFilter.kind || t.kind === texteFilter.kind) && (!q || norm(t.doc.titel).indexOf(q) >= 0 || norm(t.doc.blaetter.join(' ')).indexOf(q) >= 0); })
+        .sort(function (a, b) { return (b.doc.geaendert || 0) - (a.doc.geaendert || 0); });
+      var el = W.$('#tx-liste', box);
+      if (!daten.length) { el.innerHTML = '<p class="lp-leer">Noch keine Texte. Sie kommen, wenn sich die Kinder verbinden. Handgeschriebene Texte können Sie mit «Text für ein Kind eingeben» erfassen.</p>'; return; }
+      el.innerHTML = '<p class="klein-grau">' + f.length + ' von ' + daten.length + ' Texten</p><table class="kd-tabelle kd-textliste"><thead><tr><th>Kind</th><th>Titel</th><th>Textform</th><th>Wörter</th><th>Geändert</th><th></th></tr></thead><tbody>' + f.map(function (t) {
+        var d = t.doc, w = (d.blaetter.join(' ').match(/[A-Za-zÀ-ÿß0-9]+/g) || []).length;
+        return '<tr' + (t.geloescht ? ' class="kd-geloescht"' : '') + '><td>' + esc(alle[t.kind].name) + '</td><td><b>' + esc(d.titel || 'Ohne Titel') + '</b>' + textMarken(t) + '</td><td>' + esc(sortenName(d.textsorte || 'frei')) + '</td><td>' + w + '</td><td>' + zeit(d.geaendert) + '</td>' +
+          '<td class="tx-akt"><button class="knopf klein leise" data-lesen="' + esc(t.key) + '">Lesen</button>' + (t.ausstehend ? '<button class="knopf klein leise" data-bearb="' + esc(t.key) + '">Bearbeiten</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+      W.$$('[data-lesen]', el).forEach(function (b) { b.addEventListener('click', function () { var t = daten.filter(function (x) { return x.key === b.getAttribute('data-lesen'); })[0]; textLesen(alle[t.kind], t); }); });
+      W.$$('[data-bearb]', el).forEach(function (b) { b.addEventListener('click', function () { var t = daten.filter(function (x) { return x.key === b.getAttribute('data-bearb'); })[0]; textEingeben(t.kind, t); }); });
+    }
+  }
+  function textMarken(t) {
+    return (t.geloescht ? ' <small class="hinweis">beim Kind gelöscht</small>' : '') + (t.doc.fertig ? ' <small class="klein-grau">zufrieden</small>' : '') +
+      (t.doc.vonLp ? ' <small class="tx-lp">' + (t.ausstehend ? 'von Ihnen, wird beim nächsten Verbinden übergeben' : 'von der Lehrperson eingegeben') + '</small>' : '');
+  }
+  /* Text für ein Kind eingeben (z. B. ein handgeschriebener Text). Er kommt beim nächsten Verbinden zum Kind und zählt dort für die Kompetenzen. */
+  function textEingeben(kindId, vorhanden) {
+    var l = sortiert(), d0 = vorhanden ? vorhanden.doc : null;
+    var formen = K.textsorten.filter(function (t) { return !t.karte; });
+    dialog('<h2>' + (vorhanden ? 'Text bearbeiten' : 'Text für ein Kind eingeben') + '</h2><p class="klein-grau">Zum Beispiel einen handgeschriebenen Text. Schreiben Sie ihn so ab, wie das Kind ihn geschrieben hat, auch mit Fehlern. Er kommt beim nächsten Verbinden zum Kind und wird dort ausgewertet wie ein eigener Text.</p>' +
+      '<div class="te-zeile"><label>Kind <select id="te-kind"' + (vorhanden ? ' disabled' : '') + '>' + l.map(function (k) { return '<option value="' + esc(k.id) + '"' + (k.id === kindId ? ' selected' : '') + '>' + esc(k.name) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Textform <select id="te-form">' + formen.map(function (t) { return '<option value="' + t.id + '"' + ((d0 ? d0.textsorte : 'frei') === t.id ? ' selected' : '') + '>' + esc(t.id === 'frei' ? 'Freier Text' : t.name) + '</option>'; }).join('') + '</select></label></div>' +
+      '<p><input type="text" id="te-titel" class="te-titel" placeholder="Titel" value="' + esc(d0 ? d0.titel : '') + '"></p>' +
+      '<textarea id="te-text" class="te-text" rows="14" placeholder="Text">' + esc(d0 ? d0.blaetter.join('\n') : '') + '</textarea><p class="pw-fehler" id="te-f"></p>',
+      [{ text: 'Abbrechen', leise: true }].concat(vorhanden ? [{ text: 'Löschen', leise: true, fn: function () { if (!confirmDialog('Diesen Text löschen? Er wurde noch nicht übergeben.')) return false; DB.del('texte', vorhanden.key).then(zeichneAlles); } }] : []).concat([{ text: 'Speichern', fn: function (d) {
+        var kid = W.$('#te-kind', d).value, text = W.$('#te-text', d).value.replace(/\r/g, '').trim(), f = W.$('#te-f', d);
+        if (!kid) { f.textContent = 'Bitte ein Kind wählen.'; return false; }
+        if (!text) { f.textContent = 'Der Text ist leer.'; return false; }
+        var form = W.$('#te-form', d).value, jetzt = Date.now();
+        var doc = d0 ? JSON.parse(JSON.stringify(d0)) : { id: 'lp' + jetzt.toString(36) + Math.random().toString(36).slice(2, 6), erstellt: jetzt, fassungen: [], modulDaten: {} };
+        doc.titel = W.$('#te-titel', d).value.trim(); doc.blaetter = [text]; doc.textsorte = form; doc.module = form !== 'frei' ? [form] : []; doc.geaendert = jetzt;
+        doc.vonLp = { name: lies('lpName', '') || 'Lehrperson', zeit: jetzt };
+        DB.put('texte', { key: kid + '|' + doc.id, kind: kid, id: doc.id, doc: doc, empfangen: jetzt, geloescht: false, ausstehend: true }).then(function () {
+          W.meldung('Gespeichert. Der Text kommt beim nächsten Verbinden zu ' + kinder()[kid].name + '.'); kindSeiteGezeigt = null; zeichneAlles();
+        });
+      } }]), function (d) { W.$(vorhanden ? '#te-text' : '#te-titel', d).focus(); }, true);
   }
   /* Daten zurückgeben: das nächste Verbinden dieses Kindes (auch von einem neuen Gerät) bekommt alles zurück */
   function rueckgabe(id) {
@@ -630,34 +700,49 @@
         [{ text: 'Abbrechen', leise: true }, { text: 'Bereit machen', fn: function () { schreib('rueckgabe', { kind: id, bis: Date.now() + 15 * 60000 }); W.meldung('Bereit: ' + k.name + ' kann sich jetzt verbinden.'); } }]);
     });
   }
-  function kindDetail(id) {
-    var k = kinder()[id]; if (!k) return;
-    var dl = dialog('<div id="kd"></div>', [
-      { text: 'Sammelkarten drucken', leise: true, fn: function () {
+  /* Kind-Seite im Reiter «Kinder»: Überblick, Texte, Kompetenzen, Einstellungen */
+  var aktivesKind = null, aktiverTeil = 'ueberblick';
+  function kindDetail(id, teil) { aktivesKind = id; aktiverTeil = teil || 'ueberblick'; kindSeiteGezeigt = null; tab('klasse'); window.scrollTo(0, 0); }
+  function kindSeite(outer, id) {
+    var k = kinder()[id]; if (!k) { aktivesKind = null; return zeichneKlasse(); }
+    var TEILE = [['ueberblick', 'Überblick'], ['texte', 'Texte'], ['kompetenzen', 'Kompetenzen'], ['einstellungen', 'Einstellungen']];
+    var aktionen = {
+      karten: function () {
         var kk = kinder()[id], ids = [], st = {};
         K.liste.forEach(function (x) { var s = stand(kk, x.id); if (s.st > 0 && (s.s === 'erreicht' || s.z)) { ids.push(x.id); st[x.id] = s.st; } });
-        if (!ids.length) { W.meldung(kk.name + ' hat noch keine Sammelkarte.'); return false; }
+        if (!ids.length) { W.meldung(kk.name + ' hat noch keine Sammelkarte.'); return; }
         K.druckbogenOeffnen({ ids: ids, name: kk.name, sterne: st, pass: false });
-        return false;
-      } },
-      { text: 'Daten zurückgeben', leise: true, fn: function () { rueckgabe(id); return false; } },
-      { text: 'Exportieren', leise: true, fn: function () { exportDialog(id); return false; } },
-      { text: 'Kind entfernen', leise: true, fn: function () { if (!confirmDialog('«' + k.name + '» und alle gespeicherten Angaben zu diesem Kind entfernen, auch seine Texte?')) return false; entferneKind(id).then(zeichneAlles); zeichneAlles(); } },
-      { text: 'Schliessen' }
-    ], null, true);
-    var box = W.$('#kd', dl.el), offenB = {};
+      },
+      rueckgabe: function () { rueckgabe(id); },
+      export: function () { exportDialog(id); },
+      entfernen: function () { if (!confirmDialog('«' + k.name + '» und alle gespeicherten Angaben zu diesem Kind entfernen, auch seine Texte?')) return; aktivesKind = null; entferneKind(id).then(zeichneAlles); zeichneAlles(); },
+      neuerText: function () { textEingeben(id); }
+    };
+    var aktionenHtml = '<div class="kd-aktionen"><h3>Für dieses Kind</h3>' +
+      '<div class="kd-aktion"><div><b>Sammelkarten drucken</b><span>Die geschafften Karten mit Name und Sternen, zum Ausschneiden.</span></div><button class="knopf klein" data-akt="karten">Drucken</button></div>' +
+      '<div class="kd-aktion"><div><b>Daten zurückgeben</b><span>Wenn beim Kind alles weg ist: Es bekommt beim nächsten Verbinden alles zurück, auch auf einem neuen Gerät.</span></div><button class="knopf klein" data-akt="rueckgabe">Zurückgeben</button></div>' +
+      '<div class="kd-aktion"><div><b>Exportieren</b><span>Eine verschlüsselte Datei mit allem, für eine andere Lehrperson oder für das Kind selbst.</span></div><button class="knopf klein" data-akt="export">Exportieren</button></div>' +
+      '<div class="kd-aktion gefahr"><div><b>Kind entfernen</b><span>Alle Angaben und Texte dieses Kindes aus dieser Lehrer-App löschen.</span></div><button class="knopf klein gefahr" data-akt="entfernen">Entfernen</button></div></div>';
+    outer.innerHTML = '<div class="kd-seite"><div class="kd-zurueck"><button class="knopf klein leise" id="kd-alle">‹ Alle Kinder</button>' +
+      '<select id="kd-wechsel" aria-label="Anderes Kind">' + sortiert().map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></div>' +
+      '<div id="kd"></div></div>';
+    W.$('#kd-alle', outer).addEventListener('click', function () { aktivesKind = null; zeichneKlasse(true); });
+    W.$('#kd-wechsel', outer).addEventListener('change', function (e) { kindDetail(e.target.value, aktiverTeil); });
+    var box = W.$('#kd', outer), offenB = kindSeite.offen || (kindSeite.offen = {});
     function zeichne() {
       k = kinder()[id];
       var z = zaehle(k), lz = lpZiele(k);
       var h = '<h2>' + esc(k.name) + '</h2><p class="kd-meta">Zuletzt verbunden: ' + zeit(k.zuletzt) + ' · ' + (k.anzahlTexte || 0) + (k.anzahlTexte === 1 ? ' Text' : ' Texte') + ' ausgewertet · ' +
-        z.erreicht + ' geschafft, ' + z.unterwegs + ' unterwegs, ' + z.offen + ' noch offen</p>';
+        z.erreicht + ' geschafft, ' + z.unterwegs + ' unterwegs, ' + z.offen + ' noch offen' + (k.privat ? ' · ' + k.privat + (k.privat === 1 ? ' privater Text' : ' private Texte') : '') + '</p>' +
+        '<nav class="kd-teile" role="tablist">' + TEILE.map(function (t) { return '<button role="tab" data-teil="' + t[0] + '" aria-selected="' + (t[0] === aktiverTeil) + '">' + t[1] + '</button>'; }).join('') + '</nav>';
+      var kopf = h; h = '';
       h += '<div class="kd-ziele"><h3>Ziele</h3><div class="kind-ziele">' + zielChips(k) + '</div>' +
         '<div class="kd-setzen"><span>Ziele der Lehrperson. Leer lassen: Das Programm wählt automatisch ein Ziel.</span>' +
         '<select id="z1">' + optionenKompetenzen(lz[0], '– automatisch –') + '</select><select id="z2">' + optionenKompetenzen(lz[1], '– kein zweites –') + '</select>' +
         '<button class="knopf klein" id="z-setzen">Übernehmen</button></div>' +
         '<p class="klein-grau">Die Ziele kommen beim nächsten Verbinden zum Kind und stehen dort als Kärtchen unten links. Ohne Internet kann das Kind diesen Ziel-Code eingeben: <b class="code-klein">' + esc(zielCode(lz) || '–') + '</b></p></div>';
-      h += '<div class="kd-texte" id="kd-texte"><h3>Texte</h3><p class="klein-grau">Wird geladen …</p></div>';
-      h += hilfenKind(k);
+      var teilTexte = '<div class="kd-texte" id="kd-texte"><h3>Texte</h3><p class="klein-grau">Wird geladen …</p></div>';
+      var teilEinst = hilfenKind(k) + aktionenHtml;
       if (k.neu && k.neu.length) h += '<p class="kind-neu">Beim letzten Verbinden neu geschafft: ' + k.neu.map(function (x) { return '<b>' + x + '</b> ' + esc(K.nachId[x] ? K.nachId[x].lp : ''); }).join(', ') + '</p>';
       if ((k.verlauf || []).length > 1) {
         h += '<div class="kd-entwicklung"><h3>Entwicklung</h3><div class="kd-kurve">' + k.verlauf.slice(-24).map(function (v) {
@@ -665,6 +750,7 @@
         }).join('') + '</div><p class="klein-grau">Geschaffte Kompetenzen bei den letzten Verbindungen (Balken antippen oder darüberfahren für Details).</p></div>';
       }
       h += masseHtml(k);
+      var teilUeber = h; h = '';
       h += '<div class="kd-ordnung"><h3>Kompetenzen</h3>' + ordnungsSchalter() + '</div>';
       var letzterTeil = null;
       gruppen().forEach(function (b) {
@@ -688,10 +774,12 @@
         h += '</tbody></table></details>';
       });
       if (ordnung === 'raster') { var t3 = K.raster.teile.filter(function (x) { return x.id === 'B3'; })[0]; h += '<h4 class="raster-titel" style="--bf:' + t3.farbe + '">B3 ' + esc(t3.name) + ' <small>' + esc(t3.text) + '</small></h4>'; }
-      box.innerHTML = h;
-      bindeOrdnung(box, zeichne);
-      zeichneTexte(id, W.$('#kd-texte', box));
-      W.$('#z-setzen', box).addEventListener('click', function () {
+      box.innerHTML = kopf + '<div class="kd-teil">' + ({ ueberblick: teilUeber, texte: teilTexte, kompetenzen: h, einstellungen: teilEinst })[aktiverTeil] + '</div>';
+      W.$$('[data-teil]', box).forEach(function (b) { b.addEventListener('click', function () { aktiverTeil = b.getAttribute('data-teil'); zeichne(); }); });
+      W.$$('[data-akt]', box).forEach(function (b) { b.addEventListener('click', function () { aktionen[b.getAttribute('data-akt')](); }); });
+      if (aktiverTeil === 'kompetenzen') bindeOrdnung(box, zeichne);
+      if (aktiverTeil === 'texte') zeichneTexte(id, W.$('#kd-texte', box));
+      var zs = W.$('#z-setzen', box); if (zs) zs.addEventListener('click', function () {
         var ids = [W.$('#z1', box).value, W.$('#z2', box).value].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
         setzeZiele(id, ids); zeichne(); zeichneAlles();
         W.meldung('Wird beim nächsten Verbinden übertragen');
@@ -814,7 +902,8 @@
   // ---------- Daten ----------
   function zeichneDaten() {
     var box = W.$('#tab-daten'), n = Object.keys(kinder()).length;
-    box.innerHTML = '<div class="daten-raster">' +
+    box.innerHTML = '<h2 class="lp-seitentitel">Einstellungen</h2><div class="daten-raster">' +
+      '<section><h3>Hilfen und Schreibkarten</h3><p>Welche Hilfen die Klasse nutzen darf, und die Schreibkarten freischalten. Einzelne Kinder: beim Kind unter «Einstellungen».</p><p><button class="knopf klein" id="hilfen-knopf2">Hilfen freigeben</button></p></section>' +
       '<section><h3>Name der Lehrperson</h3><p class="klein-grau">Freiwillig. Wird den Kindern beim Verbinden angezeigt.</p><p><input type="text" id="lp-name" value="' + esc(lies('lpName', '')) + '" placeholder="z. B. Herr Breitenstein"></p></section>' +
       '<section><h3>Code</h3><p>Der Code bleibt gleich, bis Sie einen neuen erstellen. Die Kinder müssen sich dann den neuen Code merken.</p><p><button class="knopf klein" id="neuer-code">Neuen Code erstellen</button></p></section>' +
       '<section><h3>Verschlüsselung</h3><p>Name und Stand der Kinder kommen Ende-zu-Ende verschlüsselt an (AES-256-GCM, Schlüsseltausch mit ECDH P-256). Lesen kann sie nur diese Lehrer-App mit ihrem Schlüssel. Er bleibt auf diesem Gerät und kommt verschlüsselt in die Sicherungsdatei.</p>' +
@@ -863,6 +952,7 @@
       }
       e.target.value = '';
     });
+    W.$('#hilfen-knopf2', box).addEventListener('click', hilfenDialog);
     W.$('#kinder-export', box).addEventListener('click', function () { exportDialog(); });
     W.$('#kinder-import', box).addEventListener('click', function () { W.$('#kinder-import-in', box).click(); });
     W.$('#kinder-import-in', box).addEventListener('change', function (e) { var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; if (fs.length) importieren(fs); });

@@ -1,5 +1,14 @@
 # Änderungen
 
+## Alpha 0.8 – 14.12.2026
+**Neu**
+- **Texte für Kinder eingeben:** Die Lehrperson tippt einen Text ab (zum Beispiel einen handgeschriebenen), mit Titel und Textform. Er kommt beim nächsten Verbinden zum Kind, steht in «Meine Texte» mit «abgetippt von …» und zählt dort für die Kompetenzen wie ein eigener Text. Bis zur Übergabe lässt er sich bearbeiten oder löschen.
+- **Reiter «Texte»** in der Lehrer-App: alle Texte aller Kinder, nach Kind filtern, nach Titel oder Inhalt suchen, lesen, Zeitleiste.
+
+**Geändert**
+- **Lehrer-App übersichtlicher:** Reiter «Kinder», «Texte», «Übersicht», «Kompetenzen», «Meldungen», «Einstellungen». Ein Kind öffnet sich als eigene Seite (nicht mehr als Fenster) mit «Überblick» (Ziele, Entwicklung, Texte in Zahlen), «Texte», «Kompetenzen» und «Einstellungen» (Hilfen, Sammelkarten drucken, Daten zurückgeben, Exportieren, Entfernen). Mit der Auswahl oben wechselt man direkt zum nächsten Kind.
+- «Daten» heisst jetzt «Einstellungen» und enthält auch «Hilfen freigeben».
+
 ## Alpha 0.7 – 14.12.2026
 **Neu**
 - **Eine Sicherungsdatei für die ganze Klasse:** Knopf oben in der Lehrer-App («Nicht gesichert» / «Gesichert 14:05»). Beim ersten Sichern wählt die Lehrperson ein Passwort (mindestens 8 Zeichen) und den Ort der Datei. Die Datei enthält alles (Kinder, Stand, alle Texte, Meldungen), ist verschlüsselt und wird jedes Mal überschrieben.

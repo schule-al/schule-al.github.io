@@ -1,9 +1,8 @@
-import asyncio, json
+import asyncio, os, json
 from playwright.async_api import async_playwright
-import os
-WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # Ordner AL-Writer
-KIND = 'file://' + WURZEL + '/dist/AL-Writer.html'
-LP = 'file://' + WURZEL + '/dist/AL-Writer-Lehrperson.html'
+WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KIND = 'file:///home/claude/work/dist/AL-Writer.html'
+LP = 'file:///home/claude/work/dist/AL-Writer-Lehrperson.html'
 FAKE = open(WURZEL + '/tests/fake_peer.js').read()
 SCHLECHT = """am morgen ging die katze in den garten. dort sah sie einen vogel auf dem baum. die katze wollte den vogel fangen. aber der vogel flog weg. die katze war traurig und ging nach hause zu ihrem teller mit milch."""
 async def main():
@@ -86,7 +85,7 @@ async def main():
         await lp.click('.kind-karte button')
         await lp.wait_for_timeout(300)
         await lp.screenshot(path=WURZEL + '/tests/s5-lp-detail.png')
-        await lp.click('.dialog-knoepfe .knopf:has-text("Schliessen")')
+        await lp.click('#kd-alle')
         await lp.click('[data-tab="matrix"]')
         await lp.screenshot(path=WURZEL + '/tests/s6-matrix.png')
         print('FEHLER:', fehler)

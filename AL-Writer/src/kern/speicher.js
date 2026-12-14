@@ -49,7 +49,7 @@
     listeSpeichern(l);
     return ok;
   };
-  function listenEintrag(d) { return { id: d.id, titel: d.titel, auszug: d.blaetter.join('\n').slice(0, 300), woerter: S.woerterZaehlen(d), geaendert: d.geaendert, module: d.module.slice(), fertig: d.fertig || null, privat: !!d.privat }; }
+  function listenEintrag(d) { return { id: d.id, titel: d.titel, auszug: d.blaetter.join('\n').slice(0, 300), woerter: S.woerterZaehlen(d), geaendert: d.geaendert, module: d.module.slice(), fertig: d.fertig || null, privat: !!d.privat, vonLp: d.vonLp ? (d.vonLp.name || 'Lehrperson') : undefined }; }
   /* Einen Text so übernehmen, wie er ist (Zurückgeben durch die Lehrperson): ohne neue Änderungszeit, ohne Verlaufsschritt */
   S.uebernehmen = function (d) {
     d.fassungen = d.fassungen || []; d.module = d.module || []; d.modulDaten = d.modulDaten || {}; if (!d.blaetter || !d.blaetter.length) d.blaetter = [''];
