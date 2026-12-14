@@ -1,8 +1,8 @@
 import asyncio, os, json
 from playwright.async_api import async_playwright
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KIND = 'file:///home/claude/work/dist/AL-Writer.html'
-LP = 'file:///home/claude/work/dist/AL-Writer-Lehrperson.html'
+KIND = 'file://' + WURZEL + '/dist/AL-Writer.html'
+LP = 'file://' + WURZEL + '/dist/AL-Writer-Lehrperson.html'
 FAKE = open(WURZEL + '/tests/fake_peer.js').read()
 SCHLECHT = """am morgen ging die katze in den garten. dort sah sie einen vogel auf dem baum. die katze wollte den vogel fangen. aber der vogel flog weg. die katze war traurig und ging nach hause zu ihrem teller mit milch."""
 async def main():

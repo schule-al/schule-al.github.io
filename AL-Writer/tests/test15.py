@@ -2,8 +2,8 @@
 import asyncio, os, json
 from playwright.async_api import async_playwright
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KIND = 'file:///home/claude/work/dist/AL-Writer.html'
-LP = 'file:///home/claude/work/dist/AL-Writer-Lehrperson.html'
+KIND = 'file://' + WURZEL + '/dist/AL-Writer.html'
+LP = 'file://' + WURZEL + '/dist/AL-Writer-Lehrperson.html'
 FAKE = open(WURZEL + '/tests/fake_peer.js').read()
 TEILE = ['Es war ein kalter Morgen im Dezember.', ' Lina stand am Fenster und schaute hinaus.', '\nDraussen lag Schnee auf den Dächern.', ' Sie zog ihre warme Jacke an und lief hinaus.', '\nIm Park traf sie ihren Freund Ben. Zusammen bauten sie einen riesigen Schneemann.']
 async def main():

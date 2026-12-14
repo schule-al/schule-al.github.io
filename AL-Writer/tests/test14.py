@@ -3,8 +3,8 @@ Zuercher Raster in der Lehrer-App."""
 import asyncio, os, json
 from playwright.async_api import async_playwright
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KIND = 'file:///home/claude/work/dist/AL-Writer.html'
-LP = 'file:///home/claude/work/dist/AL-Writer-Lehrperson.html'
+KIND = 'file://' + WURZEL + '/dist/AL-Writer.html'
+LP = 'file://' + WURZEL + '/dist/AL-Writer-Lehrperson.html'
 FAKE = open(WURZEL + '/tests/fake_peer.js').read()
 # Text mit typischen Fehlern: Fall, Kongruenz, Endung, Person, um … zu, grösser wie, Jogurt
 TEXT1 = """Am Samstag ging ich mit mein Bruder in den Zoo. Wir ging zuerst zu den Affen. Ein grossen Affe sass auf einem Ast und ass eine Banane.
