@@ -813,6 +813,17 @@ body:has(#modulmenue:not([hidden])) .sk-tisch { visibility: hidden; }
 .md-haken input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; }
 .md-info { margin: 10px 0 0; font-size: 13px; }
 
+/* --- Privater Text --- */
+#privat-knopf { position: relative; }
+.privat-tipp { position: absolute; top: 100%; margin-top: 6px; right: 120px; width: 280px; z-index: 60; background: var(--papier); color: var(--tinte); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.35; box-shadow: 0 8px 22px rgba(0,0,0,.45); opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; }
+.wz-gruppe { position: relative; }
+#privat-knopf:hover + .privat-tipp, #privat-knopf:focus-visible + .privat-tipp { opacity: 1; visibility: visible; }
+#privat-knopf[aria-pressed="true"] { background: #6a3fa0; color: #fff; border-color: #4e2c78; }
+.ist-privat .papier, .ist-privat #papierstapel > * { outline: 3px dashed rgba(106,63,160,.55); outline-offset: 6px; }
+.karte-privat { position: absolute; top: -10px; left: 14px; display: inline-flex; align-items: center; gap: 3px; font-family: var(--ui); font-size: 11.5px; font-weight: 700; color: #6a3fa0; border: 1.5px solid #6a3fa0; border-radius: 10px; padding: 0 7px; background: var(--papier); }
+.karte-privat svg { width: 12px; height: 12px; }
+.vb-zurueck { display: block; margin-top: 6px; font-weight: 700; }
+
 /* AL-Writer Lehrperson – baut auf stil.css auf */
 body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .lp-kopf { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 12px 24px; background: var(--leiste); border-bottom: 1px solid var(--leiste-rand); }
@@ -1032,13 +1043,21 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .md-eintrag summary { cursor: pointer; color: var(--tinte-blass); }
 .md-eintrag ul { margin: 6px 0; padding-left: 18px; }
 .md-kindtext { white-space: pre-wrap; background: rgba(0,0,0,.05); border-radius: 6px; padding: 8px; font-family: var(--schrift-courier, monospace); }
+/* Texte der Kinder, Sicherung */
+.lp-erinnerung { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #f4e2b8; color: #3a2a0a; border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
+.kd-texte { margin: 16px 0; }
+.kd-textliste td { vertical-align: middle; }
+.kd-geloescht td { opacity: .6; }
+.kd-lesetext { max-height: 60vh; overflow: auto; background: #fff; color: #111; border-radius: 8px; padding: 18px 22px; font-family: var(--schrift-courier, monospace); font-size: 16px; line-height: 1.6; }
+.kd-lesetext p { margin: 0 0 10px; white-space: pre-wrap; }
+.kd-lesetext hr { border: 0; border-top: 1px dashed #bbb; margin: 14px 0; }
 
 </style>
 </head>
 <body class="lehrer">
 
 <header class="lp-kopf">
-  <div class="lp-marke">AL-Writer<small>Lehrperson · Alpha 0.4</small></div>
+  <div class="lp-marke">AL-Writer<small>Lehrperson · Alpha 0.5</small></div>
   <div class="lp-code-box">
     <span class="lp-code-label">Code für die Kinder</span>
     <span class="lp-code" id="lp-code">-----</span>
@@ -1918,7 +1937,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
       '<b>Rückfall</b>: Klappt es nach «geschafft» in einem Text nicht, bekommt das Kind einen Hinweis. Klappt es gleich im nächsten Text wieder nicht, wird die Kompetenz zurückgesetzt: Die Sterne bleiben, werden aber grau, und nach 2 guten Texten ist sie wieder geschafft. ' +
       '<b>Unterwegs</b>: kam schon vor, aber noch nicht geschafft. <b>Noch offen</b>: kam noch in keinem Text vor. Sie können den Stand von Hand setzen.</p></div>' +
       '<div><b>Ziele</b><p>Jedes Kind hat 1 oder 2 Ziele, die beim Schreiben als Kärtchen unten links stehen (Ich-Satz, Farbe des Bereichs, Sterne, Anleitung beim Darüberfahren). Die Lehrperson setzt sie in der Lehrer-App. Ohne Ziele der Lehrperson wählt das Programm: eine Kompetenz, die im letzten Text nicht oder nur teilweise geklappt hat, Grundlagen zuerst. Ist sie geschafft, kommt ein zweites Ziel dazu; mit 5 Sternen wandert sie in die Sammlung «Meine Sterne».</p></div>' +
-      '<div><b>Was übermittelt wird</b><p>Beim Verbinden mit dem Code, Ende-zu-Ende verschlüsselt (AES-256-GCM, Schlüsseltausch mit ECDH P-256, nur die Lehrer-App kann lesen): Name, Ziele und pro Kompetenz der Stand mit «in x von y Texten geklappt». Dazu pro Text nur Kennzahlen: Wortzahl, Satzlänge, Lesbarkeit, Wortvielfalt. Keine Texte, keine Titel, keine Wörter, keine Fehlerzahlen. Die Texte bleiben auf dem Gerät des Kindes und in seiner Datei «AL-Writer Name.alw».</p></div>' +
+      '<div><b>Was übermittelt wird</b><p>Beim Verbinden mit dem Code, Ende-zu-Ende verschlüsselt (AES-256-GCM, Schlüsseltausch mit ECDH P-256, nur die Lehrer-App kann lesen): Name, Ziele und pro Kompetenz der Stand mit «in x von y Texten geklappt». Dazu pro Text Kennzahlen (Wortzahl, Satzlänge, Lesbarkeit, Wortvielfalt) und die Texte selbst mit früheren Fassungen und Zeitleiste, damit die Lehrperson sie lesen und bei Verlust zurückgeben kann. Texte, die das Kind als <b>privat</b> markiert, gehen nicht mit; die Lehrperson sieht nur, wie viele es gibt. Gespeichert wird alles nur im Browser der Lehrer-App und in ihrer verschlüsselten Sicherung.</p></div>' +
       '</div>';
   };
 
@@ -1975,7 +1994,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 (function () {
   'use strict';
   var W = window.W, MD = W.meldungen = {};
-  var VERSION = 'Alpha 0.4', LOG = 'alwriter.fehlerlog', OFFEN = 'alwriter.meldungen';
+  var VERSION = 'Alpha 0.5', LOG = 'alwriter.fehlerlog', OFFEN = 'alwriter.meldungen';
   function lies(k, s) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : s; } catch (e) { return s; } }
   function schreib(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function kurz(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + ' …' : s; }
@@ -2111,9 +2130,191 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 })();
 
 </script>
+<script>/* kern/verlauf.js */
+/* AL-Writer – Verlauf eines Textes als Zeitleiste
+   Beim Speichern wird nur die Aenderung zum letzten Stand gemerkt (Stelle, entfernte Zeichen, eingefuegter Text).
+   Schritte innerhalb von 20 Sekunden werden zusammengefasst. So passt der ganze Verlauf in den Speicher.
+   d.verlauf = { v: 1, start: { t, s }, schritte: [ { t, p, e, i } | { t, o: 1 } ] }   (o = Datei geoeffnet)
+   Ein Stand s ist: Titel + \u0001 + Seiten, getrennt mit \u000c. */
+(function () {
+  'use strict';
+  var W = window.W;
+  var V = W.verlauf = {};
+  var ZUSAMMEN_MS = 20000, MAX_SCHRITTE = 1200;
+  var cache = {};   // id -> { letzt, vor }
+
+  function stand(d) { return (d.titel || '') + '\u0001' + (d.blaetter || ['']).join('\u000c'); }
+  function wende(s, x) { return x.o ? s : s.slice(0, x.p) + x.i + s.slice(x.p + x.e); }
+  function diff(a, b, t) {
+    var p = 0, n = Math.min(a.length, b.length);
+    while (p < n && a.charCodeAt(p) === b.charCodeAt(p)) p++;
+    var e = 0;
+    while (e < n - p && a.charCodeAt(a.length - 1 - e) === b.charCodeAt(b.length - 1 - e)) e++;
+    return { t: t, p: p, e: a.length - p - e, i: b.slice(p, b.length - e) };
+  }
+  function woerter(s) { return (s.replace(/^[^\u0001]*\u0001/, '').match(/[A-Za-zÀ-ÿß0-9]+/g) || []).length; }
+
+  /* Alle Staende nachbauen */
+  function staende(d) {
+    var v = d.verlauf; if (!v) return [];
+    var s = v.start.s, l = [{ t: v.start.t, s: s, start: true }];
+    v.schritte.forEach(function (x) { var alt = s; s = wende(s, x); l.push({ t: x.t, s: s, o: !!x.o, x: x, alt: alt }); });
+    return l;
+  }
+  V.staende = staende;
+
+  /* Alte Texte ohne Verlauf: aus den Fassungen aufbauen */
+  function anlegen(d) {
+    var start = { t: d.erstellt || Date.now(), s: '\u0001' }, schritte = [], s = start.s;
+    (d.fassungen || []).slice().sort(function (a, b) { return a.zeit - b.zeit; }).forEach(function (f) {
+      var n = (f.titel || '') + '\u0001' + (f.blaetter || ['']).join('\u000c');
+      if (n !== s) { schritte.push(diff(s, n, f.zeit)); s = n; }
+    });
+    d.verlauf = { v: 1, start: start, schritte: schritte };
+    return s;
+  }
+  function neuAufbauen(d, l) {
+    var v = d.verlauf, s = l[0].s, sch = [];
+    l.slice(1).forEach(function (z) { if (z.o) sch.push({ t: z.t, o: 1 }); else if (z.s !== s) { sch.push(diff(s, z.s, z.t)); s = z.s; } });
+    v.start = { t: l[0].t, s: l[0].s }; v.schritte = sch;
+  }
+  /* Zu viele Schritte: in der aelteren Haelfte jeden zweiten Stand weglassen */
+  function ausduennen(d, ziel) {
+    var l = staende(d); if (l.length < 4) return;
+    var grenze = Math.floor(l.length / 2), aus = [l[0]];
+    for (var i = 1; i < l.length; i++) if (i >= grenze || l[i].o || i % 2 === 0) aus.push(l[i]);
+    neuAufbauen(d, aus);
+    delete cache[d.id];
+    if (ziel && d.verlauf.schritte.length > ziel) ausduennen(d, ziel);
+  }
+  V.ausduennen = ausduennen;
+
+  function letzter(d) {
+    var c = cache[d.id];
+    if (c) return c;
+    var l = staende(d);
+    c = cache[d.id] = { letzt: l.length ? l[l.length - 1].s : '', vor: l.length > 1 ? l[l.length - 2].s : null };
+    return c;
+  }
+
+  /* Wird bei jedem Speichern aufgerufen */
+  V.erfasse = function (d) {
+    var jetzt = stand(d), t = Date.now();
+    if (!d.verlauf) { if (d.fassungen && d.fassungen.length || woerter(jetzt) > 0) anlegen(d); else { d.verlauf = { v: 1, start: { t: d.erstellt || t, s: jetzt }, schritte: [] }; } delete cache[d.id]; }
+    var v = d.verlauf, c = letzter(d);
+    if (jetzt === c.letzt) return;
+    var last = v.schritte[v.schritte.length - 1];
+    // Zusammenfassen nur innerhalb von 20 Sekunden ab Beginn des Schritts (a), sonst entstuende bei Dauerschreiben nur ein Schritt
+    if (last && !last.o && t - (last.a || last.t) < ZUSAMMEN_MS && c.vor != null) {
+      var neu = diff(c.vor, jetzt, t); neu.a = last.a || last.t;
+      v.schritte[v.schritte.length - 1] = neu;
+      if (v.schritte[v.schritte.length - 1].i === '' && v.schritte[v.schritte.length - 1].e === 0) { v.schritte.pop(); c.letzt = c.vor; c.vor = null; delete cache[d.id]; return; }
+    } else {
+      var x = diff(c.letzt, jetzt, t); x.a = t;
+      v.schritte.push(x);
+      c.vor = c.letzt;
+    }
+    c.letzt = jetzt;
+    if (v.schritte.length > MAX_SCHRITTE) ausduennen(d);
+  };
+  /* Text geoeffnet: Marke auf der Zeitleiste */
+  V.geoeffnet = function (d) {
+    V.erfasse(d);
+    var s = d.verlauf.schritte, last = s[s.length - 1];
+    if (last && last.o && Date.now() - last.t < 10 * 60000) return;
+    if (!s.length && Date.now() - d.verlauf.start.t < 60000) return;   // gerade erst erstellt
+    s.push({ t: Date.now(), o: 1 });
+    if (cache[d.id]) cache[d.id].vor = null;
+  };
+
+  // ---------- Anzeige ----------
+  function esc(s) { return W.esc(s); }
+  function koerper(s, von, bis, weg) {
+    // s ohne Titel; markiert [von,bis) als neu und zeigt «weg» an der Stelle von als gestrichen
+    function teil(x) { return esc(x).replace(/\u000c/g, '<span class="vl-seite"></span>').replace(/\n/g, '<br>'); }
+    if (von == null || von < 0) return teil(s);
+    von = Math.min(von, s.length); bis = Math.max(von, Math.min(bis, s.length));
+    return teil(s.slice(0, von)) + (weg ? '<del class="vl-weg">' + teil(weg) + '</del>' : '') +
+      (bis > von ? '<ins class="vl-neu" id="vl-marke">' + teil(s.slice(von, bis)) + '</ins>' : (weg ? '<span id="vl-marke"></span>' : '')) + teil(s.slice(bis));
+  }
+  function wann(t) {
+    var d = new Date(t);
+    return d.toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  V.zeige = function (d) {
+    V.erfasse(d);
+    var l = staende(d);
+    if (!l.length) { W.meldung('Noch kein Verlauf.'); return; }
+    var fassZeiten = (d.fassungen || []).map(function (f) { return f.zeit; });
+    var max = 0; l.forEach(function (z) { z.w = woerter(z.s); if (z.w > max) max = z.w; });
+    var n = l.length;
+    // Tage fuer die Beschriftung
+    var tage = [], letzterTag = '';
+    l.forEach(function (z, i) { var k = new Date(z.t).toLocaleDateString('de-CH'); if (k !== letzterTag) { tage.push({ i: i, text: new Date(z.t).toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' }) }); letzterTag = k; } });
+    var balken = l.map(function (z, i) {
+      var fass = fassZeiten.some(function (f) { return Math.abs(f - z.t) < 3000; });
+      return '<i class="' + (z.o ? 'vl-auf' : '') + (fass ? ' vl-fass' : '') + '" style="left:' + (n > 1 ? 100 * i / (n - 1) : 0) + '%;height:' + Math.max(3, 100 * z.w / Math.max(1, max)) + '%"></i>';
+    }).join('');
+    var html = '<div class="vl"><div class="vl-kopf"><h2>Verlauf <small>' + esc(d.titel || 'Ohne Titel') + '</small></h2>' +
+      '<p class="vl-hilfe">Ziehe am Regler, scrolle über der Zeitleiste oder benutze die Pfeiltasten. Grün: neu dazugekommen. Rot durchgestrichen: gelöscht.</p></div>' +
+      '<div class="vl-zeit"><button class="vl-spiel" title="Abspielen" aria-label="Abspielen">▶</button>' +
+      '<div class="vl-band"><div class="vl-balken">' + balken + '</div>' +
+      '<input type="range" class="vl-regler" min="0" max="' + (n - 1) + '" value="' + (n - 1) + '" aria-label="Zeitpunkt im Verlauf">' +
+      '<div class="vl-tage">' + tage.map(function (t) { return '<span style="left:' + (n > 1 ? 100 * t.i / (n - 1) : 0) + '%">' + esc(t.text) + '</span>'; }).join('') + '</div></div></div>' +
+      '<div class="vl-legende"><span><i class="lg-auf"></i>Datei geöffnet</span><span><i class="lg-fass"></i>Fassung gesichert</span><span><i class="lg-w"></i>Höhe = Anzahl Wörter</span></div>' +
+      '<div class="vl-info" aria-live="polite"></div>' +
+      '<div class="vl-papier"><h3 class="vl-titel"></h3><div class="vl-text"></div></div></div>';
+    var dl = W.dialog(html, [{ text: 'Schliessen' }], null, true);
+    var el = dl.el || document;
+    el.classList && el.classList.add('vl-dialog');
+    var regler = W.$('.vl-regler', el), info = W.$('.vl-info', el), titel = W.$('.vl-titel', el), text = W.$('.vl-text', el), spiel = W.$('.vl-spiel', el), band = W.$('.vl-band', el);
+    var timer = null;
+    function zeige(i) {
+      i = Math.max(0, Math.min(n - 1, i)); regler.value = i;
+      var z = l[i], tl = z.s.indexOf('\u0001'), ti = z.s.slice(0, tl), body = z.s.slice(tl + 1);
+      var von = null, bis = null, weg = '', titelNeu = false;
+      if (z.x && !z.x.o) {
+        var p = z.x.p - tl - 1;
+        if (p < 0) titelNeu = true;
+        else { von = p; bis = p + z.x.i.length; weg = z.alt.slice(z.x.p, z.x.p + z.x.e); }
+      }
+      titel.textContent = ti || 'Ohne Titel'; titel.classList.toggle('vl-neu', titelNeu);
+      text.innerHTML = koerper(body, von, bis, weg) || '<i class="vl-leer">(noch leer)</i>';
+      var vorher = i > 0 ? l[i - 1].w : 0, dw = z.w - vorher;
+      var was = z.start ? 'Datei erstellt' : (i === n - 1 ? 'Jetzt' : (z.o ? 'Datei geöffnet' : ''));
+      info.innerHTML = '<b>' + esc(wann(z.t)) + '</b>' + (was ? '<span class="vl-was">' + was + '</span>' : '') +
+        '<span>' + z.w + (z.w === 1 ? ' Wort' : ' Wörter') + (i > 0 && dw ? ' (' + (dw > 0 ? '+' : '') + dw + ')' : '') + '</span><span class="vl-nr">Schritt ' + (i + 1) + ' von ' + n + '</span>';
+      W.$$('.vl-balken i', el).forEach(function (b, j) { b.classList.toggle('akt', j === i); b.classList.toggle('nach', j > i); });
+      var m = W.$('#vl-marke', el), box = W.$('.vl-papier', el);
+      if (m && box) { var r = m.offsetTop - box.clientHeight / 3; box.scrollTop = Math.max(0, r); }
+    }
+    regler.addEventListener('input', function () { halt(); zeige(+regler.value); });
+    band.addEventListener('wheel', function (e) { e.preventDefault(); halt(); zeige(+regler.value + ((e.deltaY || e.deltaX) > 0 ? 1 : -1) * (e.shiftKey ? 10 : 1)); }, { passive: false });
+    W.$('.vl-balken', el).addEventListener('click', function (e) { var r = this.getBoundingClientRect(); halt(); zeige(Math.round((e.clientX - r.left) / r.width * (n - 1))); });
+    function halt() { if (timer) { clearInterval(timer); timer = null; spiel.textContent = '▶'; spiel.setAttribute('aria-label', 'Abspielen'); } }
+    spiel.addEventListener('click', function () {
+      if (timer) { halt(); return; }
+      var i = +regler.value >= n - 1 ? 0 : +regler.value;
+      zeige(i); spiel.textContent = '❚❚'; spiel.setAttribute('aria-label', 'Anhalten');
+      timer = setInterval(function () { i++; if (i >= n) { halt(); return; } zeige(i); }, Math.max(60, Math.min(500, 15000 / n)));
+    });
+    el.addEventListener && el.addEventListener('keydown', function (e) {
+      if (e.target === regler) return;
+      if (e.key === 'ArrowRight') { halt(); zeige(+regler.value + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { halt(); zeige(+regler.value - 1); e.preventDefault(); }
+    });
+    var beob = new MutationObserver(function () { if (!document.contains(regler)) { halt(); beob.disconnect(); } });
+    beob.observe(document.body, { childList: true, subtree: true });
+    zeige(n - 1);
+    regler.focus();
+  };
+})();
+
+</script>
 <script>/* lehrer/lehrer.js */
 /* AL-Writer Lehrperson – Klassenübersicht. Kinder verbinden sich mit dem Code und senden ihren Kompetenzstand.
-   Gespeichert wird nur im Browser dieses Geräts (und als Export-Datei). Es werden keine Texte empfangen. */
+   Gespeichert wird nur im Browser dieses Geräts (und als Export-Datei). Texte der Kinder (ohne private) liegen in IndexedDB. */
 (function () {
   'use strict';
   var W = window.W, K = W.katalog;
@@ -2124,6 +2325,61 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
   function lies(k, std) { try { var v = localStorage.getItem(P + k); return v ? JSON.parse(v) : std; } catch (e) { return std; } }
   function schreib(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); return true; } catch (e) { W.meldung('Speicher voll. Bitte Daten exportieren.'); return false; } }
   function kinder() { return lies('kinder', {}); }
+
+  /* ---------- Texte und Sicherungen der Kinder (IndexedDB, viel Platz) ----------
+     texte:     { key: kind|text, kind, id, doc, empfangen, geloescht }
+     sicherung: { kind, daten (Ziele, Stand, Einstellungen), zeit } */
+  var DB = (function () {
+    var p = null;
+    function db() {
+      if (!p) p = new Promise(function (ok, nein) {
+        var r = indexedDB.open('alwriter-lehrer', 1);
+        r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('texte', { keyPath: 'key' }); d.createObjectStore('sicherung', { keyPath: 'kind' }); };
+        r.onsuccess = function () { ok(r.result); }; r.onerror = function () { nein(r.error); };
+      });
+      return p;
+    }
+    function tx(store, modus, fn) {
+      return db().then(function (d) { return new Promise(function (ok, nein) {
+        var t = d.transaction(store, modus), s = t.objectStore(store), erg;
+        var r = fn(s); if (r && 'onsuccess' in r) r.onsuccess = function () { erg = r.result; };
+        t.oncomplete = function () { ok(erg); }; t.onerror = function () { nein(t.error); }; t.onabort = function () { nein(t.error); };
+      }); });
+    }
+    return {
+      put: function (store, werte) { return tx(store, 'readwrite', function (s) { (Array.isArray(werte) ? werte : [werte]).forEach(function (v) { s.put(v); }); }); },
+      get: function (store, key) { return tx(store, 'readonly', function (s) { return s.get(key); }); },
+      del: function (store, keys) { return tx(store, 'readwrite', function (s) { (Array.isArray(keys) ? keys : [keys]).forEach(function (k) { s.delete(k); }); }); },
+      alle: function (store) { return tx(store, 'readonly', function (s) { return s.getAll(); }); },
+      leeren: function () { return Promise.all([tx('texte', 'readwrite', function (s) { s.clear(); }), tx('sicherung', 'readwrite', function (s) { s.clear(); })]); }
+    };
+  })();
+  function texteVon(kind) { return DB.alle('texte').then(function (l) { return l.filter(function (t) { return t.kind === kind; }); }); }
+  /* Abgleich: Sicherung speichern, private oder gelöschte Texte nachführen */
+  function syncAufnehmen(kind, sync) {
+    if (!sync || typeof sync !== 'object') return Promise.resolve();
+    var a = kinder(); if (a[kind]) { a[kind].privat = +sync.privat || 0; kinderSpeichern(a); }
+    var alle = {}; (sync.alle || []).forEach(function (id) { alle[id] = 1; });
+    var weg = {}; (sync.weg || []).forEach(function (id) { weg[id] = 1; });
+    return Promise.all([sync.sicherung ? DB.put('sicherung', { kind: kind, daten: sync.sicherung, zeit: Date.now() }) : null, texteVon(kind)]).then(function (r) {
+      var loeschen = [], aendern = [];
+      r[1].forEach(function (t) {
+        if (weg[t.id]) loeschen.push(t.key);
+        else if (!alle[t.id] !== !!t.geloescht) { t.geloescht = !alle[t.id]; aendern.push(t); }
+      });
+      return Promise.all([loeschen.length ? DB.del('texte', loeschen) : null, aendern.length ? DB.put('texte', aendern) : null]);
+    });
+  }
+  function texteAufnehmen(kind, texte) {
+    var ok = [], recs = [];
+    (Array.isArray(texte) ? texte : []).forEach(function (d) {
+      if (!d || typeof d.id !== 'string' || d.privat || !Array.isArray(d.blaetter)) return;
+      recs.push({ key: kind + '|' + d.id, kind: kind, id: d.id, doc: d, empfangen: Date.now(), geloescht: false }); ok.push(d.id);
+    });
+    return (recs.length ? DB.put('texte', recs) : Promise.resolve()).then(function () { return ok; });
+  }
+  function norm(s) { return String(s || '').trim().toLowerCase(); }
+  function sortenName(id) { var x = K.textsorten.filter(function (s) { return s.id === id; })[0]; return x ? x.name : id; }
   function kinderSpeichern(k) { schreib('kinder', k); }
   function logbuch() { return lies('log', []); }
   function neuerCode() { var c = ''; for (var i = 0; i < 5; i++) c += ZEICHEN.charAt(Math.floor(Math.random() * ZEICHEN.length)); return c; }
@@ -2455,10 +2711,32 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
           kanal.auf(d).then(function (x) {
             if (x.typ === 'daten' && x.daten) {
               var bekannt = kinder()[x.daten.id];
+              /* Daten zurückgeben: Die Lehrperson hat es beim Kind gewählt (gilt 15 Minuten) */
+              var rg = lies('rueckgabe', null), ziel = rg && rg.bis > Date.now() && kinder()[rg.kind];
+              if (ziel && (x.daten.id === rg.kind || (!bekannt && norm(x.daten.name) === norm(ziel.name)))) {
+                schreib('rueckgabe', null);
+                var alleK = kinder(); alleK[rg.kind].geraet = sk; alleK[rg.kind].zuletzt = Date.now(); kinderSpeichern(alleK);
+                kindId = rg.kind;
+                protokolliere({ zeit: Date.now(), id: kindId, name: ziel.name, rueckgabe: true });
+                return Promise.all([DB.get('sicherung', kindId), texteVon(kindId)]).then(function (r) {
+                  var texte = r[1].filter(function (t) { return !t.geloescht; }).map(function (t) { return t.doc; });
+                  antwort = antwortFuer(kindId);
+                  if (Array.isArray(x.daten.meldungen)) { meldungenAufnehmen(x.daten.meldungen, ziel.name); antwort.meldungenOk = x.daten.meldungen.map(function (m) { return m && m.id; }).filter(Boolean); }
+                  antwort.zurueck = { id: kindId, name: ziel.name, sicherung: r[0] ? r[0].daten : null, anzahl: texte.length };
+                  W.meldung('Daten an ' + ziel.name + ' zurückgegeben (' + texte.length + ' Texte)');
+                  zeichneAlles();
+                  var pakete = [], akt = [], gr = 0;
+                  texte.forEach(function (d) { var n = JSON.stringify(d).length; if (akt.length && gr + n > 400000) { pakete.push(akt); akt = []; gr = 0; } akt.push(d); gr += n; });
+                  if (akt.length) pakete.push(akt);
+                  var kette = kanal.zu(antwort).then(function (m) { conn.send(m); });
+                  pakete.forEach(function (pk, i) { kette = kette.then(function () { return kanal.zu({ typ: 'rueck', texte: pk, letzte: i === pakete.length - 1 }); }).then(function (m) { conn.send(m); }); });
+                  return kette;
+                });
+              }
               if (bekannt && bekannt.geraet && bekannt.geraet !== sk) {
                 protokolliere({ zeit: Date.now(), id: x.daten.id, name: bekannt.name, abgelehnt: true });
                 zeichneAlles();
-                return kanal.zu({ typ: 'abgelehnt', text: 'Die Lehrer-App kennt dieses Gerät noch nicht. Deine Lehrperson muss es zuerst zulassen.' }).then(function (m) { conn.send(m); });
+                return kanal.zu({ typ: 'abgelehnt', text: 'Die Lehrer-App kennt dieses Gerät noch nicht. Deine Lehrperson muss bei dir zuerst «Daten zurückgeben» wählen.' }).then(function (m) { conn.send(m); });
               }
               var kk = aufnehmen(x.daten, 'verbindung', sk);
               if (!kk) return;
@@ -2466,7 +2744,13 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
               if (Array.isArray(x.daten.meldungen)) antwort.meldungenOk = x.daten.meldungen.map(function (m) { return m && m.id; }).filter(Boolean);
               W.meldung(kk.name + ' ist verbunden' + (kk.neu && kk.neu.length ? ' – neu geschafft: ' + kk.neu.length : ''));
               zeichneAlles();
-              return kanal.zu(antwort).then(function (m) { conn.send(m); });
+              return syncAufnehmen(kindId, x.daten.sync).catch(function () {}).then(function () { return kanal.zu(antwort); }).then(function (m) { conn.send(m); });
+            }
+            if (x.typ === 'texte' && kindId) {
+              return texteAufnehmen(kindId, x.texte).then(function (ids) {
+                return kanal.zu({ typ: 'texteOk', ids: ids });
+              }, function () { W.meldung('Texte konnten nicht gespeichert werden.'); return kanal.zu({ typ: 'texteOk', ids: [] }); })
+                .then(function (m) { conn.send(m); if (aktiverTab === 'klasse') zeichneAlles(); });
             }
             if (x.typ === 'danke' && kindId) { zugestellt(kindId, antwort || {}); zeichneAlles(); }
           }).catch(function () { /* nicht entschlüsselbar: falscher Code oder fremde Nachricht – nichts annehmen */ });
@@ -2573,9 +2857,11 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
       '<button class="knopf klein" id="hilfen-knopf">Hilfen freigeben</button><button class="knopf klein" id="mehrere">Ziel für mehrere Kinder</button></div></div>';
     if (!l.length) {
       h += '<div class="lp-leer"><h2>Noch keine Kinder</h2><p>Die Kinder öffnen den AL-Writer, tippen auf <b>«Mit Lehrperson verbinden»</b> und geben diesen Code ein:</p><p class="lp-code gross">' + esc(code()) + '</p>' +
-        '<p>Dann erscheinen sie hier. Übermittelt werden nur Name, Ziele und der Stand bei den Kompetenzen, keine Texte.</p></div>';
+        '<p>Dann erscheinen sie hier. Übermittelt werden Name, Ziele, der Stand bei den Kompetenzen und die Texte, ausser denen, die ein Kind als privat markiert. Alles Ende-zu-Ende verschlüsselt, gespeichert nur in diesem Browser.</p></div>';
       box.innerHTML = h; bindeKlasse(box); return;
     }
+    var gesichert = lies('letzteSicherung', 0);
+    if (Date.now() - gesichert > 7 * 86400000) h += '<div class="lp-erinnerung"><div><b>Bitte sichern.</b> Die Texte und Daten der Kinder sind nur in diesem Browser gespeichert. ' + (gesichert ? 'Letzte Sicherung: ' + zeit(gesichert) + '.' : 'Es gibt noch keine Sicherung.') + '</div><button class="knopf klein" id="jetzt-sichern">Jetzt sichern</button></div>';
     h += '<div class="kinder">';
     l.forEach(function (k) {
       var z = zaehle(k), neuH = heute(k.neuAm) && k.neu && k.neu.length;
@@ -2593,6 +2879,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
     var log = logbuch().filter(function (x) { return heute(x.zeit); }).reverse();
     if (log.length) {
       h += '<h3 class="lp-h3">Heute</h3><ul class="logbuch">' + log.slice(0, 40).map(function (x) {
+        if (x.rueckgabe) return '<li><span>' + new Date(x.zeit).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + esc(x.name) + '</b>: Daten zurückgegeben (neues Gerät)</li>';
         if (x.abgelehnt) return '<li class="abgelehnt"><span>' + new Date(x.zeit).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + esc(x.name) + '</b>: Daten von einem unbekannten Gerät abgelehnt. Wenn das Kind ein neues Gerät hat: bei «' + esc(x.name) + '» auf «Neues Gerät zulassen» tippen.</li>';
         return '<li><span>' + new Date(x.zeit).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '</span><b>' + esc(x.name) + '</b> ' + (x.quelle === 'datei' ? 'Datei eingelesen' : 'verbunden') +
           (x.erste ? ' (zum ersten Mal)' : '') + (x.neu && x.neu.length ? ' – neu geschafft: ' + x.neu.map(function (id) { return id + ' ' + esc(K.nachId[id] ? K.nachId[id].kind : ''); }).join(', ') : '') +
@@ -2601,6 +2888,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
     }
     box.innerHTML = h;
     bindeKlasse(box);
+    var js = W.$('#jetzt-sichern', box); if (js) js.addEventListener('click', klasseSichern);
   }
   function bindeKlasse(box) {
     var s = W.$('#sort', box); if (s) s.addEventListener('change', function () { sortierung = s.value; schreib('sort', sortierung); zeichneKlasse(); });
@@ -2617,6 +2905,41 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
       }).join('') + '</optgroup>';
     }).join('');
   }
+  /* Texte eines Kindes im Detail */
+  function zeichneTexte(id, el) {
+    if (!el) return;
+    var k = kinder()[id] || {}, priv = k.privat || 0;
+    texteVon(id).then(function (l) {
+      l.sort(function (a, b) { return (b.doc.geaendert || 0) - (a.doc.geaendert || 0); });
+      var h = '<h3>Texte <small class="klein-grau">' + l.filter(function (t) { return !t.geloescht; }).length + ' gespeichert' + (priv ? ' · ' + priv + (priv === 1 ? ' privater Text' : ' private Texte') + ' (nur beim Kind)' : '') + '</small></h3>';
+      if (!l.length) h += '<p class="klein-grau">Noch keine Texte übertragen. Sie kommen beim nächsten Verbinden.</p>';
+      else h += '<table class="kd-tabelle kd-textliste"><thead><tr><th>Titel</th><th>Textform</th><th>Wörter</th><th>Geändert</th><th></th></tr></thead><tbody>' + l.map(function (t) {
+        var d = t.doc, w = (d.blaetter.join(' ').match(/[A-Za-zÀ-ÿß0-9]+/g) || []).length;
+        return '<tr' + (t.geloescht ? ' class="kd-geloescht"' : '') + '><td><b>' + esc(d.titel || 'Ohne Titel') + '</b>' + (t.geloescht ? ' <small class="hinweis">beim Kind gelöscht</small>' : '') + (d.fertig ? ' <small class="klein-grau">zufrieden</small>' : '') + '</td>' +
+          '<td>' + esc(sortenName(d.textsorte || 'frei')) + (d.schreibkarte && d.schreibkarte.nr ? ' ' + d.schreibkarte.nr : '') + '</td><td>' + w + '</td><td>' + zeit(d.geaendert) + '</td><td><button class="knopf klein leise" data-lesen="' + esc(t.key) + '">Lesen</button></td></tr>';
+      }).join('') + '</tbody></table>';
+      el.innerHTML = h;
+      W.$$('[data-lesen]', el).forEach(function (b) { b.addEventListener('click', function () { var t = l.filter(function (x) { return x.key === b.getAttribute('data-lesen'); })[0]; if (t) textLesen(k, t); }); });
+    }).catch(function () { el.innerHTML = '<h3>Texte</h3><p class="klein-grau">Die Texte konnten nicht geladen werden.</p>'; });
+  }
+  function textLesen(k, t) {
+    var d = t.doc;
+    dialog('<h2>' + esc(d.titel || 'Ohne Titel') + '</h2><p class="klein-grau">' + esc(k.name) + ' · ' + esc(sortenName(d.textsorte || 'frei')) + ' · geändert ' + zeit(d.geaendert) + (d.fassungen && d.fassungen.length ? ' · ' + d.fassungen.length + ' frühere Fassungen' : '') + '</p>' +
+      '<div class="kd-lesetext">' + d.blaetter.map(function (b) { return '<p>' + esc(b).replace(/\n/g, '<br>') + '</p>'; }).join('<hr>') + '</div>',
+      [{ text: 'Zeitleiste', leise: true, fn: function () { if (!d.verlauf) { W.meldung('Zu diesem Text gibt es keine Zeitleiste.'); return false; } W.verlauf.zeige(JSON.parse(JSON.stringify(d))); return false; } },
+       { text: 'Schliessen' }], null, true);
+  }
+  /* Daten zurückgeben: das nächste Verbinden dieses Kindes (auch von einem neuen Gerät) bekommt alles zurück */
+  function rueckgabe(id) {
+    var k = kinder()[id]; if (!k) return;
+    texteVon(id).then(function (l) {
+      var n = l.filter(function (t) { return !t.geloescht; }).length;
+      dialog('<h2>Daten zurückgeben</h2><p>' + esc(k.name) + ' bekommt beim nächsten Verbinden alles zurück: ' + n + (n === 1 ? ' Text' : ' Texte') + ', Ziele, Sterne, Sammelkarten und Einstellungen. Private Texte hat nur das Kind; die kann es nicht zurückbekommen.</p>' +
+        '<ol><li>Das Kind öffnet den AL-Writer auf seinem Gerät und gibt seinen Namen <b>' + esc(k.name) + '</b> ein, falls es danach gefragt wird.</li><li>Es wählt «Mit Lehrperson verbinden» und gibt den Code <b>' + esc(code()) + '</b> ein.</li></ol>' +
+        '<p class="klein-grau">Das gilt für die nächsten 15 Minuten. Das neue Gerät des Kindes wird dabei angenommen.</p>',
+        [{ text: 'Abbrechen', leise: true }, { text: 'Bereit machen', fn: function () { schreib('rueckgabe', { kind: id, bis: Date.now() + 15 * 60000 }); W.meldung('Bereit: ' + k.name + ' kann sich jetzt verbinden.'); } }]);
+    });
+  }
   function kindDetail(id) {
     var k = kinder()[id]; if (!k) return;
     var dl = dialog('<div id="kd"></div>', [
@@ -2627,11 +2950,8 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
         K.druckbogenOeffnen({ ids: ids, name: kk.name, sterne: st, pass: false });
         return false;
       } },
-      { text: 'Neues Gerät zulassen', leise: true, fn: function () {
-        if (!confirmDialog('Beim nächsten Verbinden ein neues Gerät für «' + k.name + '» annehmen? Nur nötig, wenn das Kind auf einem anderen Gerät ohne seine Datei schreibt.')) return false;
-        var a = kinder(); if (a[id]) { delete a[id].geraet; kinderSpeichern(a); } W.meldung('Das nächste Gerät von ' + k.name + ' wird angenommen.');
-      } },
-      { text: 'Kind entfernen', leise: true, fn: function () { if (!confirmDialog('«' + k.name + '» und alle gespeicherten Angaben zu diesem Kind entfernen?')) return false; var a = kinder(); delete a[id]; kinderSpeichern(a); zeichneAlles(); } },
+      { text: 'Daten zurückgeben', leise: true, fn: function () { rueckgabe(id); return false; } },
+      { text: 'Kind entfernen', leise: true, fn: function () { if (!confirmDialog('«' + k.name + '» und alle gespeicherten Angaben zu diesem Kind entfernen, auch seine Texte?')) return false; var a = kinder(); delete a[id]; kinderSpeichern(a); texteVon(id).then(function (l) { return DB.del('texte', l.map(function (t) { return t.key; })).then(function () { return DB.del('sicherung', id); }); }).catch(function () {}); zeichneAlles(); } },
       { text: 'Schliessen' }
     ], null, true);
     var box = W.$('#kd', dl.el), offenB = {};
@@ -2645,6 +2965,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
         '<select id="z1">' + optionenKompetenzen(lz[0], '– automatisch –') + '</select><select id="z2">' + optionenKompetenzen(lz[1], '– kein zweites –') + '</select>' +
         '<button class="knopf klein" id="z-setzen">Übernehmen</button></div>' +
         '<p class="klein-grau">Die Ziele kommen beim nächsten Verbinden zum Kind und stehen dort als Kärtchen unten links. Ohne Internet kann das Kind diesen Ziel-Code eingeben: <b class="code-klein">' + esc(zielCode(lz) || '–') + '</b></p></div>';
+      h += '<div class="kd-texte" id="kd-texte"><h3>Texte</h3><p class="klein-grau">Wird geladen …</p></div>';
       h += hilfenKind(k);
       if (k.neu && k.neu.length) h += '<p class="kind-neu">Beim letzten Verbinden neu geschafft: ' + k.neu.map(function (x) { return '<b>' + x + '</b> ' + esc(K.nachId[x] ? K.nachId[x].lp : ''); }).join(', ') + '</p>';
       if ((k.verlauf || []).length > 1) {
@@ -2678,6 +2999,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
       if (ordnung === 'raster') { var t3 = K.raster.teile.filter(function (x) { return x.id === 'B3'; })[0]; h += '<h4 class="raster-titel" style="--bf:' + t3.farbe + '">B3 ' + esc(t3.name) + ' <small>' + esc(t3.text) + '</small></h4>'; }
       box.innerHTML = h;
       bindeOrdnung(box, zeichne);
+      zeichneTexte(id, W.$('#kd-texte', box));
       W.$('#z-setzen', box).addEventListener('click', function () {
         var ids = [W.$('#z1', box).value, W.$('#z2', box).value].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
         setzeZiele(id, ids); zeichne(); zeichneAlles();
@@ -2806,7 +3128,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
       '<section><h3>Code</h3><p>Der Code bleibt gleich, bis Sie einen neuen erstellen. Die Kinder müssen sich dann den neuen Code merken.</p><p><button class="knopf klein" id="neuer-code">Neuen Code erstellen</button></p></section>' +
       '<section><h3>Verschlüsselung</h3><p>Name und Stand der Kinder kommen Ende-zu-Ende verschlüsselt an (AES-256-GCM, Schlüsseltausch mit ECDH P-256). Lesen kann sie nur diese Lehrer-App mit ihrem Schlüssel. Er bleibt auf diesem Gerät und kommt verschlüsselt in die Sicherungsdatei.</p>' +
       '<p class="klein-grau">Fingerabdruck dieser Lehrer-App: <b class="code-klein" id="lp-fp">' + esc(lpFp || '…') + '</b>. Die Kinder sehen ihn nach dem Verbinden und können ihn vergleichen.</p></section>' +
-      '<section><h3>Sichern und auf ein anderes Gerät bringen</h3><p>Die Klassendaten sind nur in diesem Browser gespeichert. Sichern Sie sie regelmässig. Die Datei wird mit einem Passwort verschlüsselt und enthält auch den Schlüssel der Lehrer-App.</p>' +
+      '<section><h3>Sichern und auf ein anderes Gerät bringen</h3><p>Die Klassendaten und alle Texte der Kinder sind nur in diesem Browser gespeichert. Sichern Sie sie regelmässig, am besten jede Woche. Die Datei wird mit einem Passwort verschlüsselt und enthält auch den Schlüssel der Lehrer-App.' + (lies('letzteSicherung', 0) ? ' Letzte Sicherung: ' + zeit(lies('letzteSicherung', 0)) + '.' : '') + '</p>' +
       '<p><button class="knopf klein" id="export">Klassendaten sichern (' + n + ' Kinder)</button> <button class="knopf klein leise" id="import">Klassendaten laden</button></p><input type="file" id="import-datei" accept=".json" hidden></section>' +
       '<section><h3>Kinder-Datei einlesen</h3><p>Falls ein Kind keine Verbindung hat: Seine Datei «AL-Writer Name.alw» hier einlesen. Gelesen wird nur der Kompetenzstand, nicht die Texte.</p>' +
       '<p><button class="knopf klein leise" id="kind-datei">Kinder-Dateien einlesen</button></p><input type="file" id="kind-datei-in" accept=".alw,.json" multiple hidden></section>' +
@@ -2817,14 +3139,7 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
       if (!confirmDialog('Neuen Code erstellen? Die Kinder müssen dann den neuen Code eingeben.')) return;
       schreib('code', neuerCode()); starteVerbindung();
     });
-    W.$('#export', box).addEventListener('click', function () {
-      passwortDialog(true, function (pw) {
-        var daten = { format: 'al-writer-klasse', version: 2, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null), hilfen: klassenHilfen(), skSchluessel: lies('skSchluessel', null), skGesperrt: lies('skGesperrt', false), meldungen: meldungen() };
-        return W.sicher.mitPasswort(daten, pw, 'al-writer-klasse-verschluesselt').then(function (box) {
-          speichereDatei('AL-Writer Klasse ' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(box));
-        });
-      });
-    });
+    W.$('#export', box).addEventListener('click', klasseSichern);
     W.$('#import', box).addEventListener('click', function () { W.$('#import-datei', box).click(); });
     W.$('#import-datei', box).addEventListener('change', function (e) {
       var f = e.target.files[0]; if (!f) return;
@@ -2837,6 +3152,12 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
       function uebernehmen(j) {
         var a = kinder(), n = 0;
         Object.keys(j.kinder || {}).forEach(function (id) { var x = j.kinder[id]; if (!a[id] || (a[id].zuletzt || 0) < (x.zuletzt || 0)) { a[id] = x; n++; } });
+        if (Array.isArray(j.texte)) DB.alle('texte').then(function (vorh) {
+          var alt = {}; vorh.forEach(function (t) { alt[t.key] = t; });
+          var neu = j.texte.filter(function (t) { return t && t.key && (!alt[t.key] || (alt[t.key].doc.geaendert || 0) < ((t.doc || {}).geaendert || 0)); });
+          return DB.put('texte', neu);
+        }).catch(function () { W.meldung('Texte aus der Sicherung konnten nicht gespeichert werden.'); });
+        if (Array.isArray(j.sicherungen)) DB.put('sicherung', j.sicherungen.filter(function (x) { return x && x.kind; })).catch(function () {});
         kinderSpeichern(a); if (j.hilfen) schreib('hilfen', j.hilfen); if (Array.isArray(j.meldungen)) schreib('meldungen', j.meldungen); if (j.skSchluessel) { schreib('skSchluessel', j.skSchluessel); schreib('skGesperrt', !!j.skGesperrt); } if (j.lpName && !lies('lpName', '')) schreib('lpName', j.lpName);
         var neuerSchluessel = j.schluessel && JSON.stringify(j.schluessel) !== JSON.stringify(lies('schluessel', null));
         if (neuerSchluessel && confirmDialog('Die Sicherung enthält den Schlüssel einer Lehrer-App. Übernehmen? Dann erkennen die Kinder diese Lehrer-App wieder.')) {
@@ -2858,7 +3179,20 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
     });
     W.$('#alles-weg', box).addEventListener('click', function () {
       if (!confirmDialog('Wirklich alle Kinder und Verbindungen auf diesem Gerät löschen?')) return;
-      kinderSpeichern({}); schreib('log', []); zeichneAlles(); W.meldung('Alle Daten gelöscht');
+      kinderSpeichern({}); schreib('log', []); DB.leeren().catch(function () {}); zeichneAlles(); W.meldung('Alle Daten gelöscht');
+    });
+  }
+  /* Klassensicherung mit allen Texten (verschlüsselt mit Passwort) */
+  function klasseSichern() {
+    passwortDialog(true, function (pw) {
+      return Promise.all([DB.alle('texte'), DB.alle('sicherung')]).then(function (r) {
+        var daten = { format: 'al-writer-klasse', version: 3, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null),
+          hilfen: klassenHilfen(), skSchluessel: lies('skSchluessel', null), skGesperrt: lies('skGesperrt', false), meldungen: meldungen(), texte: r[0], sicherungen: r[1] };
+        return W.sicher.mitPasswort(daten, pw, 'al-writer-klasse-verschluesselt');
+      }).then(function (box) {
+        speichereDatei('AL-Writer Klasse ' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(box));
+        schreib('letzteSicherung', Date.now()); zeichneAlles();
+      });
     });
   }
   /* Passwort für die Sicherungsdatei. neu: zweimal eingeben. aktion(pw) gibt ein Promise zurück. */

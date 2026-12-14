@@ -1,5 +1,16 @@
 # Änderungen
 
+## Alpha 0.5 – 14.12.2026
+**Neu**
+- **Texte bei der Lehrperson:** Beim Verbinden gehen alle Texte an die Lehrer-App, mit früheren Fassungen und Zeitleiste. Es geht nur mit, was neu oder geändert ist; grosse Mengen in Paketen. Die Lehrer-App speichert sie in einem grossen Speicher im Browser (IndexedDB).
+- **Lehrer-App:** Im Kind-Detail stehen alle Texte (Titel, Textform, Wörter, Datum). «Lesen» zeigt den Text, «Zeitleiste» wie er entstanden ist. Texte, die das Kind gelöscht hat, bleiben gespeichert und sind markiert.
+- **Privater Text:** Neuer Knopf «Privat» mit Schloss oben in der Werkzeugleiste. Beim Darüberfahren und beim Einschalten erklärt er: Der Text geht nicht an die Lehrperson, er ist geheim, und wenn er verloren geht, ist er weg. Private Texte haben in «Meine Texte» ein Schloss und zählen nicht für die Kompetenzen. Die Lehrperson sieht nur, wie viele es gibt. Wird ein schon übertragener Text privat, löscht ihn die Lehrer-App beim nächsten Verbinden.
+- **Daten zurückgeben:** Im Kind-Detail «Daten zurückgeben», dann verbindet sich das Kind (auch auf einem neuen Gerät oder in einem leeren Browser) innert 15 Minuten. Es bekommt alle Texte, Ziele, Sterne, Sammelkarten und Einstellungen zurück; das neue Gerät wird angenommen.
+- **Sichern:** Die Klassensicherung enthält jetzt auch alle Texte. In «Klasse» erinnert ein Hinweis, wenn die letzte Sicherung älter als eine Woche ist.
+
+**Geändert**
+- Die Kinder-Datei «AL-Writer Name.alw» enthält jetzt auch die Zeitleiste der Texte.
+
 ## Alpha 0.4 – 14.12.2026
 **Neu**
 - **Fehler oder Idee melden:** In «Meine Texte» unten und unter «Mehr». Das Kind wählt «Etwas funktioniert nicht» oder «Ich habe eine Idee» und beschreibt es kurz. Automatisch dabei: Version, was gerade offen ist (Ansicht, Textform, Schreibkarte, Hilfen), Bildschirm, Browser und die letzten Programmfehler. Der Text des Kindes nur, wenn es das Häkchen setzt.

@@ -34,7 +34,7 @@ def kartenPruef():
     g = json.loads(s[s.index('=') + 1:].strip().rstrip(';'))
     return '<script>window.SCHREIBKARTEN_PRUEF = ' + json.dumps({k: g[k] for k in ('v', 'salz', 'runden', 'pruefIv', 'pruef')}) + ';</script>'
 # Lehrer-App
-LEHRER = ['kern/hilfen.js', 'kern/sicher.js', 'kompetenzen/katalog.js', 'kompetenzen/tipps.js', 'kompetenzen/abzeichen.js', 'kompetenzen/uebersicht.js', 'kern/meldung.js', 'lehrer/lehrer.js']
+LEHRER = ['kern/hilfen.js', 'kern/sicher.js', 'kompetenzen/katalog.js', 'kompetenzen/tipps.js', 'kompetenzen/abzeichen.js', 'kompetenzen/uebersicht.js', 'kern/meldung.js', 'kern/verlauf.js', 'lehrer/lehrer.js']
 PEER = os.path.join(HIER, 'node_modules', 'peerjs', 'dist', 'peerjs.min.js')
 
 def version():

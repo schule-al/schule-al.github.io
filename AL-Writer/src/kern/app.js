@@ -73,7 +73,7 @@
     l.forEach(function (x) {
       var k = W.el('article', { class: 'karte' });
       var o = W.el('button', { class: 'karte-oeffnen', title: 'Öffnen' });
-      o.innerHTML = (x.fertig ? '<span class="karte-zufrieden" title="Du warst mit diesem Text zufrieden.">zufrieden</span>' : '') + '<h3>' + W.esc(x.titel || 'Ohne Titel') + '</h3><p>' + W.esc(x.auszug || '(leer)') + '</p>' +
+      o.innerHTML = (x.privat ? '<span class="karte-privat" title="Privater Text: geht nicht an deine Lehrperson">' + PRIVAT_SVG + 'privat</span>' : '') + (x.fertig ? '<span class="karte-zufrieden" title="Du warst mit diesem Text zufrieden.">zufrieden</span>' : '') + '<h3>' + W.esc(x.titel || 'Ohne Titel') + '</h3><p>' + W.esc(x.auszug || '(leer)') + '</p>' +
         (x.module && x.module.length ? '<div class="karte-module">' + x.module.filter(function (id) { return M.nachId[id]; }).map(function (id) { return '<span class="mini-taste" title="' + W.esc(M.nachId[id].name) + '">' + W.esc(M.nachId[id].kuerzel) + '</span>'; }).join('') + '</div>' : '');
       o.addEventListener('click', function () { oeffne(x.id); });
       k.appendChild(o);
@@ -100,6 +100,7 @@
     if (W.kind) W.kind.ablageKopf();
   }
 
+  var PRIVAT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   function oeffne(id) {
     var d = S.lade(id);
     if (!d) { W.meldung('Dieser Text wurde nicht gefunden.'); zeigeAblage(); return; }
@@ -117,6 +118,27 @@
     try { history.replaceState(null, '', '#text=' + d.id); } catch (e) {}
     if (W.kind) W.kind.karten();
     if (W.schreibkarten && W.schreibkarten.zeigeTisch) W.schreibkarten.zeigeTisch();
+    privatAnzeigen();
+  }
+
+  // ---------- Privater Text: geht nicht an die Lehrperson ----------
+  function privatAnzeigen() {
+    var b = W.$('#privat-knopf'); if (!b || !doc) return;
+    b.setAttribute('aria-pressed', doc.privat ? 'true' : 'false');
+    W.$('#schreiben').classList.toggle('ist-privat', !!doc.privat);
+  }
+  function privatUmschalten() {
+    if (!doc) return;
+    if (!doc.privat) {
+      W.dialog('<h2>Privater Text</h2><p>Dieser Text wird <b>nicht</b> an deine Lehrperson übertragen. Er ist geheim und bleibt nur auf diesem Gerät.</p>' +
+        '<p><b>Wenn du ihn verlierst, ist er weg.</b> Deine Lehrperson kann ihn dir nicht zurückgeben.</p><p class="klein-grau">Ein privater Text zählt nicht für deine Sammelkarten.</p>',
+        [{ text: 'Abbrechen', leise: true }, { text: 'Privat machen', fn: function () {
+          doc.privat = true; S.speichere(doc); if (W.profil) W.profil.textGeloescht(doc.id); privatAnzeigen(); W.meldung('Dieser Text ist jetzt privat.');
+        } }]);
+    } else {
+      W.dialog('<h2>Text wieder teilen?</h2><p>Dann geht dieser Text beim nächsten Verbinden an deine Lehrperson. Sie kann ihn lesen und dir zurückgeben, wenn er verloren geht.</p>',
+        [{ text: 'Abbrechen', leise: true }, { text: 'Wieder teilen', fn: function () { doc.privat = false; S.speichere(doc); privatAnzeigen(); W.meldung('Der Text ist nicht mehr privat.'); } }]);
+    }
   }
 
   // ---------- Speichern ----------
@@ -233,6 +255,7 @@
     W.$('#rueckgaengig').addEventListener('click', function () { E.befehl('undo'); });
     W.$('#wiederholen').addEventListener('click', function () { E.befehl('redo'); });
     W.$('#fassung-knopf').addEventListener('click', fassungSichern);
+    W.$('#privat-knopf').addEventListener('click', privatUmschalten);
     W.$('#ff-ja').addEventListener('click', function () { fassungSichern(); E.fokus(); });
     W.$('#ff-nein').addEventListener('click', function () { versteckeFassungFrage(); E.fokus(); });
 

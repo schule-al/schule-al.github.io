@@ -814,6 +814,17 @@ body:has(#modulmenue:not([hidden])) .sk-tisch { visibility: hidden; }
 .md-haken input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; }
 .md-info { margin: 10px 0 0; font-size: 13px; }
 
+/* --- Privater Text --- */
+#privat-knopf { position: relative; }
+.privat-tipp { position: absolute; top: 100%; margin-top: 6px; right: 120px; width: 280px; z-index: 60; background: var(--papier); color: var(--tinte); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.35; box-shadow: 0 8px 22px rgba(0,0,0,.45); opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; }
+.wz-gruppe { position: relative; }
+#privat-knopf:hover + .privat-tipp, #privat-knopf:focus-visible + .privat-tipp { opacity: 1; visibility: visible; }
+#privat-knopf[aria-pressed="true"] { background: #6a3fa0; color: #fff; border-color: #4e2c78; }
+.ist-privat .papier, .ist-privat #papierstapel > * { outline: 3px dashed rgba(106,63,160,.55); outline-offset: 6px; }
+.karte-privat { position: absolute; top: -10px; left: 14px; display: inline-flex; align-items: center; gap: 3px; font-family: var(--ui); font-size: 11.5px; font-weight: 700; color: #6a3fa0; border: 1.5px solid #6a3fa0; border-radius: 10px; padding: 0 7px; background: var(--papier); }
+.karte-privat svg { width: 12px; height: 12px; }
+.vb-zurueck { display: block; margin-top: 6px; font-weight: 700; }
+
 </style>
 </head>
 <body class="schrift-courier">
@@ -863,6 +874,8 @@ body:has(#modulmenue:not([hidden])) .sk-tisch { visibility: hidden; }
       <button class="wz" id="wiederholen" title="Wiederholen (Ctrl + Y)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     </div>
     <div class="wz-gruppe">
+      <button class="wz" id="privat-knopf" aria-pressed="false" aria-describedby="privat-tipp" title="Privater Text: geht nicht an deine Lehrperson"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="txt weg">Privat</span></button>
+      <span class="privat-tipp" id="privat-tipp" role="tooltip">Privater Text: Er wird nicht an deine Lehrperson übertragen. Er ist geheim. Wenn du ihn verlierst, ist er weg.</span>
       <button class="wz" id="fassung-knopf" title="Fassung sichern (Ctrl + S)"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span class="txt weg">Sichern</span></button>
       <div class="wz-menue">
         <button class="wz" id="mehr-knopf" aria-expanded="false" title="Darstellung und Datei"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="txt weg">Mehr</span></button>
@@ -2365,7 +2378,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
 (function () {
   'use strict';
   var W = window.W, MD = W.meldungen = {};
-  var VERSION = 'Alpha 0.4', LOG = 'alwriter.fehlerlog', OFFEN = 'alwriter.meldungen';
+  var VERSION = 'Alpha 0.5', LOG = 'alwriter.fehlerlog', OFFEN = 'alwriter.meldungen';
   function lies(k, s) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : s; } catch (e) { return s; } }
   function schreib(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function kurz(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + ' …' : s; }
@@ -3028,7 +3041,18 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     if (!ok && d.verlauf && d.verlauf.schritte.length > 200 && W.verlauf) { W.verlauf.ausduennen(d, 200); ok = schreib('text.' + d.id, d); }
     if (!ok && d.fassungen.length > 2) { d.fassungen = d.fassungen.slice(-2); ok = schreib('text.' + d.id, d); }
     var l = S.liste().filter(function (x) { return x.id !== d.id; });
-    l.unshift({ id: d.id, titel: d.titel, auszug: d.blaetter.join('\n').slice(0, 300), woerter: S.woerterZaehlen(d), geaendert: d.geaendert, module: d.module.slice(), fertig: d.fertig || null });
+    l.unshift(listenEintrag(d));
+    listeSpeichern(l);
+    return ok;
+  };
+  function listenEintrag(d) { return { id: d.id, titel: d.titel, auszug: d.blaetter.join('\n').slice(0, 300), woerter: S.woerterZaehlen(d), geaendert: d.geaendert, module: d.module.slice(), fertig: d.fertig || null, privat: !!d.privat }; }
+  /* Einen Text so übernehmen, wie er ist (Zurückgeben durch die Lehrperson): ohne neue Änderungszeit, ohne Verlaufsschritt */
+  S.uebernehmen = function (d) {
+    d.fassungen = d.fassungen || []; d.module = d.module || []; d.modulDaten = d.modulDaten || {}; if (!d.blaetter || !d.blaetter.length) d.blaetter = [''];
+    var ok = schreib('text.' + d.id, d);
+    if (!ok && d.verlauf && W.verlauf) { W.verlauf.ausduennen(d, 100); ok = schreib('text.' + d.id, d); }
+    var l = S.liste().filter(function (x) { return x.id !== d.id; });
+    l.push(listenEintrag(d)); l.sort(function (a, b) { return (b.geaendert || 0) - (a.geaendert || 0); });
     listeSpeichern(l);
     return ok;
   };
@@ -4737,7 +4761,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
       '<b>Rückfall</b>: Klappt es nach «geschafft» in einem Text nicht, bekommt das Kind einen Hinweis. Klappt es gleich im nächsten Text wieder nicht, wird die Kompetenz zurückgesetzt: Die Sterne bleiben, werden aber grau, und nach 2 guten Texten ist sie wieder geschafft. ' +
       '<b>Unterwegs</b>: kam schon vor, aber noch nicht geschafft. <b>Noch offen</b>: kam noch in keinem Text vor. Sie können den Stand von Hand setzen.</p></div>' +
       '<div><b>Ziele</b><p>Jedes Kind hat 1 oder 2 Ziele, die beim Schreiben als Kärtchen unten links stehen (Ich-Satz, Farbe des Bereichs, Sterne, Anleitung beim Darüberfahren). Die Lehrperson setzt sie in der Lehrer-App. Ohne Ziele der Lehrperson wählt das Programm: eine Kompetenz, die im letzten Text nicht oder nur teilweise geklappt hat, Grundlagen zuerst. Ist sie geschafft, kommt ein zweites Ziel dazu; mit 5 Sternen wandert sie in die Sammlung «Meine Sterne».</p></div>' +
-      '<div><b>Was übermittelt wird</b><p>Beim Verbinden mit dem Code, Ende-zu-Ende verschlüsselt (AES-256-GCM, Schlüsseltausch mit ECDH P-256, nur die Lehrer-App kann lesen): Name, Ziele und pro Kompetenz der Stand mit «in x von y Texten geklappt». Dazu pro Text nur Kennzahlen: Wortzahl, Satzlänge, Lesbarkeit, Wortvielfalt. Keine Texte, keine Titel, keine Wörter, keine Fehlerzahlen. Die Texte bleiben auf dem Gerät des Kindes und in seiner Datei «AL-Writer Name.alw».</p></div>' +
+      '<div><b>Was übermittelt wird</b><p>Beim Verbinden mit dem Code, Ende-zu-Ende verschlüsselt (AES-256-GCM, Schlüsseltausch mit ECDH P-256, nur die Lehrer-App kann lesen): Name, Ziele und pro Kompetenz der Stand mit «in x von y Texten geklappt». Dazu pro Text Kennzahlen (Wortzahl, Satzlänge, Lesbarkeit, Wortvielfalt) und die Texte selbst mit früheren Fassungen und Zeitleiste, damit die Lehrperson sie lesen und bei Verlust zurückgeben kann. Texte, die das Kind als <b>privat</b> markiert, gehen nicht mit; die Lehrperson sieht nur, wie viele es gibt. Gespeichert wird alles nur im Browser der Lehrer-App und in ihrer verschlüsselten Sicherung.</p></div>' +
       '</div>';
   };
 
@@ -7919,7 +7943,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
   /* Wird beim Knopf «Ich bin mit meinem Text zufrieden» aufgerufen */
   PR.auswerten = function (doc) {
     var woerter = S.woerterZaehlen(doc);
-    if (woerter < 20) return Promise.resolve(LEER);
+    if (woerter < 20 || doc.privat) return Promise.resolve(LEER);
     if (laeuft[doc.id]) return laeuft[doc.id];
     var vorher = PR.stand();
     laeuft[doc.id] = W.pruefer.kontext(doc).then(function (ctx) {
@@ -8008,7 +8032,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     schreib('lernwoerter', l);
   };
 
-  // ---------- Zusammenfassung fuer Lehrperson und Datei (ohne Texte und Fehlerzahlen) ----------
+  // ---------- Zusammenfassung fuer Lehrperson und Datei (Kennzahlen; die Texte gehen getrennt, siehe Abgleich) ----------
   PR.zusammenfassung = function () {
     var st = PR.stand();
     // Pro Text nur Kennzahlen (Wortzahl, Satzlaenge, Lesbarkeit), nie der Text, der Titel oder Fehler
@@ -8028,7 +8052,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
       kompetenzen: KAT.liste.map(function (k) { var s = st[k.id]; return { id: k.id, name: k.kind, fuerLehrpersonen: k.lp, status: KAT.status[s.status].name, sterne: s.sterne + ' von ' + PR.MAX_STERNE + (s.zurueck ? ' (grau, wieder am Üben)' : ''), hinweis: s.warnung ? 'Im letzten Text hat es nicht geklappt.' : null, stand: s.kurz, verlauf: s.verlauf.map(function (e) { return KAT.ergebnisse[e].name; }), lernziel: s.ziel ? (s.ziel === 'lp' ? 'von der Lehrperson' : 'automatisch gewählt') : null }; }),
       lernziele: PR.lernziele(), lernwoerter: PR.lernwoerter(),
       zusammenfassung: PR.zusammenfassung(),
-      texte: texte.map(function (d) { return { id: d.id, titel: d.titel, blaetter: d.blaetter, module: d.module, modulDaten: d.modulDaten, textsorte: d.textsorte, selbst: d.selbst, korrektur: d.korrektur, fertig: d.fertig, erstellt: d.erstellt, geaendert: d.geaendert, fassungen: d.fassungen, schreibkarte: d.schreibkarte || null }; }),
+      texte: texte.map(function (d) { return { id: d.id, titel: d.titel, blaetter: d.blaetter, module: d.module, modulDaten: d.modulDaten, textsorte: d.textsorte, selbst: d.selbst, korrektur: d.korrektur, fertig: d.fertig, erstellt: d.erstellt, geaendert: d.geaendert, fassungen: d.fassungen, schreibkarte: d.schreibkarte || null, verlauf: d.verlauf || null, privat: d.privat || undefined }; }),
       intern: { auswertungen: auswertungen(), lpStatus: lpStatus(), zielchronik: PR.zielchronik(), code: PR.code(), schluessel: lies('schluessel', null), lpSchluessel: PR.lpSchluessel(), hilfen: PR.hilfen() }
     }, null, 1);
   };
@@ -8039,9 +8063,9 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     var vorhanden = new Set(S.liste().map(function (x) { return x.id; }));
     (j.texte || []).forEach(function (t) {
       var d = { id: t.id || S.neueId(), titel: t.titel || '', blaetter: t.blaetter || [''], module: t.module || [], modulDaten: t.modulDaten || {}, textsorte: t.textsorte, selbst: t.selbst, korrektur: t.korrektur,
-        fertig: t.fertig, erstellt: t.erstellt || Date.now(), geaendert: t.geaendert || Date.now(), fassungen: t.fassungen || [], schreibkarte: t.schreibkarte || null };
+        fertig: t.fertig, erstellt: t.erstellt || Date.now(), geaendert: t.geaendert || Date.now(), fassungen: t.fassungen || [], schreibkarte: t.schreibkarte || null, verlauf: t.verlauf || undefined, privat: t.privat || undefined };
       var alt = vorhanden.has(d.id) ? S.lade(d.id) : null;
-      if (!alt || (alt.geaendert || 0) < d.geaendert) { try { localStorage.setItem('alwriter.text.' + d.id, JSON.stringify(d)); } catch (e) {} S.speichere(d); }
+      if (!alt || (alt.geaendert || 0) < d.geaendert) S.uebernehmen(d);
     });
     if (j.lernziele) schreib('ziele', j.lernziele);
     if (j.lernwoerter) schreib('lernwoerter', j.lernwoerter);
@@ -8104,6 +8128,67 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
   /* Schlüssel dieses Geräts (zeigt der Lehrer-App, dass die Daten wirklich von diesem Kind kommen) */
   function geraetePaar() { return W.sicher.paarAusSpeicher(function () { return lies('schluessel', null); }, function (x) { schreib('schluessel', x); }); }
   PR.lpSchluessel = function () { return lies('lpSchluessel', null); };   // {pub, fp}: die Lehrer-App, mit der das Kind verbunden war
+  /* ---------- Abgleich mit der Lehrer-App ----------
+     Alle Texte ausser den privaten gehen an die Lehrperson (nur neue oder geänderte), dazu eine kleine Sicherung
+     (Ziele, Stand, Einstellungen), damit die Lehrperson alles zurückgeben kann, wenn es auf dem Gerät verloren geht. */
+  function syncKarte() { return lies('sync', {}); }
+  PR.syncStand = function () {
+    var map = syncKarte(), alle = [], privat = 0, weg = [], offen = [], da = {};
+    S.liste().forEach(function (x) {
+      da[x.id] = 1;
+      if (x.privat) { privat++; if (map[x.id]) weg.push(x.id); return; }
+      alle.push(x.id);
+      if (!map[x.id] || map[x.id] < (x.geaendert || 0)) offen.push(x.id);
+    });
+    return { alle: alle, privat: privat, weg: weg, offen: offen };
+  };
+  PR.sicherung = function () {
+    return { name: PR.name(), ziele: lies('ziele', []), lernwoerter: PR.lernwoerter(), auswertungen: auswertungen(), zielchronik: PR.zielchronik(), lpStatus: lpStatus(), hilfen: PR.hilfen(),
+      einstellungen: S.einstellungen() };
+  };
+  function syncGemerkt(ids, zeiten) {
+    var map = syncKarte();
+    ids.forEach(function (id) { if (zeiten[id]) map[id] = zeiten[id]; });
+    S.liste().forEach(function (x) { if (x.privat) delete map[x.id]; });
+    Object.keys(map).forEach(function (id) { if (!S.liste().some(function (x) { return x.id === id; })) delete map[id]; });
+    schreib('sync', map);
+  }
+  /* Zurückgeben: Sicherung und Texte von der Lehrperson übernehmen. Was hier neuer ist, bleibt. */
+  function zurueckSicherung(z) {
+    if (z.id) schreib('id', z.id);
+    var s = z.sicherung || {};
+    if (s.name && !PR.name()) PR.setzeName(s.name);
+    if (s.ziele) schreib('ziele', s.ziele);
+    if (s.lernwoerter) schreib('lernwoerter', s.lernwoerter);
+    if (s.auswertungen) { var A = auswertungen(); Object.keys(s.auswertungen).forEach(function (id) { if (!A[id]) A[id] = s.auswertungen[id]; }); schreib('auswertungen', A); }
+    if (s.zielchronik) schreib('zielchronik', s.zielchronik);
+    if (s.lpStatus) schreib('lpStatus', s.lpStatus);
+    if (s.hilfen) schreib('hilfen', s.hilfen);
+    if (s.einstellungen) Object.keys(s.einstellungen).forEach(function (k) { S.einstellungSetzen(k, s.einstellungen[k]); });
+  }
+  function zurueckTexte(texte) {
+    var zeiten = {}, ids = [];
+    texte.forEach(function (d) {
+      if (!d || !d.id) return;
+      var alt = S.lade(d.id);
+      if (!alt || (alt.geaendert || 0) <= (d.geaendert || 0)) S.uebernehmen(d);
+      zeiten[d.id] = d.geaendert || 0; ids.push(d.id);
+    });
+    syncGemerkt(ids, zeiten);
+  }
+  /* Texte in Paketen bis etwa 400 KB */
+  function textPakete(ids) {
+    var pakete = [], akt = [], gr = 0;
+    ids.forEach(function (id) {
+      var d = S.lade(id); if (!d || d.privat) return;
+      var n = JSON.stringify(d).length;
+      if (akt.length && gr + n > 400000) { pakete.push(akt); akt = []; gr = 0; }
+      akt.push(d); gr += n;
+    });
+    if (akt.length) pakete.push(akt);
+    return pakete;
+  }
+
   /* Verbindung mit der Lehrer-App. Alles nach dem Schlüsseltausch ist Ende-zu-Ende verschlüsselt (siehe kern/sicher.js).
      optionen.neueLp: eine andere Lehrer-App annehmen (nur wenn die Lehrperson es sagt) */
   PR.verbinden = function (code, fortschritt, optionen) {
@@ -8126,7 +8211,9 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
           setTimeout(function () { try { peer.destroy(); } catch (e) {} }, 300);
           if (fehler) nein(fehler); else ok(wert);
         }
-        timer = setTimeout(function () { ende(new Error('Keine Antwort. Ist die Lehrer-App offen und stimmt der Code?')); }, 20000);
+        function wach() { clearTimeout(timer); timer = setTimeout(function () { ende(new Error('Keine Antwort. Ist die Lehrer-App offen und stimmt der Code?')); }, 20000); }
+        wach();
+        var pakete = [], gesendet = 0, antwortX = null, rueckErwartet = 0;
         peer.on('error', function (e) { ende(new Error(e && e.type === 'peer-unavailable' ? 'Die Lehrperson ist gerade nicht erreichbar. Stimmt der Code?' : (e && e.type === 'network' || e && e.type === 'server-error' ? 'Keine Internetverbindung zum Verbindungsdienst.' : 'Verbindung fehlgeschlagen.'))); });
         peer.on('open', function () {
           var conn = peer.connect(raum, { reliable: true });
@@ -8150,14 +8237,43 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
               }).then(function (k) {
                 kanal = k;
                 fortschritt('Daten werden verschlüsselt übermittelt …');
-                return kanal.zu({ typ: 'daten', daten: PR.zusammenfassung() });
+                var daten = PR.zusammenfassung(), st = PR.syncStand();
+                daten.sync = { alle: st.alle, privat: st.privat, weg: st.weg, offen: st.offen.length, sicherung: PR.sicherung() };
+                pakete = textPakete(st.offen);
+                return kanal.zu({ typ: 'daten', daten: daten });
               }).then(function (m) { conn.send(m); }).catch(function (e) { ende(e.art ? e : new Error('Die verschlüsselte Verbindung hat nicht geklappt.')); });
               return;
             }
             if (d.typ === 'geheim' && kanal) {
+              wach();
               kanal.auf(d).then(function (x) {
                 if (x.typ === 'abgelehnt') return ende(new Error(String(x.text || 'Die Lehrer-App hat die Daten nicht angenommen.')));
+                function senden(obj) { return kanal.zu(obj).then(function (m) { conn.send(m); }); }
+                function abschluss() {
+                  senden({ typ: 'danke' }).catch(function () {});
+                  ende(null, { lernziele: PR.lernziele(), lehrperson: antwortX.lehrperson || '', fingerabdruck: lp.fp, texte: gesendet, zurueck: antwortX.zurueck ? antwortX.zurueck.anzahl : null });
+                }
+                function naechstesPaket() {
+                  if (!pakete.length) return abschluss();
+                  fortschritt('Texte werden übertragen … (' + (gesendet + pakete[0].length) + ')');
+                  senden({ typ: 'texte', texte: pakete[0] });
+                }
+                if (x.typ === 'texteOk') {
+                  var p0 = pakete.shift() || [], zeiten = {};
+                  p0.forEach(function (t) { zeiten[t.id] = t.geaendert; });
+                  syncGemerkt((x.ids || []).filter(function (id) { return zeiten[id]; }), zeiten);
+                  gesendet += p0.length;
+                  return naechstesPaket();
+                }
+                if (x.typ === 'rueck') {
+                  zurueckTexte(x.texte || []);
+                  rueckErwartet -= (x.texte || []).length;
+                  fortschritt('Deine Texte kommen zurück …');
+                  if (x.letzte) { pakete = textPakete(PR.syncStand().offen); naechstesPaket(); }
+                  return;
+                }
                 if (x.typ !== 'antwort') return;
+                antwortX = x;
                 if (x.hilfen && typeof x.hilfen === 'object') { PR.hilfenSetzen(x.hilfen); if (W.module && W.module.sperrenAnwenden) W.module.sperrenAnwenden(); }
                 if (W.schreibkarten && W.schreibkarten.oeffne) { if (typeof x.schreibkarten === 'string') W.schreibkarten.oeffne(x.schreibkarten); else if (x.schreibkarten === false) W.schreibkarten.sperren(); }
                 if (W.meldungen && x.meldungenOk) W.meldungen.angekommen(x.meldungenOk);
@@ -8166,8 +8282,14 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
                 if (x.status) PR.lpStatusSetzen(x.status);
                 schreib('lpSchluessel', lp);
                 schreib('verbunden', Date.now());
-                kanal.zu({ typ: 'danke' }).then(function (m) { try { conn.send(m); } catch (e) {} });
-                ende(null, { lernziele: PR.lernziele(), lehrperson: x.lehrperson || '', fingerabdruck: lp.fp });
+                if (x.zurueck) {
+                  zurueckSicherung(x.zurueck);
+                  rueckErwartet = x.zurueck.anzahl || 0;
+                  fortschritt('Deine Daten kommen zurück …');
+                  if (!rueckErwartet) { pakete = textPakete(PR.syncStand().offen); naechstesPaket(); }
+                  return;   // weiter bei den «rueck»-Paketen
+                }
+                naechstesPaket();
               }).catch(function () { ende(new Error('Die Antwort konnte nicht entschlüsselt werden.')); });
             }
           });
@@ -8501,6 +8623,11 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     doc.textsorte = KI.aktiveTextform();
     doc.fertig = Date.now();
     S.speichere(doc);
+    if (doc.privat) {
+      W.dialog('<h2>Super</h2><p>Dein Text ist gespeichert. Er ist privat: Er geht nicht an deine Lehrperson und zählt nicht für deine Sammelkarten.</p>',
+        [{ text: 'Weiterschreiben', leise: true }, { text: 'Zu meinen Texten', fn: function () { if (W.app) W.app.zeigeAblage(); } }]);
+      return;
+    }
     var dl = W.dialog('<h2>Super</h2><p id="zf-text" class="zf-laeuft">Dein Text wird gespeichert …</p><div id="zf-ziele"></div>', [
       { text: 'Weiterschreiben', leise: true },
       { text: 'Zu meinen Texten', leise: true, fn: function () { if (W.app) W.app.zeigeAblage(); } },
@@ -8539,7 +8666,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
   // ---------------- Mit der Lehrperson verbinden ----------------
   KI.verbinden = function () {
     var dl = W.dialog('<h2>Mit der Lehrperson verbinden</h2>' +
-      '<p>Gib den Code ein, den deine Lehrperson zeigt. Deine Texte bleiben bei dir. Dein Name und dein Stand werden verschlüsselt übermittelt.</p>' +
+      '<p>Gib den Code ein, den deine Lehrperson zeigt. Dein Name, dein Stand und deine Texte werden verschlüsselt übermittelt. Private Texte (mit Schloss) bleiben nur bei dir.</p>' +
       '<p><input type="text" id="vb-code" class="code-feld" maxlength="8" autocomplete="off" spellcheck="false" value="' + W.esc(PR.code()) + '" placeholder="CODE"></p>' +
       '<p id="vb-status" class="vb-status">Zuletzt verbunden: ' + zeit(PR.letzteVerbindung()) + '</p>' +
       '<p class="klein-grau"><button class="link-knopf dunkel" id="vb-ohne">Kein Internet? Ziel-Code eingeben</button></p>',
@@ -8552,9 +8679,12 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
            PR.verbinden(W.$('#vb-code', d).value, function (t) { st.textContent = t; }, optionen).then(function (r) {
              st.className = 'vb-status ok';
              st.innerHTML = 'Verschlüsselt verbunden.' + (r.lernziele.length ? ' ' + (r.lernziele.length > 1 ? 'Deine Ziele: ' : 'Dein Ziel: ') + r.lernziele.map(function (z) { return '<b>' + W.esc(K.nachId[z.id].ich) + '</b>'; }).join(' ') : '') +
+               (r.zurueck != null ? '<span class="vb-zurueck">Deine Daten sind zurück: ' + r.zurueck + (r.zurueck === 1 ? ' Text' : ' Texte') + ', deine Ziele und Sammelkarten.</span>' : '') +
+               (r.texte ? '<span class="vb-fp">' + r.texte + (r.texte === 1 ? ' Text' : ' Texte') + ' an die Lehrperson übertragen</span>' : '') +
                '<span class="vb-fp">Lehrer-App ' + W.esc(r.fingerabdruck) + '</span>';
              knopf.disabled = false; knopf.textContent = 'Nochmals verbinden';
              zieleNeu();
+             if (r.zurueck != null && W.app && !W.$('#ablage').hidden) W.app.zeigeAblage();
            }).catch(function (e) {
              st.className = 'vb-status fehler'; knopf.disabled = false;
              st.textContent = e.message || 'Verbindung fehlgeschlagen.';
@@ -8958,7 +9088,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
 
   W.lehrpersonen = function () {
     var A = W.daten.lehrpersonen.allgemein;
-    var html = '<h2>Für Lehrpersonen <small class="lp-version">AL-Writer Alpha 0.4</small></h2><p>Hier steht genau, was die Module erwarten und prüfen. Die Vorgaben sind fest im Programm hinterlegt und lassen sich hier nicht ändern.</p>' +
+    var html = '<h2>Für Lehrpersonen <small class="lp-version">AL-Writer Alpha 0.5</small></h2><p>Hier steht genau, was die Module erwarten und prüfen. Die Vorgaben sind fest im Programm hinterlegt und lassen sich hier nicht ändern.</p>' +
       '<nav class="lp-nav"><a href="#lp-allgemein">Allgemein</a>' + (W.katalog ? '<a href="#lp-kompetenzen">Kompetenzen</a>' : '') + reihe().filter(function (id) { return W.module.nachId[id].gruppe !== 'Rechtschreibregeln'; }).map(function (id) { return '<a href="#lp-' + id + '">' + W.esc(W.module.nachId[id].name) + '</a>'; }).join('') +
       '<a href="#lp-regeln">Rechtschreibregeln</a><a href="#lp-geraet">Dieses Gerät</a></nav>' +
       '<section class="lp-abschnitt" id="lp-allgemein"><h3>Allgemein</h3><dl class="lp-liste">' +
@@ -9069,7 +9199,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     l.forEach(function (x) {
       var k = W.el('article', { class: 'karte' });
       var o = W.el('button', { class: 'karte-oeffnen', title: 'Öffnen' });
-      o.innerHTML = (x.fertig ? '<span class="karte-zufrieden" title="Du warst mit diesem Text zufrieden.">zufrieden</span>' : '') + '<h3>' + W.esc(x.titel || 'Ohne Titel') + '</h3><p>' + W.esc(x.auszug || '(leer)') + '</p>' +
+      o.innerHTML = (x.privat ? '<span class="karte-privat" title="Privater Text: geht nicht an deine Lehrperson">' + PRIVAT_SVG + 'privat</span>' : '') + (x.fertig ? '<span class="karte-zufrieden" title="Du warst mit diesem Text zufrieden.">zufrieden</span>' : '') + '<h3>' + W.esc(x.titel || 'Ohne Titel') + '</h3><p>' + W.esc(x.auszug || '(leer)') + '</p>' +
         (x.module && x.module.length ? '<div class="karte-module">' + x.module.filter(function (id) { return M.nachId[id]; }).map(function (id) { return '<span class="mini-taste" title="' + W.esc(M.nachId[id].name) + '">' + W.esc(M.nachId[id].kuerzel) + '</span>'; }).join('') + '</div>' : '');
       o.addEventListener('click', function () { oeffne(x.id); });
       k.appendChild(o);
@@ -9096,6 +9226,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     if (W.kind) W.kind.ablageKopf();
   }
 
+  var PRIVAT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   function oeffne(id) {
     var d = S.lade(id);
     if (!d) { W.meldung('Dieser Text wurde nicht gefunden.'); zeigeAblage(); return; }
@@ -9113,6 +9244,27 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     try { history.replaceState(null, '', '#text=' + d.id); } catch (e) {}
     if (W.kind) W.kind.karten();
     if (W.schreibkarten && W.schreibkarten.zeigeTisch) W.schreibkarten.zeigeTisch();
+    privatAnzeigen();
+  }
+
+  // ---------- Privater Text: geht nicht an die Lehrperson ----------
+  function privatAnzeigen() {
+    var b = W.$('#privat-knopf'); if (!b || !doc) return;
+    b.setAttribute('aria-pressed', doc.privat ? 'true' : 'false');
+    W.$('#schreiben').classList.toggle('ist-privat', !!doc.privat);
+  }
+  function privatUmschalten() {
+    if (!doc) return;
+    if (!doc.privat) {
+      W.dialog('<h2>Privater Text</h2><p>Dieser Text wird <b>nicht</b> an deine Lehrperson übertragen. Er ist geheim und bleibt nur auf diesem Gerät.</p>' +
+        '<p><b>Wenn du ihn verlierst, ist er weg.</b> Deine Lehrperson kann ihn dir nicht zurückgeben.</p><p class="klein-grau">Ein privater Text zählt nicht für deine Sammelkarten.</p>',
+        [{ text: 'Abbrechen', leise: true }, { text: 'Privat machen', fn: function () {
+          doc.privat = true; S.speichere(doc); if (W.profil) W.profil.textGeloescht(doc.id); privatAnzeigen(); W.meldung('Dieser Text ist jetzt privat.');
+        } }]);
+    } else {
+      W.dialog('<h2>Text wieder teilen?</h2><p>Dann geht dieser Text beim nächsten Verbinden an deine Lehrperson. Sie kann ihn lesen und dir zurückgeben, wenn er verloren geht.</p>',
+        [{ text: 'Abbrechen', leise: true }, { text: 'Wieder teilen', fn: function () { doc.privat = false; S.speichere(doc); privatAnzeigen(); W.meldung('Der Text ist nicht mehr privat.'); } }]);
+    }
   }
 
   // ---------- Speichern ----------
@@ -9229,6 +9381,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     W.$('#rueckgaengig').addEventListener('click', function () { E.befehl('undo'); });
     W.$('#wiederholen').addEventListener('click', function () { E.befehl('redo'); });
     W.$('#fassung-knopf').addEventListener('click', fassungSichern);
+    W.$('#privat-knopf').addEventListener('click', privatUmschalten);
     W.$('#ff-ja').addEventListener('click', function () { fassungSichern(); E.fokus(); });
     W.$('#ff-nein').addEventListener('click', function () { versteckeFassungFrage(); E.fokus(); });
 

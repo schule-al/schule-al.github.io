@@ -45,7 +45,18 @@
     if (!ok && d.verlauf && d.verlauf.schritte.length > 200 && W.verlauf) { W.verlauf.ausduennen(d, 200); ok = schreib('text.' + d.id, d); }
     if (!ok && d.fassungen.length > 2) { d.fassungen = d.fassungen.slice(-2); ok = schreib('text.' + d.id, d); }
     var l = S.liste().filter(function (x) { return x.id !== d.id; });
-    l.unshift({ id: d.id, titel: d.titel, auszug: d.blaetter.join('\n').slice(0, 300), woerter: S.woerterZaehlen(d), geaendert: d.geaendert, module: d.module.slice(), fertig: d.fertig || null });
+    l.unshift(listenEintrag(d));
+    listeSpeichern(l);
+    return ok;
+  };
+  function listenEintrag(d) { return { id: d.id, titel: d.titel, auszug: d.blaetter.join('\n').slice(0, 300), woerter: S.woerterZaehlen(d), geaendert: d.geaendert, module: d.module.slice(), fertig: d.fertig || null, privat: !!d.privat }; }
+  /* Einen Text so übernehmen, wie er ist (Zurückgeben durch die Lehrperson): ohne neue Änderungszeit, ohne Verlaufsschritt */
+  S.uebernehmen = function (d) {
+    d.fassungen = d.fassungen || []; d.module = d.module || []; d.modulDaten = d.modulDaten || {}; if (!d.blaetter || !d.blaetter.length) d.blaetter = [''];
+    var ok = schreib('text.' + d.id, d);
+    if (!ok && d.verlauf && W.verlauf) { W.verlauf.ausduennen(d, 100); ok = schreib('text.' + d.id, d); }
+    var l = S.liste().filter(function (x) { return x.id !== d.id; });
+    l.push(listenEintrag(d)); l.sort(function (a, b) { return (b.geaendert || 0) - (a.geaendert || 0); });
     listeSpeichern(l);
     return ok;
   };

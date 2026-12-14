@@ -217,3 +217,11 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .md-eintrag summary { cursor: pointer; color: var(--tinte-blass); }
 .md-eintrag ul { margin: 6px 0; padding-left: 18px; }
 .md-kindtext { white-space: pre-wrap; background: rgba(0,0,0,.05); border-radius: 6px; padding: 8px; font-family: var(--schrift-courier, monospace); }
+/* Texte der Kinder, Sicherung */
+.lp-erinnerung { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #f4e2b8; color: #3a2a0a; border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
+.kd-texte { margin: 16px 0; }
+.kd-textliste td { vertical-align: middle; }
+.kd-geloescht td { opacity: .6; }
+.kd-lesetext { max-height: 60vh; overflow: auto; background: #fff; color: #111; border-radius: 8px; padding: 18px 22px; font-family: var(--schrift-courier, monospace); font-size: 16px; line-height: 1.6; }
+.kd-lesetext p { margin: 0 0 10px; white-space: pre-wrap; }
+.kd-lesetext hr { border: 0; border-top: 1px dashed #bbb; margin: 14px 0; }

@@ -35,7 +35,8 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 - **Lehrer-App:** Klasse, Übersicht als Tabelle, Kompetenzen mit Prüfregeln, Daten. Ordnung nach Bereichen oder nach dem Zürcher Textanalyseraster. Texte in Zahlen (Wortzahl, Satzlänge, LIX, Flesch, Wiener Sachtextformel, Wortvielfalt). Hilfen für die Klasse oder einzelne Kinder freigeben oder sperren.
 
 ## Datenschutz
-- Texte bleiben auf dem Gerät des Kindes. Übertragen werden nur Name, Ziele, Kompetenzstand und Kennzahlen pro Text.
+- Beim Verbinden gehen Name, Ziele, Kompetenzstand und die Texte (mit Fassungen und Zeitleiste) an die Lehrer-App. Texte, die das Kind als «Privat» markiert, bleiben nur beim Kind; die Lehrperson sieht nur ihre Anzahl.
+- Die Lehrer-App speichert alles nur in ihrem Browser (IndexedDB) und in der verschlüsselten Klassensicherung. Mit «Daten zurückgeben» bekommt ein Kind alles auf ein neues Gerät zurück.
 - Die Verbindung ist Ende-zu-Ende verschlüsselt (ECDH P-256, AES-256-GCM). Der Verbindungsdienst (PeerJS) sieht keine Namen.
 - Meldungen (Fehler und Ideen) enthalten den Zustand der App, aber den Text des Kindes nur, wenn es das Häkchen setzt.
 - Die Kinder-Datei «AL-Writer Name.alw» ist nicht verschlüsselt. Sie sollte im persönlichen Speicher des Kindes liegen.

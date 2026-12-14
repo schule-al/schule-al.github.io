@@ -313,6 +313,11 @@
     doc.textsorte = KI.aktiveTextform();
     doc.fertig = Date.now();
     S.speichere(doc);
+    if (doc.privat) {
+      W.dialog('<h2>Super</h2><p>Dein Text ist gespeichert. Er ist privat: Er geht nicht an deine Lehrperson und zählt nicht für deine Sammelkarten.</p>',
+        [{ text: 'Weiterschreiben', leise: true }, { text: 'Zu meinen Texten', fn: function () { if (W.app) W.app.zeigeAblage(); } }]);
+      return;
+    }
     var dl = W.dialog('<h2>Super</h2><p id="zf-text" class="zf-laeuft">Dein Text wird gespeichert …</p><div id="zf-ziele"></div>', [
       { text: 'Weiterschreiben', leise: true },
       { text: 'Zu meinen Texten', leise: true, fn: function () { if (W.app) W.app.zeigeAblage(); } },
@@ -351,7 +356,7 @@
   // ---------------- Mit der Lehrperson verbinden ----------------
   KI.verbinden = function () {
     var dl = W.dialog('<h2>Mit der Lehrperson verbinden</h2>' +
-      '<p>Gib den Code ein, den deine Lehrperson zeigt. Deine Texte bleiben bei dir. Dein Name und dein Stand werden verschlüsselt übermittelt.</p>' +
+      '<p>Gib den Code ein, den deine Lehrperson zeigt. Dein Name, dein Stand und deine Texte werden verschlüsselt übermittelt. Private Texte (mit Schloss) bleiben nur bei dir.</p>' +
       '<p><input type="text" id="vb-code" class="code-feld" maxlength="8" autocomplete="off" spellcheck="false" value="' + W.esc(PR.code()) + '" placeholder="CODE"></p>' +
       '<p id="vb-status" class="vb-status">Zuletzt verbunden: ' + zeit(PR.letzteVerbindung()) + '</p>' +
       '<p class="klein-grau"><button class="link-knopf dunkel" id="vb-ohne">Kein Internet? Ziel-Code eingeben</button></p>',
@@ -364,9 +369,12 @@
            PR.verbinden(W.$('#vb-code', d).value, function (t) { st.textContent = t; }, optionen).then(function (r) {
              st.className = 'vb-status ok';
              st.innerHTML = 'Verschlüsselt verbunden.' + (r.lernziele.length ? ' ' + (r.lernziele.length > 1 ? 'Deine Ziele: ' : 'Dein Ziel: ') + r.lernziele.map(function (z) { return '<b>' + W.esc(K.nachId[z.id].ich) + '</b>'; }).join(' ') : '') +
+               (r.zurueck != null ? '<span class="vb-zurueck">Deine Daten sind zurück: ' + r.zurueck + (r.zurueck === 1 ? ' Text' : ' Texte') + ', deine Ziele und Sammelkarten.</span>' : '') +
+               (r.texte ? '<span class="vb-fp">' + r.texte + (r.texte === 1 ? ' Text' : ' Texte') + ' an die Lehrperson übertragen</span>' : '') +
                '<span class="vb-fp">Lehrer-App ' + W.esc(r.fingerabdruck) + '</span>';
              knopf.disabled = false; knopf.textContent = 'Nochmals verbinden';
              zieleNeu();
+             if (r.zurueck != null && W.app && !W.$('#ablage').hidden) W.app.zeigeAblage();
            }).catch(function (e) {
              st.className = 'vb-status fehler'; knopf.disabled = false;
              st.textContent = e.message || 'Verbindung fehlgeschlagen.';
