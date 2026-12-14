@@ -1,5 +1,12 @@
 # Änderungen
 
+## Alpha 0.4 – 14.12.2026
+**Neu**
+- **Fehler oder Idee melden:** In «Meine Texte» unten und unter «Mehr». Das Kind wählt «Etwas funktioniert nicht» oder «Ich habe eine Idee» und beschreibt es kurz. Automatisch dabei: Version, was gerade offen ist (Ansicht, Textform, Schreibkarte, Hilfen), Bildschirm, Browser und die letzten Programmfehler. Der Text des Kindes nur, wenn es das Häkchen setzt.
+- Die Meldung geht verschlüsselt an die Lehrer-App: sofort, wenn das Gerät schon einmal verbunden war, sonst beim nächsten Verbinden.
+- **Lehrer-App, Reiter «Meldungen»:** alle Meldungen mit Zahl der offenen, «Erledigt», «Löschen», eigene Meldungen schreiben. «Für Claude kopieren» legt die offenen Meldungen als Text in die Zwischenablage, zum Einfügen im Chat mit Claude.
+- «Kopieren» im Melde-Fenster (Kinder- und Lehrer-App) für schnelle Meldungen beim Testen.
+
 ## Alpha 0.3 – 14.12.2026
 **Neu**
 - **Schreibkarten:** Bei «Was schreibst du?» steht unten rechts «Schreibkarten». Dann öffnet sich der Text wie immer, und darüber erscheint ein Kartenbrett mit 45 Schreibideen («45 Schreibideen», IQES online). Die Karten lassen sich ziehen, übereinanderlegen und nach Nummer oder Farbe ordnen oder mischen. Ein Doppelklick (oder zweimal tippen) zeigt die Karte gross, mit «Nehmen» (grün) und «Zurücklegen» (rot).

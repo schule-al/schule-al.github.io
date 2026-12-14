@@ -224,6 +224,7 @@
     ab.addEventListener('drop', function (e) { e.preventDefault(); ab.classList.remove('ablage-drop'); ladeDateien(e.dataTransfer.files); });
 
     W.$('#ablage-lp').addEventListener('click', function () { W.lehrpersonen(); });
+    W.$('#ablage-melden').addEventListener('click', function () { W.meldungen.kindMelden(); });
     W.$('#zur-ablage').addEventListener('click', function () { try { history.replaceState(null, '', '#'); } catch (e) {} zeigeAblage(); });
     W.$$('[data-schrift]').forEach(function (k) { k.addEventListener('click', function () { S.einstellungSetzen('schrift', k.getAttribute('data-schrift')); anwenden(); E.fokus(); }); });
     W.$('#kleiner').addEventListener('click', function () { var e = S.einstellungen(); S.einstellungSetzen('groesse', Math.max(14, e.groesse - 2)); anwenden(); });
@@ -251,6 +252,7 @@
       if (a === 'alw') { speichernJetzt(); S.alsDatei(S.dateiname(doc.titel, 'alw'), S.alsAlw([doc]), 'application/json'); }
       if (a === 'drucken') { E.versteckeTipp(); window.print(); }
       if (a === 'lehrpersonen') W.lehrpersonen();
+      if (a === 'melden') W.meldungen.kindMelden();
       if (a === 'textform' && W.kind) W.kind.textformWaehlen(false);
     });
 

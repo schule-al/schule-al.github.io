@@ -785,3 +785,15 @@ body:has(#modulmenue:not([hidden])) .sk-tisch { visibility: hidden; }
 .tf-schloss svg { width: 100%; height: 100%; }
 .mm-tf.gesperrt { opacity: .6; }
 .mm-tf.gesperrt .schloss { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* --- Fehler oder Idee melden (Kinder-App und Lehrer-App) --- */
+.md-dialog { max-width: 560px; }
+.md-art { display: flex; gap: 8px; margin: 10px 0 14px; flex-wrap: wrap; }
+.md-art button { flex: 1; min-width: 170px; min-height: 46px; border: 2px solid var(--tinte); border-radius: 10px; background: transparent; color: var(--tinte); font: inherit; font-weight: 700; cursor: pointer; }
+.md-art button[aria-checked="true"] { background: var(--tinte); color: var(--papier); }
+.md-label { display: block; font-weight: 700; margin-bottom: 6px; }
+.md-label.md-fehlt { color: #b3261e; }
+.dialog textarea#md-text, .md-feld { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px; border: 2px solid var(--tinte); border-radius: 8px; background: #fff; color: #000; resize: vertical; }
+.md-haken { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; font-size: 15px; }
+.md-haken input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; }
+.md-info { margin: 10px 0 0; font-size: 13px; }

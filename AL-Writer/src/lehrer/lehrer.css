@@ -198,3 +198,22 @@ body.lehrer { overflow: auto; height: auto; min-height: 100%; }
 .karten-opt { display: inline-flex; margin-right: 18px; }
 .sk-lp-pw { display: flex; gap: 8px; align-items: center; }
 .sk-lp-pw input { font: inherit; font-size: 15px; padding: 6px 8px; border: 1.5px solid rgba(0,0,0,.3); border-radius: 6px; width: 160px; }
+/* Meldungen */
+.md-zahl { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: #b3261e; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+.md-kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.md-kopf h2 { margin: 0 0 4px; }
+.md-kopf p { max-width: 640px; margin: 0; }
+.md-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
+.md-liste { display: flex; flex-direction: column; gap: 10px; }
+.md-eintrag { background: var(--papier); color: var(--tinte); border-radius: 10px; padding: 12px 14px; }
+.md-eintrag.erledigt { opacity: .55; }
+.md-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.md-aktionen { margin-left: auto; display: flex; gap: 6px; }
+.md-typ { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; color: #fff; }
+.md-typ.fehler { background: #b3261e; }
+.md-typ.idee { background: #1d5fa8; }
+.md-text { margin: 8px 0 6px; white-space: pre-wrap; font-size: 16px; }
+.md-eintrag details { font-size: 14px; }
+.md-eintrag summary { cursor: pointer; color: var(--tinte-blass); }
+.md-eintrag ul { margin: 6px 0; padding-left: 18px; }
+.md-kindtext { white-space: pre-wrap; background: rgba(0,0,0,.05); border-radius: 6px; padding: 8px; font-family: var(--schrift-courier, monospace); }

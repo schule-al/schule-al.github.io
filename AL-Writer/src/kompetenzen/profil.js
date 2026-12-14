@@ -180,7 +180,7 @@
     // Pro Text nur Kennzahlen (Wortzahl, Satzlaenge, Lesbarkeit), nie der Text, der Titel oder Fehler
     var A = auswertungen(), texte = Object.keys(A).map(function (k) { return A[k]; }).filter(function (x) { return x.masse; })
       .sort(function (x, y) { return x.zeit - y.zeit; }).slice(-40).map(function (x) { return { d: x.zeit, s: x.sorte, k: x.karte, m: x.masse }; });
-    return { id: PR.id(), name: PR.name(), zeit: Date.now(), anzahlTexte: Object.keys(A).length, texte: texte,
+    return { id: PR.id(), name: PR.name(), zeit: Date.now(), anzahlTexte: Object.keys(A).length, texte: texte, meldungen: W.meldungen ? W.meldungen.offen() : [],
       lernziele: PR.lernziele(), kompetenzen: KAT.liste.map(function (k) { var s = st[k.id]; return { id: k.id, s: s.status, t: s.texte, g: s.geklappt, v: s.verlauf.map(function (e) { return e.charAt(0); }).join(''), st: s.sterne, w: s.warnung ? 1 : 0, z: s.zurueck ? 1 : 0 }; }) };
   };
 
@@ -326,6 +326,7 @@
                 if (x.typ !== 'antwort') return;
                 if (x.hilfen && typeof x.hilfen === 'object') { PR.hilfenSetzen(x.hilfen); if (W.module && W.module.sperrenAnwenden) W.module.sperrenAnwenden(); }
                 if (W.schreibkarten && W.schreibkarten.oeffne) { if (typeof x.schreibkarten === 'string') W.schreibkarten.oeffne(x.schreibkarten); else if (x.schreibkarten === false) W.schreibkarten.sperren(); }
+                if (W.meldungen && x.meldungenOk) W.meldungen.angekommen(x.meldungenOk);
                 if (x.lernziele) PR.lpZiele(x.lernziele);
                 else if (!PR.lernziele().some(function (z) { return z.von === 'lp'; })) PR.autoZiel();
                 if (x.status) PR.lpStatusSetzen(x.status);

@@ -46,6 +46,75 @@
     if (beiOffen) beiOffen(d);
     return { zu: zu, el: d };
   }
+  if (!W.dialog) W.dialog = function (html, knoepfe, beiOffen) { return dialog(html, knoepfe, beiOffen); };
+
+  // ---------- Meldungen (Fehler und Ideen) ----------
+  function meldungen() { return lies('meldungen', []); }
+  function meldungenAufnehmen(liste, name) {
+    if (!Array.isArray(liste) || !liste.length) return [];
+    var alle = meldungen(), ids = {}, neu = [];
+    alle.forEach(function (m) { ids[m.id] = 1; });
+    liste.slice(0, 20).forEach(function (m) {
+      if (!m || typeof m.id !== 'string' || typeof m.text !== 'string') return;
+      neu.push(m.id);
+      if (ids[m.id]) return;
+      var z = {}; Object.keys(m.zustand || {}).slice(0, 15).forEach(function (k) { z[k] = String(m.zustand[k]).slice(0, 200); });
+      alle.push({ id: m.id.slice(0, 40), zeit: +m.zeit || Date.now(), art: m.art === 'idee' ? 'idee' : 'fehler', von: String(name || m.von || '?').slice(0, 40), text: m.text.slice(0, 2000), zustand: z,
+        fehler: (Array.isArray(m.fehler) ? m.fehler : []).slice(-10).map(function (f) { return { t: +f.t || 0, x: String(f.x || '').slice(0, 200), o: String(f.o || '').slice(0, 200) }; }),
+        kindText: typeof m.kindText === 'string' ? m.kindText.slice(0, 3000) : undefined, erledigt: false });
+      ids[m.id] = 1;
+    });
+    schreib('meldungen', alle.slice(-300));
+    zeichneMeldungsZahl();
+    return neu;
+  }
+  function zeichneMeldungsZahl() {
+    var b = W.$('.lp-tabs [data-tab="meldungen"]'); if (!b) return;
+    var n = meldungen().filter(function (m) { return !m.erledigt; }).length;
+    b.innerHTML = 'Meldungen' + (n ? ' <span class="md-zahl">' + n + '</span>' : '');
+  }
+  function zeichneMeldungen() {
+    var box = W.$('#tab-meldungen'), alle = meldungen().slice().sort(function (a, b) { return (a.erledigt - b.erledigt) || (b.zeit - a.zeit); });
+    var offen = alle.filter(function (m) { return !m.erledigt; });
+    function datum(t) { var d = new Date(t); return d.toLocaleDateString('de-CH') + ', ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }); }
+    box.innerHTML = '<div class="md-kopf"><div><h2>Fehler und Ideen</h2><p class="klein-grau">Die Kinder melden im AL-Writer unter «Mehr» oder in «Meine Texte» Fehler und Ideen. Die Meldungen kommen beim Verbinden hier an. ' +
+      '«Für Claude kopieren» legt die offenen Meldungen in die Zwischenablage. Fügen Sie sie im Chat mit Claude ein.</p></div>' +
+      '<div class="md-knoepfe"><button class="knopf" id="md-kopieren"' + (offen.length ? '' : ' disabled') + '>Für Claude kopieren (' + offen.length + ')</button><button class="knopf leise" id="md-eigene">Eigene Meldung</button>' +
+      (alle.length > offen.length ? '<button class="knopf leise" id="md-aufraeumen">Erledigte löschen</button>' : '') + '</div></div>' +
+      (alle.length ? '<div class="md-liste">' + alle.map(function (m) {
+        var z = m.zustand || {};
+        return '<article class="md-eintrag' + (m.erledigt ? ' erledigt' : '') + '" data-id="' + esc(m.id) + '"><div class="md-zeile"><span class="md-typ ' + m.art + '">' + (m.art === 'idee' ? 'Idee' : 'Fehler') + '</span><b>' + esc(m.von) + '</b><span class="klein-grau">' + datum(m.zeit) + (z.version ? ' · ' + esc(z.version) : '') + '</span>' +
+          '<span class="md-aktionen"><button class="knopf klein leise" data-md="erledigt">' + (m.erledigt ? 'Wieder offen' : 'Erledigt') + '</button><button class="knopf klein leise" data-md="weg">Löschen</button></span></div>' +
+          '<p class="md-text">' + esc(m.text) + '</p><details><summary>Zustand der App' + (m.fehler && m.fehler.length ? ' und ' + m.fehler.length + ' Programmfehler' : '') + (m.kindText ? ' und Text des Kindes' : '') + '</summary><ul>' +
+          Object.keys(z).map(function (k) { return '<li>' + esc(W.meldungen.feldName(k)) + ': ' + esc(z[k]) + '</li>'; }).join('') +
+          (m.fehler || []).map(function (f) { return '<li>Fehler ' + datum(f.t) + ': ' + esc(f.x) + '</li>'; }).join('') + '</ul>' +
+          (m.kindText ? '<p class="md-kindtext">' + esc(m.kindText) + '</p>' : '') + '</details></article>';
+      }).join('') + '</div>' : '<p class="leer-hinweis">Noch keine Meldungen.</p>');
+    var kb = W.$('#md-kopieren', box);
+    kb.addEventListener('click', function () {
+      W.meldungen.kopieren(W.meldungen.alsText(offen, 'AL-Writer – Meldungen für Claude')).then(function (ok) {
+        if (ok) W.meldung('Kopiert. Jetzt im Chat mit Claude einfügen.');
+        else dialog('<h2>Für Claude kopieren</h2><p>Bitte alles markieren und kopieren:</p><textarea class="md-feld" rows="14" readonly>' + esc(W.meldungen.alsText(offen)) + '</textarea>', [{ text: 'Schliessen' }], function (d) { W.$('textarea', d).select(); });
+      });
+    });
+    W.$('#md-eigene', box).addEventListener('click', function () {
+      W.meldungen.formular({ app: 'Lehrer-App', von: lies('lpName', '') || 'Lehrperson', knoepfe: [
+        { text: 'Abbrechen', leise: true },
+        { text: 'Kopieren', leise: true, fn: function (m) { W.meldungen.kopieren(W.meldungen.alsText([m], 'AL-Writer – Meldung')).then(function (ok) { W.meldung(ok ? 'Kopiert' : 'Kopieren hat nicht geklappt'); }); return false; } },
+        { text: 'Speichern', fn: function (m) { var a = meldungen(); a.push(m); schreib('meldungen', a); zeichneMeldungsZahl(); zeichneMeldungen(); } }
+      ] });
+    });
+    var ab = W.$('#md-aufraeumen', box);
+    if (ab) ab.addEventListener('click', function () { schreib('meldungen', meldungen().filter(function (m) { return !m.erledigt; })); zeichneMeldungsZahl(); zeichneMeldungen(); });
+    W.$$('[data-md]', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.closest('[data-id]').getAttribute('data-id'), a = meldungen();
+        if (b.getAttribute('data-md') === 'weg') a = a.filter(function (m) { return m.id !== id; });
+        else a.forEach(function (m) { if (m.id === id) m.erledigt = !m.erledigt; });
+        schreib('meldungen', a); zeichneMeldungsZahl(); zeichneMeldungen();
+      });
+    });
+  }
 
   // ---------- Daten eines Kindes ----------
   function stand(kind, id) {
@@ -85,6 +154,7 @@
     var zurueck = Object.keys(komp).filter(function (id) { return komp[id].z && komp[id].s !== 'erreicht' && vorher[id]; });
     var ersteVerbindung = !k.kompetenzen;
     k.name = d.name || k.name || '?';
+    meldungenAufnehmen(d.meldungen, k.name);
     k.kompetenzen = komp;
     k.lernziele = (d.lernziele || []).map(function (z) { return { id: z.id, von: z.von }; });
     k.anzahlTexte = d.anzahlTexte || 0;
@@ -279,6 +349,7 @@
               var kk = aufnehmen(x.daten, 'verbindung', sk);
               if (!kk) return;
               kindId = kk.id; antwort = antwortFuer(kindId);
+              if (Array.isArray(x.daten.meldungen)) antwort.meldungenOk = x.daten.meldungen.map(function (m) { return m && m.id; }).filter(Boolean);
               W.meldung(kk.name + ' ist verbunden' + (kk.neu && kk.neu.length ? ' – neu geschafft: ' + kk.neu.length : ''));
               zeichneAlles();
               return kanal.zu(antwort).then(function (m) { conn.send(m); });
@@ -318,6 +389,8 @@
     if (aktiverTab === 'matrix') zeichneMatrix();
     if (aktiverTab === 'kompetenzen') zeichneKompetenzen();
     if (aktiverTab === 'daten') zeichneDaten();
+    if (aktiverTab === 'meldungen') zeichneMeldungen();
+    zeichneMeldungsZahl();
   }
 
   // ---------- Ordnung: Bereiche A–D oder Zuercher Textanalyseraster ----------
@@ -632,7 +705,7 @@
     });
     W.$('#export', box).addEventListener('click', function () {
       passwortDialog(true, function (pw) {
-        var daten = { format: 'al-writer-klasse', version: 2, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null), hilfen: klassenHilfen(), skSchluessel: lies('skSchluessel', null), skGesperrt: lies('skGesperrt', false) };
+        var daten = { format: 'al-writer-klasse', version: 2, gespeichert: new Date().toISOString(), kinder: kinder(), log: logbuch(), lpName: lies('lpName', ''), code: code(), schluessel: lies('schluessel', null), hilfen: klassenHilfen(), skSchluessel: lies('skSchluessel', null), skGesperrt: lies('skGesperrt', false), meldungen: meldungen() };
         return W.sicher.mitPasswort(daten, pw, 'al-writer-klasse-verschluesselt').then(function (box) {
           speichereDatei('AL-Writer Klasse ' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(box));
         });
@@ -650,7 +723,7 @@
       function uebernehmen(j) {
         var a = kinder(), n = 0;
         Object.keys(j.kinder || {}).forEach(function (id) { var x = j.kinder[id]; if (!a[id] || (a[id].zuletzt || 0) < (x.zuletzt || 0)) { a[id] = x; n++; } });
-        kinderSpeichern(a); if (j.hilfen) schreib('hilfen', j.hilfen); if (j.skSchluessel) { schreib('skSchluessel', j.skSchluessel); schreib('skGesperrt', !!j.skGesperrt); } if (j.lpName && !lies('lpName', '')) schreib('lpName', j.lpName);
+        kinderSpeichern(a); if (j.hilfen) schreib('hilfen', j.hilfen); if (Array.isArray(j.meldungen)) schreib('meldungen', j.meldungen); if (j.skSchluessel) { schreib('skSchluessel', j.skSchluessel); schreib('skGesperrt', !!j.skGesperrt); } if (j.lpName && !lies('lpName', '')) schreib('lpName', j.lpName);
         var neuerSchluessel = j.schluessel && JSON.stringify(j.schluessel) !== JSON.stringify(lies('schluessel', null));
         if (neuerSchluessel && confirmDialog('Die Sicherung enthält den Schlüssel einer Lehrer-App. Übernehmen? Dann erkennen die Kinder diese Lehrer-App wieder.')) {
           schreib('schluessel', j.schluessel); lpPaar = null;

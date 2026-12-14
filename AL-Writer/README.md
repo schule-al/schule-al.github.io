@@ -31,11 +31,13 @@ Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich. Aktuelle Version:
 - **Kompetenzen:** 74 Kompetenzen in vier Bereichen (A Rechtschreibung, B Sätze und Satzzeichen, C Stil und Wortschatz, D Textaufbau). Geschafft nach 2 guten Texten, bis 5 Sterne. Die Kinder sehen nur ihre Ziele.
 - **Sammelkarten:** Jedes Ziel ist ein Abzeichen, das mit den Sternen von Bronze über Silber zu Gold aufsteigt. Die Kinder sammeln alle Karten in einem Album. Zum Ausdrucken und Ausschneiden: [Sammelkarten als PDF](docs/AL-Writer-Sammelkarten.pdf) oder in der Lehrer-App (auch pro Kind mit Name und Sternen).
 - **Schreibkarten:** 45 Schreibideen («45 Schreibideen», IQES online) auf einem Kartenbrett: ziehen, ordnen, gross ansehen, eine Karte nehmen. Sie liegt dann neben dem Blatt, bei Bedarf mit Würfel, und rechts steht eine Checkliste mit den Bedingungen der Karte. Die Karten sind verschlüsselt in der App und erst nutzbar, wenn die Lehrperson sie mit ihrem Passwort freischaltet (einmal auf dem Gerät des Kindes oder in der Lehrer-App unter «Hilfen freigeben»). Ohne Freischaltung sind sie ausgegraut.
+- **Fehler oder Idee melden:** Knopf in «Meine Texte» und unter «Mehr». Die Meldung kommt verschlüsselt in der Lehrer-App an (Reiter «Meldungen»). «Für Claude kopieren» fasst die offenen Meldungen als Text zusammen.
 - **Lehrer-App:** Klasse, Übersicht als Tabelle, Kompetenzen mit Prüfregeln, Daten. Ordnung nach Bereichen oder nach dem Zürcher Textanalyseraster. Texte in Zahlen (Wortzahl, Satzlänge, LIX, Flesch, Wiener Sachtextformel, Wortvielfalt). Hilfen für die Klasse oder einzelne Kinder freigeben oder sperren.
 
 ## Datenschutz
 - Texte bleiben auf dem Gerät des Kindes. Übertragen werden nur Name, Ziele, Kompetenzstand und Kennzahlen pro Text.
 - Die Verbindung ist Ende-zu-Ende verschlüsselt (ECDH P-256, AES-256-GCM). Der Verbindungsdienst (PeerJS) sieht keine Namen.
+- Meldungen (Fehler und Ideen) enthalten den Zustand der App, aber den Text des Kindes nur, wenn es das Häkchen setzt.
 - Die Kinder-Datei «AL-Writer Name.alw» ist nicht verschlüsselt. Sie sollte im persönlichen Speicher des Kindes liegen.
 
 ## Für Entwicklerinnen und Entwickler

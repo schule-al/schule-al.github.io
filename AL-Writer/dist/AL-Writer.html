@@ -802,6 +802,18 @@ body:has(#modulmenue:not([hidden])) .sk-tisch { visibility: hidden; }
 .mm-tf.gesperrt { opacity: .6; }
 .mm-tf.gesperrt .schloss { width: 14px; height: 14px; vertical-align: -2px; }
 
+/* --- Fehler oder Idee melden (Kinder-App und Lehrer-App) --- */
+.md-dialog { max-width: 560px; }
+.md-art { display: flex; gap: 8px; margin: 10px 0 14px; flex-wrap: wrap; }
+.md-art button { flex: 1; min-width: 170px; min-height: 46px; border: 2px solid var(--tinte); border-radius: 10px; background: transparent; color: var(--tinte); font: inherit; font-weight: 700; cursor: pointer; }
+.md-art button[aria-checked="true"] { background: var(--tinte); color: var(--papier); }
+.md-label { display: block; font-weight: 700; margin-bottom: 6px; }
+.md-label.md-fehlt { color: #b3261e; }
+.dialog textarea#md-text, .md-feld { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px; border: 2px solid var(--tinte); border-radius: 8px; background: #fff; color: #000; resize: vertical; }
+.md-haken { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; font-size: 15px; }
+.md-haken input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; }
+.md-info { margin: 10px 0 0; font-size: 13px; }
+
 </style>
 </head>
 <body class="schrift-courier">
@@ -823,7 +835,7 @@ body:has(#modulmenue:not([hidden])) .sk-tisch { visibility: hidden; }
     <div id="stapel" class="stapel"></div>
     <p class="ablage-hinweis">Alles wird automatisch auf diesem Gerät gespeichert, auch ohne Internet.
       Mit «Text laden» holst du eine Textdatei (.txt) oder eine gesicherte AL-Writer-Datei (.alw) herein. Du kannst Dateien auch einfach hierher ziehen.</p>
-    <p class="ablage-fuss"><button class="link-knopf" id="ablage-lp">Für Lehrpersonen</button></p>
+    <p class="ablage-fuss"><button class="link-knopf" id="ablage-melden">Fehler oder Idee melden</button> · <button class="link-knopf" id="ablage-lp">Für Lehrpersonen</button></p>
   </div>
 </section>
 
@@ -864,6 +876,7 @@ body:has(#modulmenue:not([hidden])) .sk-tisch { visibility: hidden; }
           <button data-aktion="txt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Als Textdatei (.txt)</span></button>
           <button data-aktion="alw"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Als AL-Writer-Datei (.alw)</span></button>
           <button data-aktion="drucken"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Drucken</span></button>
+          <button data-aktion="melden"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/></svg><span>Fehler oder Idee melden</span></button>
           <button data-aktion="lehrpersonen" style="border-top:1px solid var(--leiste-rand);border-radius:0 0 7px 7px;margin-top:4px;color:var(--hell-blass);font-size:14px"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Für Lehrpersonen</span></button>
         </div>
       </div>
@@ -2339,6 +2352,151 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     if (/^(der|dieser|jener|jeder|welcher)$/.test(b)) return g === 'm' ? 'e' : (g === 'f' || g === 'pl') ? 'en' : null;
     if (/^(die|diese|jene|jede|welche)$/.test(b)) return g === 'pl' ? 'en' : g === 'f' ? 'e' : null;
     return null;
+  };
+})();
+
+</script>
+<script>/* kern/meldung.js */
+/* AL-Writer – «Fehler oder Idee melden» (Kinder-App und Lehrer-App).
+   Kinder: Die Meldung wird gespeichert und geht beim Verbinden (Ende-zu-Ende verschlüsselt) an die Lehrer-App.
+   Lehrer-App: sammelt die Meldungen; «Für Claude kopieren» macht daraus einen Text zum Einfügen in den Chat.
+   Mitgeschickt wird nur der Zustand der App (Version, Ansicht, Textform, Hilfen, Bildschirm, Programmfehler),
+   der Text des Kindes nur, wenn es das Häkchen setzt. */
+(function () {
+  'use strict';
+  var W = window.W, MD = W.meldungen = {};
+  var VERSION = 'Alpha 0.4', LOG = 'alwriter.fehlerlog', OFFEN = 'alwriter.meldungen';
+  function lies(k, s) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : s; } catch (e) { return s; } }
+  function schreib(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function kurz(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + ' …' : s; }
+  MD.version = VERSION;
+
+  // ---------- Programmfehler mitschreiben (die letzten 10) ----------
+  function merke(text, stapel) {
+    var log = lies(LOG, []);
+    var ort = String(stapel || '').split('\n').slice(1, 3).map(function (z) { return z.trim().replace(/^at /, '').replace(/file:\/\/\/.*\//, ''); }).join(' < ');
+    log.push({ t: Date.now(), x: kurz(text, 200), o: kurz(ort, 200) });
+    schreib(LOG, log.slice(-10));
+  }
+  window.addEventListener('error', function (e) { if (e && e.message) merke(e.message, e.error && e.error.stack); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; merke('Promise: ' + (r && r.message || r), r && r.stack); });
+  MD.fehlerLog = function () { var grenze = Date.now() - 2 * 86400000; return lies(LOG, []).filter(function (f) { return f.t > grenze; }); };
+
+  // ---------- Zustand der App ----------
+  function browser() {
+    var u = navigator.userAgent, m;
+    var b = (m = u.match(/Edg\/(\d+)/)) ? 'Edge ' + m[1] : (m = u.match(/Firefox\/(\d+)/)) ? 'Firefox ' + m[1] : (m = u.match(/Chrome\/(\d+)/)) ? 'Chrome ' + m[1] : (m = u.match(/Version\/(\d+).*Safari/)) ? 'Safari ' + m[1] : 'Browser';
+    var s = /Windows/.test(u) ? 'Windows' : /iPad|iPhone/.test(u) ? 'iPadOS/iOS' : /Mac OS/.test(u) ? 'macOS' : /Android/.test(u) ? 'Android' : /CrOS/.test(u) ? 'ChromeOS' : /Linux/.test(u) ? 'Linux' : '';
+    return b + (s ? ' / ' + s : '');
+  }
+  MD.zustand = function (app) {
+    var z = { app: app || 'Kinder-App', version: VERSION, bildschirm: innerWidth + '×' + innerHeight + (devicePixelRatio > 1 ? ' (Zoom ' + Math.round(devicePixelRatio * 100) + ' %)' : '') + (navigator.maxTouchPoints > 0 ? ', Touch' : ''), browser: browser() };
+    try {
+      var schreiben = W.$('#schreiben');
+      if (schreiben) {
+        z.ansicht = schreiben.hidden ? 'Meine Texte' : 'Schreiben';
+        var d = W.app && W.app.doc && W.app.doc();
+        if (d && !schreiben.hidden) {
+          var tf = W.kind && W.kind.aktiveTextform ? W.kind.aktiveTextform() : d.textsorte, ts = (W.katalog && W.katalog.textsorten || []).filter(function (t) { return t.id === tf; })[0];
+          z.textform = (ts ? ts.name : tf || 'frei') + (d.schreibkarte && d.schreibkarte.nr ? ' (Karte ' + d.schreibkarte.nr + (d.schreibkarte.wurf && d.schreibkarte.wurf.length ? ', gewürfelt ' + d.schreibkarte.wurf.join('/') : '') + ')' : '');
+          z.hilfen = (W.module && W.module.aktiv ? W.module.aktiv() : []).map(function (id) { var m = W.module.nachId[id]; return m ? m.name : id; }).join(', ') || 'keine';
+          z.woerter = String((W.editor && W.editor.text ? W.editor.text() : '').split(/\s+/).filter(Boolean).length);
+        }
+        var offen = W.$$('.dialog h2').map(function (h) { return h.textContent; }).filter(function (t) { return t !== 'Fehler oder Idee melden'; });
+        if (offen.length) z.fenster = offen.join(', ');
+        if (W.$('.sk-schleier')) z.fenster = (z.fenster ? z.fenster + ', ' : '') + 'Kartenbrett';
+      }
+    } catch (e) {}
+    return z;
+  };
+
+  // ---------- Text für Claude ----------
+  function datum(t) { var d = new Date(t); return d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }); }
+  var ZNAMEN = [['app', 'App'], ['version', 'Version'], ['ansicht', 'Ansicht'], ['textform', 'Textform'], ['hilfen', 'Hilfen an'], ['woerter', 'Wörter im Text'], ['fenster', 'Offenes Fenster'], ['bildschirm', 'Bildschirm'], ['browser', 'Browser']];
+  MD.feldName = function (k) { var n = ZNAMEN.filter(function (x) { return x[0] === k; })[0]; return n ? n[1] : k; };
+  MD.alsText = function (liste, titel) {
+    var t = (titel || 'AL-Writer – Meldungen') + ' (' + liste.length + ', kopiert am ' + datum(Date.now()) + ')\n';
+    liste.forEach(function (m, i) {
+      var z = m.zustand || {};
+      t += '\n' + (i + 1) + '. ' + (m.art === 'idee' ? 'IDEE' : 'FEHLER') + ' von ' + (m.von || 'unbekannt') + ', ' + datum(m.zeit) + '\n';
+      t += 'Beschreibung: ' + (m.text || '(leer)') + '\n';
+      t += 'Zustand: ' + ZNAMEN.filter(function (n) { return z[n[0]]; }).map(function (n) { return n[1] + ': ' + z[n[0]]; }).join(' · ') + '\n';
+      if (m.art !== 'idee' || (m.fehler && m.fehler.length)) t += 'Programmfehler: ' + (m.fehler && m.fehler.length ? m.fehler.map(function (f) { return datum(f.t) + ' ' + f.x + (f.o ? ' [' + f.o + ']' : ''); }).join(' | ') : 'keine aufgezeichnet') + '\n';
+      if (m.kindText) t += 'Text des Kindes:\n«' + m.kindText + '»\n';
+    });
+    return t;
+  };
+  MD.kopieren = function (text) {
+    function alt() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return alt(); });
+    return Promise.resolve(alt());
+  };
+
+  // ---------- Formular ----------
+  /* o: { app, von, mitText: Funktion -> Text des Kindes oder '', knoepfe: [{text, art, fn(meldung, dialog)}] } */
+  MD.formular = function (o) {
+    var zustand = MD.zustand(o.app), kindText = o.mitText ? o.mitText() : '';
+    var html = '<h2>Fehler oder Idee melden</h2>' +
+      '<div class="md-art" role="radiogroup" aria-label="Was möchtest du melden?"><button role="radio" aria-checked="true" data-art="fehler">Etwas funktioniert nicht</button><button role="radio" aria-checked="false" data-art="idee">Ich habe eine Idee</button></div>' +
+      '<label class="md-label" for="md-text" id="md-frage">Was ist passiert? Was hast du gerade gemacht?</label><textarea id="md-text" rows="5" maxlength="2000"></textarea>' +
+      (kindText ? '<label class="md-haken"><input type="checkbox" id="md-mit"> Meinen Text mitschicken (nur wenn er mit dem Fehler zu tun hat)</label>' : '') +
+      '<p class="klein-grau md-info">Mitgeschickt wird, was gerade offen ist: ' + W.esc([zustand.ansicht, zustand.textform, zustand.version].filter(Boolean).join(', ')) + ', Bildschirm und Browser.' + (kindText ? ' Dein Text nur mit Häkchen.' : '') + '</p>';
+    var art = 'fehler';
+    function meldung(d) {
+      var m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), zeit: Date.now(), art: art, von: o.von || '', text: W.$('#md-text', d).value.trim(), zustand: zustand, fehler: MD.fehlerLog() };
+      var mit = W.$('#md-mit', d);
+      if (mit && mit.checked) m.kindText = kurz(kindText, 3000);
+      return m;
+    }
+    var dl = W.dialog(html, o.knoepfe.map(function (k) {
+      return { text: k.text, leise: k.leise, fn: k.fn ? function (d) {
+        var m = meldung(d);
+        if (!m.text) { W.$('#md-text', d).focus(); W.$('#md-frage', d).classList.add('md-fehlt'); return false; }
+        return k.fn(m, dl);
+      } : null };
+    }), function (d) {
+      W.$$('[data-art]', d).forEach(function (b) {
+        b.addEventListener('click', function () {
+          art = b.getAttribute('data-art');
+          W.$$('[data-art]', d).forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+          W.$('#md-frage', d).textContent = art === 'idee' ? 'Was wünschst du dir? Was soll die App können?' : 'Was ist passiert? Was hast du gerade gemacht?';
+        });
+      });
+      W.$('#md-text', d).focus();
+    });
+    if (dl && dl.el) dl.el.classList.add('md-dialog');
+    return dl;
+  };
+
+  // ---------- Kinder-App: Warteschlange bis zum nächsten Verbinden ----------
+  MD.offen = function () { return lies(OFFEN, []); };
+  MD.angekommen = function (ids) {
+    if (!Array.isArray(ids) || !ids.length) return;
+    schreib(OFFEN, MD.offen().filter(function (m) { return ids.indexOf(m.id) < 0; }));
+  };
+  MD.kindMelden = function () {
+    var PR = W.profil;
+    MD.formular({ app: 'Kinder-App', von: PR && PR.name ? PR.name() : '',
+      mitText: function () { var s = W.$('#schreiben'); return s && !s.hidden && W.editor && W.editor.text ? W.editor.text().trim() : ''; },
+      knoepfe: [
+        { text: 'Abbrechen', leise: true },
+        { text: 'Kopieren', leise: true, fn: function (m) {
+          MD.kopieren(MD.alsText([m], 'AL-Writer – Meldung')).then(function (ok) { W.meldung(ok ? 'Kopiert. Du kannst die Meldung jetzt einfügen.' : 'Kopieren hat nicht geklappt.'); });
+          return false;
+        } },
+        { text: 'Senden', fn: function (m) {
+          var liste = MD.offen(); liste.push(m); schreib(OFFEN, liste.slice(-20));
+          schreib(LOG, []);   // diese Programmfehler sind jetzt gemeldet
+          var code = PR && PR.code && PR.code();
+          if (!code || !(PR.lpSchluessel && PR.lpSchluessel())) { W.meldung('Gespeichert. Die Meldung geht beim nächsten Verbinden an deine Lehrperson.', 6000); return; }
+          W.meldung('Wird gesendet …');
+          PR.verbinden(code).then(function () { W.meldung('Deine Lehrperson hat die Meldung bekommen. Danke!', 5000); if (W.kind && W.kind.karten) W.kind.karten(); },
+            function () { W.meldung('Gespeichert. Die Meldung geht beim nächsten Verbinden an deine Lehrperson.', 6000); });
+        } }
+      ] });
   };
 })();
 
@@ -7856,7 +8014,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     // Pro Text nur Kennzahlen (Wortzahl, Satzlaenge, Lesbarkeit), nie der Text, der Titel oder Fehler
     var A = auswertungen(), texte = Object.keys(A).map(function (k) { return A[k]; }).filter(function (x) { return x.masse; })
       .sort(function (x, y) { return x.zeit - y.zeit; }).slice(-40).map(function (x) { return { d: x.zeit, s: x.sorte, k: x.karte, m: x.masse }; });
-    return { id: PR.id(), name: PR.name(), zeit: Date.now(), anzahlTexte: Object.keys(A).length, texte: texte,
+    return { id: PR.id(), name: PR.name(), zeit: Date.now(), anzahlTexte: Object.keys(A).length, texte: texte, meldungen: W.meldungen ? W.meldungen.offen() : [],
       lernziele: PR.lernziele(), kompetenzen: KAT.liste.map(function (k) { var s = st[k.id]; return { id: k.id, s: s.status, t: s.texte, g: s.geklappt, v: s.verlauf.map(function (e) { return e.charAt(0); }).join(''), st: s.sterne, w: s.warnung ? 1 : 0, z: s.zurueck ? 1 : 0 }; }) };
   };
 
@@ -8002,6 +8160,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
                 if (x.typ !== 'antwort') return;
                 if (x.hilfen && typeof x.hilfen === 'object') { PR.hilfenSetzen(x.hilfen); if (W.module && W.module.sperrenAnwenden) W.module.sperrenAnwenden(); }
                 if (W.schreibkarten && W.schreibkarten.oeffne) { if (typeof x.schreibkarten === 'string') W.schreibkarten.oeffne(x.schreibkarten); else if (x.schreibkarten === false) W.schreibkarten.sperren(); }
+                if (W.meldungen && x.meldungenOk) W.meldungen.angekommen(x.meldungenOk);
                 if (x.lernziele) PR.lpZiele(x.lernziele);
                 else if (!PR.lernziele().some(function (z) { return z.von === 'lp'; })) PR.autoZiel();
                 if (x.status) PR.lpStatusSetzen(x.status);
@@ -8799,7 +8958,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
 
   W.lehrpersonen = function () {
     var A = W.daten.lehrpersonen.allgemein;
-    var html = '<h2>Für Lehrpersonen <small class="lp-version">AL-Writer Alpha 0.3</small></h2><p>Hier steht genau, was die Module erwarten und prüfen. Die Vorgaben sind fest im Programm hinterlegt und lassen sich hier nicht ändern.</p>' +
+    var html = '<h2>Für Lehrpersonen <small class="lp-version">AL-Writer Alpha 0.4</small></h2><p>Hier steht genau, was die Module erwarten und prüfen. Die Vorgaben sind fest im Programm hinterlegt und lassen sich hier nicht ändern.</p>' +
       '<nav class="lp-nav"><a href="#lp-allgemein">Allgemein</a>' + (W.katalog ? '<a href="#lp-kompetenzen">Kompetenzen</a>' : '') + reihe().filter(function (id) { return W.module.nachId[id].gruppe !== 'Rechtschreibregeln'; }).map(function (id) { return '<a href="#lp-' + id + '">' + W.esc(W.module.nachId[id].name) + '</a>'; }).join('') +
       '<a href="#lp-regeln">Rechtschreibregeln</a><a href="#lp-geraet">Dieses Gerät</a></nav>' +
       '<section class="lp-abschnitt" id="lp-allgemein"><h3>Allgemein</h3><dl class="lp-liste">' +
@@ -9061,6 +9220,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
     ab.addEventListener('drop', function (e) { e.preventDefault(); ab.classList.remove('ablage-drop'); ladeDateien(e.dataTransfer.files); });
 
     W.$('#ablage-lp').addEventListener('click', function () { W.lehrpersonen(); });
+    W.$('#ablage-melden').addEventListener('click', function () { W.meldungen.kindMelden(); });
     W.$('#zur-ablage').addEventListener('click', function () { try { history.replaceState(null, '', '#'); } catch (e) {} zeigeAblage(); });
     W.$$('[data-schrift]').forEach(function (k) { k.addEventListener('click', function () { S.einstellungSetzen('schrift', k.getAttribute('data-schrift')); anwenden(); E.fokus(); }); });
     W.$('#kleiner').addEventListener('click', function () { var e = S.einstellungen(); S.einstellungSetzen('groesse', Math.max(14, e.groesse - 2)); anwenden(); });
@@ -9088,6 +9248,7 @@ window.SCHREIBKARTEN_GESCHUETZT = {"v":1,"salz":"H+Cka0+k28wPjTWomu4k4Q==","rund
       if (a === 'alw') { speichernJetzt(); S.alsDatei(S.dateiname(doc.titel, 'alw'), S.alsAlw([doc]), 'application/json'); }
       if (a === 'drucken') { E.versteckeTipp(); window.print(); }
       if (a === 'lehrpersonen') W.lehrpersonen();
+      if (a === 'melden') W.meldungen.kindMelden();
       if (a === 'textform' && W.kind) W.kind.textformWaehlen(false);
     });
 

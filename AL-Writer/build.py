@@ -8,7 +8,7 @@ SRC = os.path.join(HIER, 'src')
 LEKTOR = os.path.join(HIER, 'app', 'lektor')
 NM = os.path.join(HIER, 'node_modules', '@fontsource')
 
-KERN = ['kern/hilfen.js', 'kern/sicher.js', 'daten/verben.js', 'daten/wortschatz.js', 'daten/lehrpersonen.js', 'kern/speicher.js', 'kern/verlauf.js', 'kern/editor.js', 'kern/module.js', 'kern/textsorte.js', 'kern/lektor.js',
+KERN = ['kern/hilfen.js', 'kern/meldung.js', 'kern/sicher.js', 'daten/verben.js', 'daten/wortschatz.js', 'daten/lehrpersonen.js', 'kern/speicher.js', 'kern/verlauf.js', 'kern/editor.js', 'kern/module.js', 'kern/textsorte.js', 'kern/lektor.js',
         'kompetenzen/katalog.js', 'kompetenzen/tipps.js', 'kompetenzen/abzeichen.js', 'kompetenzen/uebersicht.js']
 MODULE = ['module/rechtschreibung.js', 'module/adjektive.js', 'module/synonyme.js', 'module/maerchen.js', 'module/bericht.js', 'module/textsorten-weitere.js',
           'module/regeln-woerter.js', 'module/regeln-kontext.js', 'module/schreibkarten.js']
@@ -34,7 +34,7 @@ def kartenPruef():
     g = json.loads(s[s.index('=') + 1:].strip().rstrip(';'))
     return '<script>window.SCHREIBKARTEN_PRUEF = ' + json.dumps({k: g[k] for k in ('v', 'salz', 'runden', 'pruefIv', 'pruef')}) + ';</script>'
 # Lehrer-App
-LEHRER = ['kern/hilfen.js', 'kern/sicher.js', 'kompetenzen/katalog.js', 'kompetenzen/tipps.js', 'kompetenzen/abzeichen.js', 'kompetenzen/uebersicht.js', 'lehrer/lehrer.js']
+LEHRER = ['kern/hilfen.js', 'kern/sicher.js', 'kompetenzen/katalog.js', 'kompetenzen/tipps.js', 'kompetenzen/abzeichen.js', 'kompetenzen/uebersicht.js', 'kern/meldung.js', 'lehrer/lehrer.js']
 PEER = os.path.join(HIER, 'node_modules', 'peerjs', 'dist', 'peerjs.min.js')
 
 def version():
