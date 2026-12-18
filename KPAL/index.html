@@ -162,7 +162,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   <section class="tour wrap" aria-label="Was man mit KPAL macht">
     <div>
       <figure class="shot intro" id="shot">
-        <img src="docs/bilder/pass.jpg" width="2400" height="1350" alt="KPAL mit dem KITS-Pass der 3./4. Klasse: links die Übersicht mit den Kindern, rechts die Kompetenzen mit Haken, Welle und Kreuz, eine mit aufgeklappten Tipps der Stadt Zürich">
+        <img src="docs/bilder/pass.jpg" width="2400" height="1350" alt="KPAL mit dem KITS-Pass der 3./4. Klasse: links die Übersicht mit den Kindern, rechts die Kompetenzen mit Haken, Welle, Kreuz und leeren Kreisen, eine mit aufgeklappten Tipps der Stadt Zürich">
       </figure>
       <p class="shotcap" id="cap" aria-live="polite">Fahre über eine Nummer im Bild oder in der Liste, dann zeigt das Bild, wo das ist.</p>
     </div>
@@ -181,7 +181,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       </div>
       <ul class="punkte">
         <li><b>Alles bleibt bei dir</b><p>Die Daten liegen im Browser und in der Klassendatei, zum Beispiel im OneDrive der Schule. Es gibt keinen Server und kein Konto. Die Schulwebseite liefert nur die leere App aus.</p></li>
-        <li><b>Verschlüsselt mit Passwort</b><p>Sobald Kinder erfasst sind, verschlüsselt KPAL die ganze Klasse (AES-256), im Browser und in der Datei. Ohne das Passwort kann niemand die Namen lesen, auch die Schule nicht. Das Passwort lässt sich nicht zurücksetzen.</p></li>
+        <li><b>Verschlüsselt mit Passwort</b><p>Sobald Kinder erfasst sind, verschlüsselt KPAL die ganze Klasse (AES-256), im Browser und in der Datei. Ohne das Passwort kann niemand die Namen lesen, auch die Schule nicht. Vergisst du es, öffnet der Notfallschlüssel die Klasse: KPAL gibt ihn dir als PDF zum Ausdrucken.</p></li>
         <li><b>Sperren mit einem Knopf</b><p>Gehst du vom Computer weg, sperrst du die Klasse. Zum Weiterarbeiten braucht es wieder das Passwort. Das Passwort lässt sich jederzeit ändern.</p></li>
         <li><b>Ein Kind weitergeben</b><p>Wechselt ein Kind die Klasse, gibst du nur seinen Stand weiter: als eigene Datei mit eigenem Passwort. Vorher erinnert KPAL daran, dass das sensible Daten sind.</p></li>
         <li><b>Keine Namen an die KI</b><p>KPAL prüft jeden Text, bevor er an die KI geht, auch das bisherige Gespräch. Steht ein Name aus der Klasse darin, wird nichts gesendet.</p></li>
@@ -227,7 +227,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   var BEREICHE = {"pass": {"x": 18.04, "y": 5.33, "w": 16.73, "h": 5.59}, "stempel": {"x": 24.78, "y": 53.66, "w": 3.57, "h": 26.15}, "tipps": {"x": 28.56, "y": 74.07, "w": 64.5, "h": 25.33}, "kinder": {"x": 6.12, "y": 21.62, "w": 16.0, "h": 25.86}, "ki": {"x": 94.5, "y": 90.22, "w": 4.38, "h": 7.78}, "speichern": {"x": 74.59, "y": 1.11, "w": 16.28, "h": 5.56}};
   var PUNKTE = [
     ['pass', 'Pass wählen', 'Alle fünf KITS-Pässe, vom Kindergarten bis zur Sekundarschule. Du wechselst jederzeit, auch um zu sehen, was in den anderen Zyklen kommt.'],
-    ['stempel', 'Kompetenz antippen', 'Ein Klick auf den Kreis setzt den Stand: offen (Kreuz), bearbeitet (Welle) oder gefestigt (Haken). Für die ganze Klasse oder für ein einzelnes Kind.'],
+    ['stempel', 'Kompetenz antippen', 'Ein leerer Kreis heisst: noch nicht markiert. Jeder Klick schaltet weiter: offen (Kreuz), bearbeitet (Welle), gefestigt (Haken). Für die ganze Klasse oder für ein einzelnes Kind.'],
     ['tipps', 'Tipps der Stadt aufklappen', 'Mit dem Plus klappen die Tipps, Ideen und Links der Stadt Zürich auf, wörtlich wie im KITS-Pass.'],
     ['kinder', 'Kinder einzeln führen', 'Jedes Kind hat seinen eigenen Stand. Die Zahl zeigt, wie viele Kompetenzen es schon gefestigt hat. Ein Klick auf den Namen zeigt seinen Pass.'],
     ['ki', 'KI-Hilfe fragen', 'Beschreibe, was ihr gemacht habt. Die KI schlägt passende Kompetenzen vor, schlägt genannte Programme nach und fragt nach, wenn etwas unklar ist.'],
