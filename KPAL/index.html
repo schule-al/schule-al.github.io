@@ -38,7 +38,7 @@ a { color: var(--blue); text-underline-offset: 3px; }
 /* kleiner Witz: fällt «ass» herunter, kommt darunter der Stern hervor */
 .mark .po { position: relative; display: inline-flex; }
 .mark .po small { position: relative; z-index: 1; }
-.mark .stern { position: absolute; z-index: 0; left: 50%; top: 50%; width: 40px; height: auto; color: var(--ink); opacity: 0; pointer-events: none;
+.mark .stern { position: absolute; z-index: 0; left: 50%; top: 50%; width: 29px; height: auto; color: inherit; opacity: 0; pointer-events: none;
   transform: translate(-50%, -30%) scale(.2) rotate(-50deg); transition: transform .2s ease, opacity .12s ease; }
 .mark.big:hover .stern { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); transition: transform .5s cubic-bezier(.3,1.7,.5,1) .12s, opacity .15s ease .12s; }
 .mark.mini .haus { height: 38px; margin-right: 6px; }
@@ -130,7 +130,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   .punkte { grid-template-columns: 1fr; }
   .mark.big .haus { height: 70px; } .mark.big b { font-size: 60px; } .mark.big small { font-size: 23px; }
   .mark.big:hover small { transform: translateY(30px); }
-  .mark .stern { width: 30px; }
+  .mark .stern { width: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
