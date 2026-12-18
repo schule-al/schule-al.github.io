@@ -8,6 +8,7 @@
 | Deutsch | AL-Podcast-Studio | https://schule-al.github.io/AL-Podcast-Studio/ |
 | Deutsch | ALComic | https://schule-al.github.io/ALComic/ |
 | Medien und Informatik | AL3Dprint | https://schule-al.github.io/AL3Dprint/ |
+| Medien und Informatik (Lehrpersonen) | KPAL | https://schule-al.github.io/KPAL/ |
 | Musik | AL-DAW | https://schule-al.github.io/AL-DAW/ |
 | Bildnerisches Gestalten | DrAwL | https://schule-al.github.io/DrAwL/ |
 | Bildnerisches Gestalten | AnimAL | https://schule-al.github.io/AnimAL/ |
@@ -17,6 +18,7 @@
 - `DrAwL/`: das Zeichenprogramm DrAwL. Es liegt direkt in diesem Repository (nicht in einem eigenen).
 - `AnimAL/`: das Animationsprogramm AnimAL. Es liegt ebenfalls direkt in diesem Repository.
 - `AL-Writer/`: die Schreib-App AL-Writer mit Lehrer-App. Sie liegt ebenfalls direkt in diesem Repository.
+- `KPAL/`: die KITS-Pass-App KPAL für Lehrpersonen, nur die fertige App (`dist/KPAL.html`), Infoseite und Changelog. Der Quellcode liegt im privaten Repository `schule-al/KPAL`; neue Versionen werden von dort hierher kopiert.
 - Neue App dazu: eine Fläche (`<article class="tile">`) in die passende Fach-Gruppe kopieren, Texte, Links und Bild anpassen, im Reiter-Menü oben eintragen.
 
 **Frei nutzbar für Schulen:** [CC BY-NC 4.0](LICENSE). Name und Logo des Schulhauses Altstetterstrasse sind ausgenommen.
