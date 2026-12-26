@@ -1,5 +1,24 @@
 # Änderungen
 
+## Alpha 0.2 – 26.12.2026
+Übersichtlicher und einfacher zu bedienen. Wichtig: Lehrperson und Kinder brauchen die gleiche Version.
+
+**Für Lehrpersonen**
+- Ruhigere Planseite: Angaben klappen erst beim Anklicken auf. Einstellungen in einem eigenen Fenster.
+- Rückgängig für Ablauf und Aufträge. Vorschau, wie die Kinder den Tag sehen.
+- Die Tabelle der Kinder passt immer ganz auf den Bildschirm. Ein Klick auf einen Namen zeigt Plan, Ziele und Rückmeldungen.
+- Beamer: vor dem Start gross der Code, beim Arbeiten Zeit und Namen, in der Pause gross die Restzeit.
+- Dunkle Ansicht und Schriftgrösse, einstellbar für Beamer und Kinder.
+
+**Für Kinder**
+- Kurze Einführung beim ersten Mal.
+- Während der Einheit stehen Timer und Auftrag gross da, der Plan klein am Rand.
+- Jeder Auftrag hat ein Symbol. Knöpfe sind grösser für Finger und Stift.
+- In den letzten Minuten wechselt die Farbe langsam.
+
+**Sicherer**
+- Der Stand wird zusätzlich im offenen Fenster gemerkt, falls der Browser seinen Speicher verliert.
+
 ## Alpha 0.1 – 26.12.2026
 Erste Fassung auf der Schulseite. Mit 25 simulierten Kindern geprüft, noch nicht im Schulnetz und nicht mit Kindern.
 
