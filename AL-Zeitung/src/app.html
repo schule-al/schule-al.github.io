@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-Zeitung</title>
+<link rel="icon" href="data:image/svg+xml,/*FAVICON*/">
+<style>
+/*SCHRIFTEN*/
+/*APPCSS*/
+/*ZEITUNGCSS*/
+</style>
+</head>
+<body>
+<header class="top">
+ <button class="brand" data-act="start" data-h="Startseite|Zurück zu euren Zeitungen. Die Arbeit wird vorher automatisch gesichert."><span class="logo"><!--LOGO--></span><b>AL-Zeitung</b></button>
+ <input class="title-in" id="kTitel" data-f="z.titel" data-nach="titel" placeholder="Titel der Zeitung" maxlength="60" autocomplete="off" data-h="Titel|Der Name eurer Zeitung. Er erscheint gross auf der Titelseite.">
+ <div class="seg" id="modus" data-h="Einfach oder Profi|Einfach zeigt nur das Nötigste. Profi hat alle Einstellungen. Umschalten geht jederzeit."></div>
+ <button class="hbtn" id="netzBtn" data-act="netzFenster" data-h="Redaktion|Zeigt den Code und wer gerade verbunden ist."></button>
+ <span class="sp"></span>
+ <span class="stand" id="stand"></span>
+ <div class="grp"><button class="ib" id="bUndo" data-act="undo" aria-label="Rückgängig" data-h="Rückgängig|Macht den letzten Schritt rückgängig (Strg+Z)."><!--I:undo--></button><button class="ib" id="bRedo" data-act="redo" aria-label="Wiederholen" data-h="Wiederholen|Holt den rückgängig gemachten Schritt zurück (Strg+Y)."><!--I:redo--></button></div>
+ <div class="grp"><button class="hbtn ohne" data-act="speichern" data-h="Speichern|Speichert die Zeitung in eure Datei. Beim ersten Mal wählt ihr den Ort, danach wird immer dieselbe Datei überschrieben (Strg+S)."><!--I:save--><span>Speichern</span></button><button class="ib" data-act="sicherungen" aria-label="Sicherungen" data-h="Sicherungen|Frühere Stände zurückholen, eine andere Datei wählen und sehen, ob alles angekommen ist."><!--I:uhr--></button></div>
+ <button class="hbtn yel" data-act="start" data-h="Meine Zeitungen|Zurück zur Startseite mit allen Zeitungen."><!--I:books--><span>Meine Zeitungen</span></button>
+</header>
+<nav class="steps" id="steps"></nav>
+<main id="main"><aside id="links"></aside><section id="mitte"></section><aside id="panel"></aside></main>
+<button id="helpBtn" data-act="hilfe" data-h="Hilfe|Schaltet die Hilfe ein und aus."><span class="qm">?</span>Hilfe</button>
+<div id="helpBar" class="hidden">Hilfe ist an: Fahrt über einen Knopf oder tippt darauf, um zu sehen, was er macht. Esc beendet.</div>
+<div id="helpTip" class="hidden"></div><div id="helpBox" class="hidden"></div>
+<div id="ctx" class="hidden" role="menu"></div>
+<div id="tour" class="hidden"><div id="tourBox"></div><div id="tourText" role="dialog" aria-label="Einführung"></div></div>
+<div id="modal" class="hidden"></div>
+<div id="mahnung" class="hidden" role="status"></div>
+<div id="toast" role="status"></div>
+<div id="mess" aria-hidden="true"></div>
+<div id="druck"></div>
+<input type="file" id="datei" hidden>
+<!--GZ-->
+<script>/*VENDOR*/</script>
+<script>
+window.APP=/*VERSION*/{version:'dev',neu:''};
+/*APP*/
+</script>
+</body>
+</html>

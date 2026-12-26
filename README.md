@@ -7,6 +7,7 @@
 | Deutsch | AL-Writer | https://schule-al.github.io/AL-Writer/ |
 | Deutsch | AL-Podcast-Studio | https://schule-al.github.io/AL-Podcast-Studio/ |
 | Deutsch | ALComic | https://schule-al.github.io/ALComic/ |
+| Deutsch | AL-Zeitung | https://schule-al.github.io/AL-Zeitung/ |
 | Medien und Informatik | AL3Dprint | https://schule-al.github.io/AL3Dprint/ |
 | Medien und Informatik (Lehrpersonen) | KPAL | https://schule-al.github.io/KPAL/ |
 | Musik | AL-DAW | https://schule-al.github.io/AL-DAW/ |
@@ -19,6 +20,7 @@
 - `DrAwL/`: das Zeichenprogramm DrAwL. Es liegt direkt in diesem Repository (nicht in einem eigenen).
 - `AnimAL/`: das Animationsprogramm AnimAL. Es liegt ebenfalls direkt in diesem Repository.
 - `AL-Writer/`: die Schreib-App AL-Writer mit Lehrer-App. Sie liegt ebenfalls direkt in diesem Repository.
+- `AL-Zeitung/`: die Zeitungs-App AL-Zeitung. Sie liegt ebenfalls direkt in diesem Repository.
 - `KPAL/`: die KITS-Pass-App KPAL für Lehrpersonen, nur die fertige App (`dist/KPAL.html`), Infoseite und Changelog. Der Quellcode liegt im privaten Repository `schule-al/KPAL`; neue Versionen werden von dort hierher kopiert.
 - Neue App dazu: siehe [CLAUDE.md](CLAUDE.md).
 

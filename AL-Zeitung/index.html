@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-Zeitung – die eigene Zeitung schreiben und drucken</title>
+<meta name="description" content="Eine App für die Klassen- oder Schülerzeitung. Läuft im Browser, ohne Installation. Entwickelt am Schulhaus Altstetterstrasse, Zürich.">
+<meta property="og:title" content="AL-Zeitung">
+<meta property="og:description" content="Die eigene Zeitung planen, schreiben, gestalten und auf A3 drucken – direkt im Browser.">
+<meta property="og:image" content="https://schule-al.github.io/AL-Zeitung/docs/bilder/gestalten.jpg">
+<link rel="icon" href="docs/bilder/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--ink:#231c33;--soft:#6b6380;--line:#ece3d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.hero img{width:130px;height:130px}
+h1{font-size:clamp(38px,6vw,58px);font-weight:600;margin:0;line-height:1.05}
+.lead{font-size:20px;color:var(--soft);margin:6px 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;border-radius:14px;padding:12px 22px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+a.btn.pri{background:#ffd23f;border-color:#ffd23f}
+.ver{font-size:14px;color:var(--soft);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 26px}
+.steps div{border-radius:16px;padding:14px 16px;font-weight:500}
+.steps span{display:block;font-size:14px;font-weight:400;opacity:.85}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 6px 20px rgba(35,28,51,.06)}
+figure img{width:100%;border-radius:10px;display:block}
+figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-top:22px}
+.card h2{font-size:21px;font-weight:600;margin:0 0 6px}
+.card ul,.card ol{margin:6px 0;padding-left:22px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+</style>
+<script src="https://schule-al.github.io/status.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="docs/bilder/logo.svg" alt="AL-Zeitung-Logo">
+    <div>
+      <h1>AL-Zeitung</h1>
+      <p class="lead">Die Kinder planen, schreiben und gestalten ihre eigene Zeitung. Am Schluss drucken Sie sie auf A3 oder geben sie als Datei zum Blättern weiter.</p>
+      <div class="al-status-box" data-app="AL-Zeitung"><span class="al-status">Alpha · in Entwicklung</span><span>Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.</span></div>
+      <div class="btns">
+        <a class="btn pri" href="dist/AL-Zeitung.html">App öffnen</a>
+        <a class="btn" href="dist/AL-Zeitung.html" download>Herunterladen</a>
+      </div>
+      <div class="ver" id="ver">Version wird geladen …</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div style="background:#e3edff">1 · Planen<span>Titel, Rubriken, wer macht was</span></div>
+    <div style="background:#dff4f7">2 · Schreiben<span>Artikel, Rätsel und Bilder</span></div>
+    <div style="background:#ffe3e3">3 · Gestalten<span>Seiten automatisch anordnen und verändern</span></div>
+    <div style="background:#dcf5ea">4 · Drucken<span>gegenseitig lesen, dann auf A3 drucken</span></div>
+  </div>
+  <div class="shots">
+    <figure><img src="docs/bilder/planen.jpg" alt="Titel, Rubriken und Art der Zeitung festlegen"><figcaption>Titel, Rubriken und Art der Zeitung festlegen</figcaption></figure>
+    <figure><img src="docs/bilder/inhalte.jpg" alt="Beiträge sammeln und auf die Seiten verteilen"><figcaption>Beiträge sammeln und auf die Seiten verteilen</figcaption></figure>
+    <figure><img src="docs/bilder/schreiben.jpg" alt="Fragen führen durch den Text, daneben steht ein Beispiel"><figcaption>Fragen führen durch den Text, daneben steht ein Beispiel</figcaption></figure>
+    <figure><img src="docs/bilder/raetsel.jpg" alt="Kreuzworträtsel aus eigenen Wörtern"><figcaption>Kreuzworträtsel aus eigenen Wörtern</figcaption></figure>
+    <figure><img src="docs/bilder/gestalten.jpg" alt="Die App ordnet die Seiten an, die Kinder ändern, was sie wollen"><figcaption>Die App ordnet die Seiten an, die Kinder ändern, was sie wollen</figcaption></figure>
+    <figure><img src="docs/bilder/lehrperson.png" alt="Für Lehrpersonen: alle Gruppen auf einen Blick"><figcaption>Für Lehrpersonen: alle Gruppen auf einen Blick</figcaption></figure>
+  </div>
+  <div class="card">
+    <h2>Das ist dabei</h2>
+    <ul>
+      <li><b>Artikel:</b> Bericht, Interview, Reportage, Meinung, Sportbericht, Buchtipp, Rezept und mehr. Jede Textsorte hat Leitfragen, ein Beispiel und eine Checkliste.</li>
+      <li><b>Rätsel:</b> Kreuzworträtsel, Wortsuche, Sudoku, Labyrinth, Quiz, Logical, Rechenrätsel und Fehlerbild. Die Lösungen setzt die App selbst dazu.</li>
+      <li><b>Kleines:</b> Wetter, Veranstaltungen, Kleinanzeigen, Geburtstage, Witze, QR-Code.</li>
+      <li><b>Aus anderen Apps:</b> Texte aus AL-Writer und Comics aus ALComic lassen sich direkt übernehmen.</li>
+      <li><b>Rechtschreibung:</b> Die Prüfung gibt zuerst einen Tipp und erst danach die Lösung.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>In Gruppen arbeiten</h2>
+    <ol>
+      <li>Ein Kind eröffnet die Zeitung «Als Redaktion» und erhält einen Code.</li>
+      <li>Die anderen wählen «Bei einer Redaktion mitmachen» und geben Code und Vornamen ein.</li>
+      <li>Alle schreiben am eigenen Laptop. Die Texte kommen automatisch bei der Redaktion an.</li>
+      <li>Sie als Lehrperson wählen auf der Startseite «Für Lehrpersonen». Geben Sie den Gruppen Ihren Code, dann sehen Sie deren Stand und können Rückmeldungen schreiben.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Gut zu wissen</h2>
+    <ul>
+      <li>Am besten in <b>Chrome oder Edge</b> öffnen. Keine Installation, kein Konto. Für die Arbeit in Gruppen braucht es Internet.</li>
+      <li>Machen Sie zuerst einen Probedruck: beidseitig auf A3, an der kurzen Kante gespiegelt. <a href="docs/Beispielzeitung-A3.pdf">Beispielzeitung als PDF ansehen</a>.</li>
+      <li>Lassen Sie am Ende der Lektion <b>speichern</b>, zum Beispiel in OneDrive. Danach wird dieselbe Datei laufend mitgeführt, solange die Zeitung offen ist.</li>
+      <li>Texte und Bilder liegen nur auf den Geräten der Gruppe und, falls verbunden, auf Ihrem. Sie werden auf keinem Server gespeichert.</li>
+      <li>Klären Sie vor dem Verteilen, ob Kinder und Eltern mit Namen und Fotos einverstanden sind.</li>
+      <li>Frei nutzbar für Schulen (CC BY-NC 4.0). <a href="LIZENZEN.md">Lizenzen der eingebauten Teile</a>.</li>
+    </ul>
+  </div>
+  <footer>Entwickelt am Schulhaus Altstetterstrasse, Zürich · <a href="../">Alle Apps</a></footer>
+</main>
+<script>
+fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?m[1].replace(/^(Alpha|Beta)\s+/,'Version '):'';}).catch(()=>{document.getElementById('ver').textContent='';});
+</script>
+</body>
+</html>
