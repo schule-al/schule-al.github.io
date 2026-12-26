@@ -14,6 +14,7 @@
 | Musik | AL-DAW | https://schule-al.github.io/AL-DAW/ |
 | Bildnerisches Gestalten | DrAwL | https://schule-al.github.io/DrAwL/ |
 | Bildnerisches Gestalten | AnimAL | https://schule-al.github.io/AnimAL/ |
+| Alle Fächer (Lehrpersonen) | AL-Raster | https://schule-al.github.io/AL-Raster/ |
 
 - `index.html`: die Seite. Die Versionsnummern liest sie selbst aus dem Changelog jeder App, sie muss bei neuen Versionen nicht angepasst werden.
 - `status.js`: der Stand jeder App (Alpha, Beta, Veröffentlicht). **Nur hier ändern**, Übersichtsseite und Infoseiten lesen ihn von dort.
@@ -24,6 +25,7 @@
 - `AL-Zeitung/`: die Zeitungs-App AL-Zeitung. Sie liegt ebenfalls direkt in diesem Repository.
 - `KPAL/`: die KITS-Pass-App KPAL für Lehrpersonen, nur die fertige App (`dist/KPAL.html`), Infoseite und Changelog. Der Quellcode liegt im privaten Repository `schule-al/KPAL`; neue Versionen werden von dort hierher kopiert.
 - `AL-PDF/`: das PDF-Programm AL-PDF. Es liegt ebenfalls direkt in diesem Repository, ohne die Deutschschweizer Basisschrift.
+- `AL-Raster/`: die App für Kompetenzraster und Lernziele (Lehrpersonen). Sie liegt ebenfalls direkt in diesem Repository.
 - Neue App dazu: siehe [CLAUDE.md](CLAUDE.md).
 
 ## Was der Stand bedeutet

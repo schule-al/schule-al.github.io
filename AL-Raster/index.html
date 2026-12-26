@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-Raster – Kompetenzraster und Lernziele erstellen</title>
+<meta name="description" content="Für Lehrpersonen: Kompetenzraster und Lernziele schreiben, drucken und den Kindern Rückmeldung geben. Läuft im Browser, ohne Installation. Entwickelt am Schulhaus Altstetterstrasse, Zürich.">
+<meta property="og:title" content="AL-Raster">
+<meta property="og:description" content="Kompetenzraster und Lernziele schreiben, drucken und den Kindern Rückmeldung geben.">
+<meta property="og:image" content="https://schule-al.github.io/bilder/raster.jpg">
+<link rel="icon" href="docs/bilder/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f7;--ink:#1a1f36;--soft:#4a5170;--line:#dadde6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.hero img{width:130px;height:auto}
+h1{font-size:clamp(38px,6vw,58px);font-weight:600;margin:0;line-height:1.05}
+.lead{font-size:20px;color:var(--soft);margin:6px 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;border-radius:14px;padding:12px 22px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+a.btn.pri{background:#1f3fa8;border-color:#1f3fa8;color:#fff}
+.ver{font-size:14px;color:var(--soft);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 26px}
+.steps div{border-radius:16px;padding:14px 16px;font-weight:500}
+.steps span{display:block;font-size:14px;font-weight:400;opacity:.85}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 6px 20px rgba(35,28,51,.06)}
+figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-top:22px}
+.card h2{font-size:21px;font-weight:600;margin:0 0 6px}
+.card ul,.card ol{margin:6px 0;padding-left:22px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+</style>
+<script src="https://schule-al.github.io/status.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="docs/bilder/logo.svg" alt="">
+    <div>
+      <h1>AL-Raster</h1>
+      <p class="lead">Sie schreiben Kompetenzraster und Lernziele, drucken sie aus und geben den Kindern damit Rückmeldung. Mit Rot, Gelb und Grün, getrennt nach Basis- und erweiterten Kompetenzen.</p>
+      <div class="al-status-box" data-app="AL-Raster"><span class="al-status">Alpha · in Entwicklung</span><span>Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.</span></div>
+      <div class="btns">
+        <a class="btn pri" href="dist/AL-Raster.html">App öffnen</a>
+        <a class="btn" href="dist/AL-Raster.html" download>Herunterladen</a>
+      </div>
+      <div class="ver" id="ver">Version wird geladen …</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div style="background:#e8ecfa">1 · Beginnen<span>leer, mit einer Vorlage oder mit einem Raster aus Word oder PDF</span></div>
+    <div style="background:#f8e1df">2 · Schreiben<span>direkt im Blatt, mit Hinweisen zur Formulierung</span></div>
+    <div style="background:#fff0bf">3 · Drucken<span>auf A4 oder als PDF, auch in Word weiterbearbeiten</span></div>
+    <div style="background:#ddf0e4">4 · Rückmelden<span>pro Kind die Farben anklicken und alle Blätter drucken</span></div>
+  </div>
+  <div class="shots">
+    <figure><img src="docs/bilder/blatt.jpg" alt="Kompetenzraster zum Thema Sachaufgaben" width="1600" height="900"><figcaption>Sie schreiben direkt ins Blatt und verschieben Zeilen durch Ziehen</figcaption></figure>
+    <figure><img src="docs/bilder/vorlagen.jpg" alt="Auswahl der Vorlagen" width="1600" height="900"><figcaption>13 Vorlagen zum Anpassen, zum Beispiel Vortrag, Sachaufgaben oder Werkstück</figcaption></figure>
+    <figure><img src="docs/bilder/rueckmeldungen.jpg" alt="Rückmeldung für ein Kind" width="1600" height="900"><figcaption>Rückmeldung für jedes Kind: Farben anklicken, kurze Bemerkung schreiben</figcaption></figure>
+    <figure><img src="docs/bilder/klasse.jpg" alt="Übersicht über die Klasse" width="1600" height="900"><figcaption>Klassenübersicht: Wo braucht es noch Übung? (erfundene Werte)</figcaption></figure>
+  </div>
+  <div class="card">
+    <h2>Das können Sie damit machen</h2>
+    <ul>
+      <li><b>Raster und Lernziele schreiben:</b> für alle Fächer, vom Kindergarten bis zur 6. Klasse. Die App weist auf unklare Verben wie «verstehen» hin und schlägt beobachtbare vor.</li>
+      <li><b>Bestehendes übernehmen:</b> Raster aus Word (.docx) oder PDF öffnen, kurz prüfen, weiterbearbeiten. Eingescannte Blätter gehen nicht.</li>
+      <li><b>Prüfung anhängen:</b> das leere Prüfungsblatt als PDF dazulegen und anklicken, welche Aufgabe zu welcher Kompetenz gehört.</li>
+      <li><b>Rückmeldungen geben:</b> für jedes Kind ein ausgefülltes Blatt drucken. Den Namen schreiben Sie von Hand darauf.</li>
+      <li><b>Im Team weitergeben:</b> ein Blatt als Datei speichern und verschicken. Eine gemeinsame Sammlung für das Team gibt es noch nicht.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Gut zu wissen</h2>
+    <ul>
+      <li><b>Keine Namen eintragen.</b> Kinder haben in der App nur Nummern. Die Liste mit den Namen führen Sie ausserhalb der App.</li>
+      <li>Alles bleibt im Browser auf Ihrem Gerät, nichts wird verschickt. Die Rückmeldungen sind dort <b>nicht mit einem Passwort geschützt</b>. Benutzen Sie dafür Ihr eigenes Gerät.</li>
+      <li>Wird der Browser geleert, sind die Blätter weg. Klicken Sie darum regelmässig auf <b>«Alles sichern»</b> und legen Sie die Datei zum Beispiel in OneDrive.</li>
+      <li>Die Vorlagen haben wir selbst geschrieben. Sie stammen nicht aus dem Lehrplan 21, passen Sie sie an Ihre Klasse an.</li>
+      <li>Am besten am Computer in <b>Chrome oder Edge</b> öffnen. Keine Installation, kein Konto.</li>
+      <li>Frei nutzbar für Schulen (CC BY-NC 4.0).</li>
+    </ul>
+  </div>
+  <footer>Entwickelt am Schulhaus Altstetterstrasse, Zürich · <a href="../">Alle Apps</a></footer>
+</main>
+<script>
+fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?m[1].replace(/^(Alpha|Beta)\s+/,'Version '):'';}).catch(()=>{document.getElementById('ver').textContent='';});
+</script>
+</body>
+</html>

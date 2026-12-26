@@ -12,7 +12,8 @@
     'AL-PDF': 'alpha',
     'AL-DAW': 'alpha',
     'DrAwL': 'alpha',
-    'AnimAL': 'alpha'
+    'AnimAL': 'alpha',
+    'AL-Raster': 'alpha'
   };
   var STUFEN = {
     alpha: ['Alpha', 'in Entwicklung', 'Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.'],
