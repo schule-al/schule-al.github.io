@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sitzplan-Generator – Sitzpläne für das Klassenzimmer</title>
+<meta name="description" content="Für Lehrpersonen: Klassenliste einlesen, Zimmer zeichnen und Sitzpläne erstellen, von Hand oder per Zufall mit Regeln. Läuft im Browser, ohne Installation. Entwickelt am Schulhaus Altstetterstrasse, Zürich.">
+<meta property="og:title" content="Sitzplan-Generator">
+<meta property="og:description" content="Klassenliste einlesen, Zimmer zeichnen, Kinder verteilen, drucken. Direkt im Browser.">
+<meta property="og:image" content="https://schule-al.github.io/bilder/sitzplan.jpg">
+<link rel="icon" href="docs/bilder/haus.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:400;font-display:swap;src:url(docs/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:700;font-display:swap;src:url(docs/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format("woff2")}
+:root{--bg:#F3F4F7;--ink:#1A1F36;--soft:#4A5170;--line:#DADDE6;--blue:#1F3FA8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible Next",system-ui,"Segoe UI",sans-serif}
+a{color:var(--blue)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+main{max-width:1120px;margin:0 auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:start}
+.haus{width:130px;height:auto;margin-top:6px}.haus .sl-a{fill:var(--blue)}.haus .sl-l{stroke:var(--ink)}.haus .sl-f{fill:var(--ink)}.haus .sl-w{stroke:var(--bg);stroke-width:1.2}
+h1{font-size:clamp(34px,5.4vw,54px);margin:0;line-height:1.05;color:var(--blue)}
+.lead{font-size:20px;color:var(--soft);margin:10px 0 16px;max-width:40em}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{text-decoration:none;font-weight:700;border-radius:10px;padding:13px 24px;border:2px solid var(--blue);background:#fff}
+a.btn.pri{background:var(--blue);color:#fff}a.btn:hover{background:#E8ECFA}a.btn.pri:hover{background:#18348F}
+.ver{font-size:15px;color:var(--soft);margin-top:10px;min-height:1.5em}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:30px 0 26px}
+.steps div{border-radius:12px;padding:14px 16px;font-weight:700;background:#E8ECFA}.steps span{display:block;font-size:16px;font-weight:400;color:var(--soft)}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}figure img{width:100%;height:auto;border-radius:6px;display:block}
+figcaption{font-size:16px;color:var(--soft);padding:8px 4px 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-top:20px}.card h2{font-size:23px;margin:0 0 6px}.card ul{margin:6px 0;padding-left:22px}.card li{margin:6px 0}
+footer{text-align:center;color:var(--soft);font-size:15px;margin-top:40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:14px}.haus{width:90px}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+</style>
+<script src="https://schule-al.github.io/status.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <svg class="haus" viewBox="0 0 220 215" aria-hidden="true"><g class="sl-a"><path d="M8 101H46V123H10Z"/><path d="M210 103L160 161L170 167L211 120Z"/><path d="M98 166H152L162 180H78L90 172Z"/><path d="M107 182a13 13 0 0 1 26 0Z"/></g><g class="sl-l" fill="none" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M75 20V31M75 31L57 77M75 31L90 75"/><path d="M45 87Q46 77 75 76Q103 77 104 89"/><path d="M47 87V183M101 90V166"/><path d="M90 75L131 28L208 97"/><path d="M16 145H46"/><path d="M78 180V206M162 180V197"/><path d="M107 206V182a13 13 0 0 1 26 0V206"/></g><g class="sl-f"><rect x="52" y="85" width="6" height="12" rx="1"/><rect x="66" y="84" width="9" height="12" rx="1"/><rect x="88" y="85" width="6" height="12" rx="1"/><rect x="52" y="111" width="6" height="14" rx="1"/><rect x="66" y="110" width="9" height="14" rx="1"/><rect x="88" y="111" width="6" height="14" rx="1"/><rect x="52" y="143" width="6" height="15" rx="1"/><rect x="66" y="142" width="9" height="15" rx="1"/><rect x="88" y="143" width="6" height="15" rx="1"/><path d="M116 80v-6a3.5 3.5 0 0 1 7 0v6z"/><path d="M137 80v-6a3.5 3.5 0 0 1 7 0v6z"/><path d="M103 104v-7a5 5 0 0 1 10 0v7z"/><path d="M125 104v-7a5 5 0 0 1 10 0v7z"/><path d="M148 104v-7a5 5 0 0 1 10 0v7z"/><rect x="103" y="118" width="10" height="13" rx="1"/><rect x="125" y="118" width="10" height="13" rx="1"/><rect x="148" y="118" width="10" height="13" rx="1"/><rect x="103" y="148" width="10" height="13" rx="1"/><rect x="125" y="148" width="10" height="13" rx="1"/><rect x="148" y="148" width="10" height="13" rx="1"/><rect x="62" y="185" width="10" height="9" rx="1"/></g><path class="sl-w" stroke-width="1.2" d="M108 118v13M130 118v13M153 118v13M108 148v13M130 148v13M153 148v13M70.5 84v12M70.5 110v14M70.5 142v15M103 124.5h10M125 124.5h10M148 124.5h10M103 154.5h10M125 154.5h10M148 154.5h10"/></svg>
+    <div>
+      <h1>Sitzplan-Generator</h1>
+      <p class="lead">Sie lesen Ihre Klassenliste ein, zeichnen das Zimmer und verteilen die Kinder von Hand oder per Zufall. Heraus kommt ein Sitzplan für den Beamer und zum Drucken.</p>
+      <div class="al-status-box" data-app="Sitzplan-Generator"><span class="al-status">Alpha · in Entwicklung</span><span>Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.</span></div>
+      <div class="btns">
+        <a class="btn pri" href="dist/Sitzplan-Generator.html">App öffnen</a>
+        <a class="btn" href="dist/Sitzplan-Generator.html" download>Herunterladen</a>
+      </div>
+      <div class="ver" id="ver"></div>
+    </div>
+  </div>
+  <div class="steps">
+    <div>1 · Klasse einlesen<span>Textdatei, Excel oder Namen einfügen</span></div>
+    <div>2 · Zimmer zeichnen<span>Tische, Wandtafel, Türen, Fenster</span></div>
+    <div>3 · Kinder verteilen<span>per Zufall mit Regeln oder von Hand</span></div>
+    <div>4 · Zeigen und drucken<span>Beamer, PDF, Tischkärtchen</span></div>
+  </div>
+  <div class="shots">
+    <figure><img src="docs/bilder/sitzplan.jpg" width="1600" height="900" alt="Sitzplan mit sechs farbigen Vierergruppen"><figcaption>Der fertige Plan. Die Namen im Bild sind erfunden.</figcaption></figure>
+    <figure><img src="docs/bilder/vorschlaege.jpg" width="1600" height="900" alt="Drei Sitzpläne nebeneinander" loading="lazy"><figcaption>Drei Vorschläge vergleichen und den besten nehmen</figcaption></figure>
+    <figure><img src="docs/bilder/zimmer.jpg" width="1600" height="900" alt="Ein Tisch wird verschoben, die Abstände stehen in Zentimetern daneben" loading="lazy"><figcaption>Tische verschieben: Sie rasten ein und zeigen die Abstände</figcaption></figure>
+    <figure><img src="docs/bilder/auslosung.jpg" width="1600" height="900" alt="Namen fliegen auf ihre Plätze" loading="lazy"><figcaption>Auslosung am Beamer: Die Namen landen einzeln auf ihren Plätzen</figcaption></figure>
+    <figure><img src="docs/bilder/aemtli.jpg" width="1600" height="900" alt="Liste der Ämtli neben dem Sitzplan" loading="lazy"><figcaption>Ämtli verteilen: Wer am wenigsten dran war, kommt zuerst</figcaption></figure>
+    <figure><img src="docs/bilder/drucken.jpg" width="1600" height="900" alt="Plan und Namensliste für die Stellvertretung, Tischkärtchen zum Falten" loading="lazy"><figcaption>Zum Drucken: Plan und Liste für die Stellvertretung, Tischkärtchen</figcaption></figure>
+  </div>
+  <div class="card">
+    <h2>Was die App beim Verteilen beachtet</h2>
+    <ul>
+      <li><b>Wer sitzt bei wem:</b> Zwei Kinder sollen nebeneinander sitzen oder eben nicht.</li>
+      <li><b>Wunschplatz:</b> vorne, hinten, am Fenster, nahe der Tür oder allein.</li>
+      <li><b>Abwechslung:</b> Speichern Sie fertige Pläne. Dann sucht die App neue Nachbarn und wechselt ab, wer vorne oder allein sitzt.</li>
+      <li><b>Fixe Plätze:</b> Fixierte Kinder bleiben sitzen, alle anderen werden neu verteilt.</li>
+      <li>Geht nicht alles auf, steht links neben dem Plan, welche Regel nicht erfüllt ist.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Namen der Kinder</h2>
+    <ul>
+      <li>Die Namen bleiben im Browser auf Ihrem Gerät. Die App schickt nichts ins Internet.</li>
+      <li>Sie sind <b>nicht mit einem Passwort geschützt</b>. Öffnen Sie die App darum nur in Ihrem eigenen Benutzerkonto, nicht auf einem Gerät, das andere mitbenutzen.</li>
+      <li>Das gilt auch für die Datei, die Sie unter «Mehr» speichern. Legen Sie sie dort ab, wo Sie sonst Klassenlisten aufbewahren.</li>
+      <li>Vornamen genügen. Nachnamen lassen sich ausblenden.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Gut zu wissen</h2>
+    <ul>
+      <li>Am besten in <b>Chrome oder Edge</b> am Computer. Es braucht keine Installation und kein Konto.</li>
+      <li>Speichern Sie ab und zu unter «Mehr» eine Datei. Damit arbeiten Sie auch auf einem anderen Computer weiter.</li>
+      <li>Sie können mehrere Klassen und mehrere Zimmer führen. Jede Klasse hat in jedem Zimmer ihren eigenen Plan.</li>
+      <li>Das Fragezeichen unten rechts erklärt jeden Knopf.</li>
+      <li>Drucken Sie bei den Tischkärtchen zuerst ein Blatt zur Probe.</li>
+      <li>Frei nutzbar für Schulen (CC BY-NC 4.0). Name und Logo des Schulhauses sind ausgenommen. Schrift: Atkinson Hyperlegible Next (SIL Open Font License).</li>
+    </ul>
+  </div>
+  <footer>Entwickelt am Schulhaus Altstetterstrasse, Zürich · <a href="../">Alle Apps</a></footer>
+</main>
+<script>
+fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?m[1].replace(/^(Alpha|Beta)\s+/,'Version '):'';}).catch(()=>{});
+</script>
+</body>
+</html>
