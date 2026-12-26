@@ -10,6 +10,11 @@
 - Auf der Übersicht: eine fette Zeile (`class="was"`, höchstens 8 Wörter), dann 2 bis 4 kurze Sätze. Keine Fachwörter wie Slicer, Export, Ebene, WebRTC, verschlüsselt mit AES.
 - Schweizer Rechtschreibung (ss), keine Emojis, Anrede «Sie».
 
+## Apps für Lehrpersonen
+- Apps, mit denen vor allem Lehrpersonen arbeiten (vorbereiten, planen, Rückmeldung geben), gehören in die Gruppe «Für Lehrpersonen» (`<section id="lehrpersonen">`), auch wenn sie zu einem Fach passen. In der Tabelle in `README.md` steht als Fach «Für Lehrpersonen».
+- Sie bekommen das blaue Kennzeichen: `<span class="who lp">Für Lehrpersonen</span>`.
+- Apps, die auch Kinder selbstständig benutzen, bleiben beim Fach und haben das normale `<span class="who">`, zum Beispiel «Ab 3. Klasse und für Lehrpersonen».
+
 ## Neue App hochladen
 1. Ordner `NAME/` mit `dist/NAME.html`, `index.html` (Infoseite, Vorlage: `DrAwL/index.html`), `CHANGELOG.md` (oberste Zeile `## Alpha 0.x – Datum`), `docs/bilder/`. Falls vorhanden auch `src/`, `tests/`, `build.py`.
 2. App in `status.js` eintragen.
