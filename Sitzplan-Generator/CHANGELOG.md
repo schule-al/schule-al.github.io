@@ -1,5 +1,31 @@
 # Änderungen
 
+## Alpha 0.3 – 26.12.2026
+Einfachere Bedienung.
+
+**Klasse**
+- **Startseite:** Bei mehreren Klassen zeigt die App beim Öffnen alle als Karten mit ihrem aktuellen Plan. Sie ist jederzeit über «Klassen» erreichbar.
+- **Klassenliste:** Pro Kind eine Zeile. Antippen öffnet Name, Wunschplatz, Regeln und «fehlt».
+- **Mehrere Kinder** markieren und zusammen ändern. Neue Kinder direkt eintippen.
+
+**Zimmer**
+- **Sechs fertige Zimmer** als Vorlage, neu auch ein Stuhlkreis.
+- **Tischreihe:** Tisch wählen und im Plan ziehen. Neue Tische bekommen gleich ihre Plätze (abschaltbar).
+- Drehen, Kopieren, Löschen und Farbe stehen direkt beim gewählten Objekt. Mit Stift und Finger sind die Griffe grösser.
+
+**Sitzplan**
+- Verletzte Regeln und Wünsche sind im Plan rot markiert.
+- Gespeicherte Pläne haben ein Vorschaubild. Seltener Gebrauchtes ist zugeklappt.
+
+**Zeigen, drucken, speichern**
+- **Druckvorschau** für Sitzplan, Stellvertretung und Tischkärtchen.
+- **Beamer:** Die Knöpfe blenden sich nach 3 Sekunden aus. «Ohne Möbel» lässt Regale, Pflanzen und Ähnliches weg.
+- Oben steht, ob alles gespeichert ist. Die App erinnert an die Sicherungskopie (einstellbar, normal nach zwei Wochen).
+- Passwort beim Eintippen anzeigen.
+
+**Behoben**
+- Ein im Katalog angeklicktes Möbel wurde beim Antippen im Plan manchmal doppelt aufgestellt.
+
 ## Alpha 0.2 – 26.12.2026
 Schutz der Namen, nach dem Vorbild von KPAL.
 

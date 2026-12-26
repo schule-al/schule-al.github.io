@@ -14,6 +14,70 @@ def entschluesseln(d, geheim, art):
     return json.loads(AESGCM(dek).decrypt(b(d["iv"]), b(d["ct"]), f"sitzplan-daten:{d['kid']}".encode()))
 
 
+async def bedienung(s, w):
+    pos = lambda x, y: s.evaluate("([x,y])=>{const g=document.querySelector('#svg>g').getScreenCTM();return [x*g.a+g.e,y*g.d+g.f]}", [x, y])
+    klasse = lambda d: next(c for c in d["classes"] if c["id"] == d["cur"]["c"])
+    raum = lambda d: next(r for r in d["rooms"] if r["id"] == d["cur"]["r"])
+    # Mehrere Kinder zugleich ändern
+    await s.click("[data-t=kl]")
+    await s.click("#msel")
+    for i in (0, 1, 2):
+        await s.click(f"#kids button >> nth={i}")
+    await s.click("[data-m=front]")
+    await s.click("[data-m=apart]")
+    k = klasse(await w())
+    assert [x["wish"] for x in k["kids"][:3]] == [["front"]] * 3 and len(k["rules"]) == 3
+    await s.click("#msel")
+    # Ein Kind bearbeiten und eines eintippen
+    await s.click("#kids button >> nth=0")
+    await s.fill("#kf", "Neu")
+    await s.click("[data-w=back]")
+    await s.click("#dkid .main")
+    await s.fill("#newkid", "Zoe Probe")
+    await s.press("#newkid", "Enter")
+    k = klasse(await w())
+    assert k["kids"][0]["first"] == "Neu" and k["kids"][0]["wish"] == ["back"]
+    assert (k["kids"][-1]["first"], k["kids"][-1]["last"]) == ("Zoe", "Probe")
+    await s.click("#undo")
+    # Jede Vorlage lässt sich übernehmen
+    await s.click("[data-t=zi]")
+    for i in range(6):
+        await s.click("#tpl")
+        await s.click(f"#tpls button >> nth={i}")
+        r = raum(await w())
+        assert sum(x["type"] == "seat" for x in r["items"]) == (8 if i == 5 else 12), i
+    # Tischreihe aufziehen: 4 Tische mit 8 Plätzen
+    await s.click("[data-o=masse] summary")
+    await s.click("#clear")
+    # Antippen im Katalog und im Plan stellt genau ein Möbel auf
+    await s.click("[data-arm=desk]")
+    await s.mouse.click(*await pos(300, 400))
+    assert len(raum(await w())["items"]) == 1
+    await s.click("#undo")
+    a, b = await pos(80, 200), await pos(80 + 130 * 3 - 10, 210)
+    await s.click("[data-arm=t2]")
+    await s.mouse.move(*a)
+    await s.mouse.down()
+    await s.mouse.move(*b, steps=5)
+    await s.mouse.up()
+    r = raum(await w())
+    assert [x["type"] for x in r["items"]].count("t2") == 4 and [x["type"] for x in r["items"]].count("seat") == 8
+    # Werkzeuge beim Objekt
+    assert await s.is_visible("#bar.near [data-b=rot]")
+    await s.click("#bar [data-b=del]")
+    assert not raum(await w())["items"]
+    await s.click("#undo")
+    await s.click("#undo")
+    # Beamer: Knöpfe blenden sich aus
+    await s.click("#show")
+    await s.click("[data-s=lean]")
+    await s.wait_for_selector("body.idle", timeout=5000, state="attached")
+    await s.mouse.move(300, 300)
+    assert await s.locator("body.idle").count() == 0
+    await s.click("[data-s=end]")
+    assert await s.inner_text("#saved") == "Gespeichert"
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome", args=["--no-sandbox"])
@@ -128,7 +192,7 @@ async def main():
         await s2.click("#frep", timeout=20000)
         await s2.select_option("#selc", index=0)
         await s2.click("[data-t=kl]")
-        assert await s2.input_value("#kids input") != ""
+        assert "Kind3" in await s2.inner_text("#kids")
         await s2.wait_for_timeout(200)
         assert "Kind3" not in await s2.evaluate("JSON.stringify(localStorage)")
         # Automatisch sperren (Uhr vorstellen)
@@ -153,14 +217,35 @@ async def main():
         await s4.reload()
         await s4.wait_for_selector("#p1")
         await s4.click("#pno")
+        await s4.click(".cm")
         await s4.click("[data-t=kl]")
         assert await s4.is_visible("#protb") and "Kind3" in await s4.evaluate("localStorage['sitzplan-v2']")
+        # Erinnerung nach 20 Tagen ohne Sicherungskopie
+        assert await s.is_hidden("#rem")
+        await s.wait_for_timeout(200)
+        await s.evaluate("""() => { const v = JSON.parse(localStorage['sitzplan-ansicht']); v.bak = Date.now() - 20 * 864e5; v.dirty = true; localStorage['sitzplan-ansicht'] = JSON.stringify(v) }""")
+        await s.reload()
+        await s.fill("#uin", PW)
+        await s.check("[data-eye=uin]")
+        assert await s.get_attribute("#uin", "type") == "text"
+        await s.click("#ugo")
+        await s.wait_for_selector("#rem", timeout=20000)
+        assert "20 Tage" in await s.inner_text("#remt")
+        async with s.expect_download() as dl:
+            await s.click("#remy")
+        await s.wait_for_selector("#rem", state="hidden")
+        # Startseite mit beiden Klassen, eine öffnen
+        await s.click(".cm")
+        await s.wait_for_selector("#home", state="hidden")
+        await bedienung(s, w)
         # PDF
         await s.select_option("#selc", index=0)
-        for knopf in ("#epdf", "#esub", "#ecards"):
+        for art, seiten in (("plan", 1), ("sub", 2), ("cards", 6)):
             await s.click("#export")
+            await s.click(f"[data-e={art}]")
+            assert await s.locator("#epre svg").count() == seiten, "Vorschau " + art
             async with s.expect_download(timeout=60000) as dl:
-                await s.click(knopf)
+                await s.click("#epdf")
             assert (await (await dl.value).path()).read_bytes()[:5] == b"%PDF-"
         assert not fehler, fehler
         print("Alles in Ordnung")

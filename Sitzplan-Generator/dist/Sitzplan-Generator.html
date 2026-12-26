@@ -40,13 +40,15 @@ header{background:var(--sheet);border-bottom:var(--bw) solid var(--line);display
 header h1{font-size:22px;line-height:1.1;margin:0 10px 0 0;font-weight:700;color:var(--pass)}
 header select{width:auto;max-width:210px;font-weight:600}
 header .sp{flex:1}
+#saved{font-size:14px;color:var(--soft);white-space:nowrap}#saved:not(:empty)::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:6px}#saved.bad{color:var(--red);font-weight:700}#saved.bad::before{background:var(--red)}
+body.home main,body.home #undo,body.home #redo,body.home #show,body.home #export,body.home header select{display:none}
 header .ic{padding:6px 9px}header .ic svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:820px){header{padding:6px 10px;gap:6px}#logo{height:28px}header h1{font-size:18px;margin:0}header .sp{flex:1 0 20px}header select{flex:1 1 40%;order:2;max-width:none}header .t{order:3;flex:1 1 auto;padding:5px 8px}}
+@media(max-width:820px){header{padding:6px 10px;gap:6px}#logo{height:28px}header h1{font-size:18px;margin:0}header .sp{flex:1 0 100%;height:0;order:1;margin-bottom:-6px}#saved:not(.bad){font-size:0}#saved::before{margin:0 6px!important}#logo+h1{flex:1 1 0;white-space:nowrap}header select{flex:1 1 40%;order:2;max-width:none}header .t{order:3;flex:1 1 auto;padding:5px 8px}}
 </style>
 <header>
 <span id="logo"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 215"><g class="sl-a"><path d="M8 101H46V123H10Z"/><path d="M210 103L160 161L170 167L211 120Z"/><path d="M98 166H152L162 180H78L90 172Z"/><path d="M107 182a13 13 0 0 1 26 0Z"/></g><g class="sl-l" fill="none" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M75 20V31M75 31L57 77M75 31L90 75"/><path d="M45 87Q46 77 75 76Q103 77 104 89"/><path d="M47 87V183M101 90V166"/><path d="M90 75L131 28L208 97"/><path d="M16 145H46"/><path d="M78 180V206M162 180V197"/><path d="M107 206V182a13 13 0 0 1 26 0V206"/></g><g class="sl-f"><rect x="52" y="85" width="6" height="12" rx="1"/><rect x="66" y="84" width="9" height="12" rx="1"/><rect x="88" y="85" width="6" height="12" rx="1"/><rect x="52" y="111" width="6" height="14" rx="1"/><rect x="66" y="110" width="9" height="14" rx="1"/><rect x="88" y="111" width="6" height="14" rx="1"/><rect x="52" y="143" width="6" height="15" rx="1"/><rect x="66" y="142" width="9" height="15" rx="1"/><rect x="88" y="143" width="6" height="15" rx="1"/><path d="M116 80v-6a3.5 3.5 0 0 1 7 0v6z"/><path d="M137 80v-6a3.5 3.5 0 0 1 7 0v6z"/><path d="M103 104v-7a5 5 0 0 1 10 0v7z"/><path d="M125 104v-7a5 5 0 0 1 10 0v7z"/><path d="M148 104v-7a5 5 0 0 1 10 0v7z"/><rect x="103" y="118" width="10" height="13" rx="1"/><rect x="125" y="118" width="10" height="13" rx="1"/><rect x="148" y="118" width="10" height="13" rx="1"/><rect x="103" y="148" width="10" height="13" rx="1"/><rect x="125" y="148" width="10" height="13" rx="1"/><rect x="148" y="148" width="10" height="13" rx="1"/><rect x="62" y="185" width="10" height="9" rx="1"/></g><path class="sl-w" stroke-width="1.2" d="M108 118v13M130 118v13M153 118v13M108 148v13M130 148v13M153 148v13M70.5 84v12M70.5 110v14M70.5 142v15M103 124.5h10M125 124.5h10M148 124.5h10M103 154.5h10M125 154.5h10M148 154.5h10"/></svg></span><h1>Sitzplan-Generator</h1>
-<select id="selc" aria-label="Klasse wählen"></select><select id="selr" aria-label="Zimmer wählen"></select>
-<span class="sp"></span>
+<button id="homeb" class="t">Klassen</button><select id="selc" aria-label="Klasse wählen"></select><select id="selr" aria-label="Zimmer wählen"></select>
+<span class="sp"></span><span id="saved" role="status"></span>
 <button class="ic" id="lockb" hidden aria-label="Jetzt sperren" title="Jetzt sperren"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
 <button class="ic" id="undo" aria-label="Rückgängig" title="Rückgängig (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button>
 <button class="ic" id="redo" aria-label="Wiederholen" title="Wiederholen (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 6 5 5-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg></button>
@@ -78,30 +80,34 @@ body.helpon,body.helpon *{cursor:help!important}.helpt{outline:3px dashed var(--
 <nav id="tabs"><button data-t="kl">Klasse</button><button data-t="zi">Zimmer</button><button data-t="pl">Sitzplan</button><button data-t="am">Ämtli</button></nav>
 
 <style>
-#kids{display:grid;gap:4px;margin-top:8px}
-#kids>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) 32px 74px auto 30px;gap:3px}
-#kids.nl>div{grid-template-columns:minmax(0,1fr) 32px 74px auto 30px}#kids.nl [data-f=last]{display:none}
-#kids input{padding:4px 7px;min-height:36px;font-size:15px}
-#kids button{min-height:36px;padding:2px 6px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#kids .x,.rule .x,.plan .x{padding:0;border-color:transparent;font-size:20px;font-weight:400;color:var(--soft)}
+#kids{display:grid;margin-top:8px}
+#kids button{display:flex;align-items:center;gap:10px;min-height:46px;padding:5px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:400;text-align:left}#kids button:hover{background:var(--wash);color:var(--ink)}
+#kids .nm{flex:1 1 auto;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:80px}#kids .aw .nm{color:var(--soft);text-decoration:line-through}
+.bs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.bd{font-size:13px;line-height:1.3;background:var(--wash);border-radius:999px;padding:2px 9px}.bd.rd{background:var(--redw);color:var(--red);font-weight:600}.bd.gd{background:none;color:var(--soft);padding:2px}
+.ch{width:9px;height:9px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-right:5px}
+.ck{width:22px;height:22px;border:2px solid var(--soft);border-radius:4px;flex:none;display:grid;place-items:center}[aria-checked=true] .ck{background:var(--pass);border-color:var(--pass)}[aria-checked=true] .ck::after{content:"";width:6px;height:11px;border:solid var(--passi);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+#kids [aria-checked=true]{background:var(--wash)}
+#mbar{position:sticky;bottom:-16px;background:var(--sheet);border:2px solid var(--pass);border-radius:8px;padding:10px;display:grid;gap:8px;margin-top:10px;box-shadow:var(--shadow)}
+.rule .x,.plan .x{padding:0;border-color:transparent;font-size:20px;font-weight:400;color:var(--soft)}
 .rule{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;border-top:1px solid var(--line)}
 </style>
 <section class="tab" id="kl">
 <div>
 <h2 id="kcount">Klasse</h2>
 <p class="soft" id="sample" style="margin-bottom:10px">Beispielklasse mit erfundenen Namen. Beim Import wird sie ersetzt.</p>
-<div class="row"><button class="main g" id="imp">Liste importieren</button><button class="g" id="addkid">Kind hinzufügen</button></div>
+<div class="row"><button class="main g" id="imp">Liste importieren</button><button class="g" id="msel" aria-pressed="false">Mehrere auswählen</button></div>
 <label class="opt" style="margin-top:8px"><input type="checkbox" id="ol"><span>Mit Nachnamen</span></label>
 <div id="kids"></div>
-<p class="soft" style="margin-top:10px">«Wunsch»: vorne, hinten, am Fenster, nahe der Tür oder allein. Die Namen bleiben auf Ihrem Gerät.</p>
+<div id="mbar" hidden></div>
+<div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="newkid" class="g" placeholder="Name eintippen, Enter" aria-label="Name des neuen Kindes" autocomplete="off"><button id="addkid">Hinzufügen</button></div>
+<p class="soft" style="margin-top:10px">Ein Kind antippen: Wunschplatz, Regeln, fehlt. Die Namen bleiben auf Ihrem Gerät.</p>
 <div id="prot" hidden><p>Die Namen sind noch nicht geschützt.</p><button class="main" id="protb">Passwort setzen</button></div>
 </div>
-<div>
-<h2>Wer sitzt bei wem?</h2>
+<details class="sec" data-o="regeln" open><summary>Wer sitzt bei wem? <span id="rcount" class="nr"></span></summary>
 <div class="row"><select class="g" id="ra" aria-label="Erstes Kind"></select><select class="g" id="rb" aria-label="Zweites Kind"></select></div>
 <div class="row" style="margin-top:8px"><button class="g" id="rapart">Nicht nebeneinander</button><button class="g" id="rnear">Nebeneinander</button></div>
 <div id="rules" style="margin-top:10px"></div>
-</div>
+</details>
 </section>
 
 <style>
@@ -113,63 +119,59 @@ label.f{display:grid;font-size:14px;color:var(--soft);gap:2px;flex:1 1 80px}labe
 #props{background:var(--paper);border:var(--bw) solid var(--line);border-radius:8px;padding:12px;display:grid;gap:10px}
 </style>
 <section class="tab" id="zi">
+<div class="row"><button class="g" id="tpl">Fertiges Zimmer wählen</button></div>
 <div id="props" hidden></div>
-<div>
-<h2>Farbiger Platz</h2>
+<details class="sec" data-o="platz" open><summary>Farbiger Platz</summary>
 <div class="row"><button class="g" data-arm="seat">Platz einzeichnen</button><button class="g" id="fillseats">Auf alle Tische</button></div>
 <div class="dots" id="pen" style="margin-top:10px" role="group" aria-label="Farbe für neue Plätze"></div>
-</div>
-<div>
-<h2>Tische automatisch aufstellen</h2>
-<div class="row"><select class="g" id="lay" aria-label="Anordnung"><option value="rows">Zweierreihen</option><option value="group">Vierergruppen</option><option value="u">Hufeisen</option><option value="single">Einzeltische (Prüfung)</option></select><label class="f" style="flex:0 1 76px"><input id="layn" type="number" min="1" max="60" aria-label="Anzahl Plätze"></label><button id="dolay">Aufstellen</button></div>
+</details>
+<details class="sec" data-o="auto" open><summary>Tische automatisch aufstellen</summary>
+<div class="row"><select class="g" id="lay" aria-label="Anordnung"><option value="rows">Zweierreihen</option><option value="group">Vierergruppen</option><option value="u">Hufeisen</option><option value="circle">Stuhlkreis</option><option value="single">Einzeltische (Prüfung)</option></select><label class="f" style="flex:0 1 76px"><input id="layn" type="number" min="1" max="60" aria-label="Anzahl Plätze"></label><button id="dolay">Aufstellen</button></div>
 <p class="soft" style="margin-top:6px">Ersetzt Tische und Plätze. Wände und übrige Möbel bleiben.</p>
-</div>
-<div><h2>Tische</h2><div class="cat" data-c="t"></div></div>
-<div><h2>Wand, Tür, Fenster</h2><div class="cat" data-c="w"></div></div>
-<div><h2>Möbel</h2><div class="cat" data-c="m"></div></div>
-<div>
-<h2>Zimmer</h2>
+</details>
+<details class="sec" data-o="tische" open><summary>Tische</summary><div class="cat" data-c="t"></div><label class="opt" style="margin-top:6px"><input type="checkbox" id="ots"><span>Neue Tische mit Plätzen</span></label></details>
+<details class="sec" data-o="wand"><summary>Wand, Tür, Fenster</summary><div class="cat" data-c="w"></div></details>
+<details class="sec" data-o="moebel"><summary>Möbel</summary><div class="cat" data-c="m"></div></details>
+<details class="sec" data-o="masse"><summary>Grösse und Form des Zimmers</summary>
 <div class="row"><label class="f">Breite (m)<input id="rw" type="number" step="0.1" min="2" max="30"></label><label class="f">Tiefe (m)<input id="rh" type="number" step="0.1" min="2" max="30"></label></div>
 <div class="row" style="margin-top:8px"><button class="g" id="shape" aria-pressed="false">Ecken verschieben</button><button class="g" id="clear">Zimmer leeren</button></div>
-</div>
+</details>
 </section>
 
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:36px;padding:3px 11px;touch-action:none;border-radius:999px}
 #warn{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--greenw)}#warn.bad{background:var(--redw)}#warn.no{background:var(--paper)}
-.plan{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:4px;align-items:center;border-top:1px solid var(--line);padding:4px 0}.plan .x{border:0}
+#plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}#plans>p{grid-column:1/-1}.plan{position:relative;display:grid}.plan>button:first-child{display:grid;gap:1px;text-align:left;padding:7px;align-content:start;overflow-wrap:anywhere;line-height:1.25}.plan svg{width:100%;display:block;margin-bottom:4px;pointer-events:none}.plan .x{position:absolute;right:3px;top:3px;width:34px;min-height:34px;border:0;background:var(--sheet)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.seg button{border-radius:0;padding:4px 2px;font-size:15px;margin-left:-1px}
 #fair td,#fair th{text-align:left;padding:3px 8px 3px 0;font-size:14px;border-bottom:1px solid var(--line)}#fair table{border-collapse:collapse;width:100%;margin-top:6px}
 summary{cursor:pointer;font-weight:600;padding:6px 0}
+.sec{border-top:var(--bw) solid var(--line);padding-top:6px;margin-bottom:-8px}.sec>summary{font-size:17px;font-weight:700;padding:8px 0;min-height:40px}.sec[open]>summary{margin-bottom:6px}.nr:not(:empty){font-size:14px;background:var(--wash);border-radius:999px;padding:1px 9px;margin-left:4px}
 </style>
 <section class="tab" id="pl">
 <div>
-<h2>Verteilen</h2>
 <button class="main" id="mix" style="width:100%;min-height:52px;font-size:18px">Zufällig verteilen</button>
 <button id="three" style="width:100%;margin-top:8px">Drei Vorschläge vergleichen</button>
-<div style="margin-top:8px">
+</div>
+<p id="warn" role="status"></p>
+<div><h2 id="ucount">Noch ohne Platz</h2><div class="chips" id="chips"></div></div>
+<details class="sec" data-o="art"><summary>Wie verteilt wird</summary>
 <label class="opt" id="ogl"><input type="checkbox" id="og"><span>Mädchen und Knaben mischen</span></label>
 <label class="opt"><input type="checkbox" id="oh"><span>Neue Nachbarn suchen</span></label>
 <label class="opt"><input type="checkbox" id="of"><span>Fair abwechseln: vorne und allein sitzen</span></label>
 <label class="opt"><input type="checkbox" id="oe"><span>Nur leere Plätze füllen</span></label>
-</div>
 <div class="row" style="margin-top:6px"><button class="g" id="abc">Alphabetisch</button><button class="g" id="shift">Eins weiterrücken</button><button class="g" id="empty">Alle Plätze leeren</button></div>
-</div>
-<p id="warn" role="status"></p>
-<div><h2 id="ucount">Noch ohne Platz</h2><div class="chips" id="chips"></div></div>
-<div>
-<h2>Gespeicherte Pläne</h2>
+</details>
+<details class="sec" data-o="plaene" open><summary>Gespeicherte Pläne <span id="pcount" class="nr"></span></summary>
 <div class="row" style="margin-bottom:8px"><input class="g" id="pname" placeholder="Name, z. B. Januar" aria-label="Name des Plans"><button id="psave">Speichern</button></div>
 <div id="plans"></div>
 <details id="fair"></details>
-</div>
-<div>
-<h2>Anzeige</h2>
+</details>
+<details class="sec" data-o="aussehen"><summary>Namen und Farben</summary>
 <p class="soft" style="margin-bottom:4px">Grösse der Namen</p>
 <div class="seg" id="nsize"><button data-n="0">Klein</button><button data-n="1">Mittel</button><button data-n="2">Gross</button><button data-n="3">Sehr gross</button></div>
 <label class="opt" style="margin-top:6px"><input type="checkbox" id="ol2"><span>Mit Nachnamen</span></label>
 <div class="row" style="margin-top:6px"><button class="g" id="coltable">Farbe pro Tischgruppe</button><button class="g" id="colone">Alle gleich</button></div>
-</div>
+</details>
 </section>
 
 <style>
@@ -199,19 +201,33 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 #menu .l{overflow:auto;display:grid;align-content:start}#menu .l button{border:0;text-align:left;font-weight:400;display:flex;justify-content:space-between;gap:8px;min-height:38px}#menu .l button:hover{background:var(--wash)}
 #menu .row button{padding:4px 10px;flex:1 1 auto;font-size:15px}#menu .dots{gap:4px}#menu .dots button{width:26px;min-height:26px}
 body.show{grid-template-rows:minmax(0,1fr)}body.show header,body.show aside,body.show #help{display:none}body.show main{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#bar.near{bottom:auto;transform:none;flex-wrap:wrap;justify-content:center;max-width:min(400px,calc(100% - 16px));overflow:visible;z-index:3}#bar.near .dots{padding:2px 4px;gap:5px;flex-basis:100%;justify-content:center}#bar.near .dots button{width:28px;min-height:28px;padding:0;border:2px solid #0005}
+.coarse #bar button,.coarse .zoom button{min-height:46px}.coarse #bar.near .dots button{width:36px;min-height:36px}
+#bar,.zoom{transition:opacity .4s}body.show.idle #bar,body.show.idle .zoom{opacity:0;pointer-events:none}body.show.idle{cursor:none}
+@media(max-width:820px){#bar.near .dots{display:none}}
+body.show #rem,body.home #rem{bottom:16px}body.show #rem{display:none}
+#rem{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;background:var(--sheet);border:2px solid var(--pass);border-radius:8px;box-shadow:var(--shadow);padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:max-content;max-width:min(720px,calc(100% - 20px))}#rem p{flex:1 1 240px}
 body.show #hint{font-size:clamp(28px,4vw,60px);font-weight:700;line-height:1.1;padding:10px 20px;top:12px;bottom:auto}
 </style>
 <div id="menu" hidden></div>
 <div id="toast" role="status" hidden></div>
 </div>
 </main>
+<style>
+#home{overflow:auto;padding:28px max(16px,4vw)}#home>div{max-width:1240px;margin:0 auto}#home h2{font-size:28px;margin:0}
+#hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:20px}
+.card{display:grid;gap:8px;align-content:start}.cm{display:grid;gap:3px;padding:12px;text-align:left;align-content:start;font-weight:400;border-radius:8px}.cm:hover{color:var(--ink);background:var(--wash)}.cm b{font-size:20px}.cm svg{width:100%;aspect-ratio:5/4;display:block;margin-bottom:6px;pointer-events:none}
+.cm.new{height:100%;min-height:200px;place-content:center;justify-items:center;border-style:dashed;border-width:2px;background:none}.plus{font-size:44px;line-height:1;color:var(--pass)}
+</style>
+<section id="home" hidden><div><div class="row"><h2 style="flex:1">Ihre Klassen</h2><button id="hman">Klassen und Zimmer verwalten</button></div><div id="hcards"></div></div></section>
+<div id="rem" role="status" hidden><p id="remt"></p><button class="main" id="remy">Jetzt speichern</button><button id="remn">Später</button></div>
 <div id="bubble" hidden></div>
 <style>
 dialog{border:var(--bw) solid var(--line);border-radius:8px;padding:20px;width:min(620px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--sheet);color:var(--ink);box-shadow:var(--shadow)}
 dialog::backdrop{background:#0008}dialog form{display:grid;gap:14px}dialog h2{margin:0;font-size:21px}dialog h3{font-size:16px;margin:0 0 6px}
 #prev{overflow:auto;max-height:210px;border:1px solid var(--line);border-radius:4px}#prev table{border-collapse:collapse;font-size:14px;width:100%}#prev td,#prev th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;min-width:110px}#prev select{min-height:36px;font-size:14px;padding:2px 6px}
-#d3{width:min(1240px,calc(100vw - 24px))}#props3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
-#props3 button{padding:10px;display:grid;gap:8px;text-align:left;align-content:start;font-weight:400}#props3 button:hover{color:var(--ink);background:var(--wash)}#props3 svg{width:100%;display:block;pointer-events:none}#props3 b{font-size:17px}#props3 .bad{color:var(--red)}
+#d3{width:min(1240px,calc(100vw - 24px))}#props3,#tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+#props3 button,#tpls button{padding:10px;display:grid;gap:8px;text-align:left;align-content:start;font-weight:400}#props3 button:hover,#tpls button:hover{color:var(--ink);background:var(--wash)}#props3 svg,#tpls svg{width:100%;display:block;pointer-events:none}#props3 b,#tpls b{font-size:17px}#props3 .bad{color:var(--red)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .two>button{text-align:left;padding:12px;display:grid;gap:2px;align-content:start}.two small{font-weight:400;font-size:14px;color:var(--soft)}
 .man{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:6px;margin-bottom:6px}.man .x{padding:0;font-size:20px;font-weight:400}
@@ -227,19 +243,30 @@ dialog::backdrop{background:#0008}dialog form{display:grid;gap:14px}dialog h2{ma
 <label class="opt" id="ill"><input type="checkbox" id="il"><span>Nachnamen anzeigen (später jederzeit umschaltbar)</span></label>
 <div class="row"><button type="button" class="main g" id="irep" disabled>Klasse ersetzen</button><button type="button" class="g" id="iadd" disabled>Dazunehmen</button><button class="g">Abbrechen</button></div>
 </form></dialog>
+<style>
+#dexp{width:min(1080px,calc(100vw - 24px))}.exp{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}.eo{display:grid;gap:12px;align-content:start}
+#epre{background:var(--paper);border:var(--bw) solid var(--line);border-radius:8px;padding:14px;height:min(56vh,560px);overflow:auto;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-content:flex-start}#epre svg{width:min(100%,350px);height:auto;flex:none;box-shadow:0 1px 6px #0004}#epre svg.q{width:100%}
+@media(max-width:760px){.exp{grid-template-columns:minmax(0,1fr)}#epre{height:38vh}#ekind button{font-size:14px}}
+</style>
 <dialog id="dexp"><form method="dialog">
 <h2>Drucken und speichern</h2>
-<div class="row"><label class="f" style="flex:2 1 220px">Titel<input id="etitle"></label><label class="f" style="flex:1 1 180px">Namen<select id="enames"><option value="f">Nur Vorname</option><option value="fl">Vorname und Nachname</option></select></label></div>
-<div class="two"><button type="button" class="main" id="epdf">Sitzplan als PDF<small style="color:inherit">A4, wie auf dem Bildschirm</small></button><button type="button" id="epng">Sitzplan als Bild<small>PNG, zum Einfügen</small></button></div>
-<div><h3>Plan für die Stellvertretung</h3><p class="soft">Zwei Seiten: das Zimmer vom Lehrerpult aus gesehen und eine Namensliste mit Ämtli.</p>
-<textarea id="enote" rows="3" style="margin:8px 0" placeholder="Hinweise, z. B. Znünipause 10.05 Uhr, Turnsachen sind im Schrank" aria-label="Hinweise für die Stellvertretung"></textarea><button type="button" id="esub">Stellvertretungsplan als PDF</button></div>
-<div><h3>Tischkärtchen zum Falten</h3><div class="row"><select id="ecard" class="g" aria-label="Grösse"><option value="2">Gross, 2 pro Blatt</option><option value="4">Klein, 4 pro Blatt</option></select><button type="button" class="g" id="ecards">Tischkärtchen als PDF</button></div></div>
-<button>Schliessen</button>
+<div class="seg" id="ekind"><button type="button" data-e="plan">Sitzplan</button><button type="button" data-e="sub">Stellvertretung</button><button type="button" data-e="cards">Tischkärtchen</button></div>
+<div class="exp"><div class="eo">
+<label class="f" data-for="plan sub">Titel<input id="etitle"></label>
+<label class="f">Namen<select id="enames"><option value="f">Nur Vorname</option><option value="fl">Vorname und Nachname</option></select></label>
+<label class="f" data-for="sub">Hinweise<textarea id="enote" rows="5" placeholder="z. B. Znünipause 10.05 Uhr, Turnsachen sind im Schrank"></textarea></label>
+<label class="f" data-for="cards">Grösse<select id="ecard"><option value="2">Gross, 2 pro Blatt</option><option value="4">Klein, 4 pro Blatt</option></select></label>
+<p class="soft" data-for="plan">So wie auf dem Bildschirm. Mit «Sicht drehen» im Plan kehren Sie die Ansicht um.</p>
+<p class="soft" data-for="sub">Das Zimmer vom Lehrerpult aus gesehen und eine Namensliste mit Ämtli.</p>
+<p class="soft" data-for="cards">An der ausgezogenen Linie schneiden, an der gestrichelten falten.</p>
+<p class="soft" id="einfo"></p>
+</div><div id="epre" tabindex="0" aria-label="Vorschau"></div></div>
+<div class="row"><button type="button" class="main g" id="epdf">Als PDF speichern</button><button type="button" class="g" id="epng" data-for="plan">Als Bild speichern</button><button class="g">Schliessen</button></div>
 </form></dialog>
 <dialog id="dmore"><form method="dialog">
-<h2>Mehr</h2><p class="soft">Sitzplan-Generator, Version 0.2</p>
-<div><h3>Datei</h3><p class="soft" style="margin-bottom:8px">Enthält alle Klassen, Zimmer, Pläne und Ämtli. Für einen anderen Computer oder als Sicherungskopie.</p>
-<div class="row"><button type="button" class="g" id="fsave">Als Datei speichern</button><button type="button" class="g" id="fopen">Datei öffnen</button></div>
+<h2>Mehr</h2><p class="soft">Sitzplan-Generator, Version 0.3</p>
+<div><h3>Datei</h3><p class="soft" style="margin-bottom:8px">Enthält alle Klassen, Zimmer, Pläne und Ämtli. Für einen anderen Computer oder als Sicherungskopie. <span id="bakt"></span></p>
+<div class="row"><button type="button" class="g" id="fsave">Als Datei speichern</button><button type="button" class="g" id="fopen">Datei öffnen</button></div><label class="f" style="margin-top:8px">An die Sicherungskopie erinnern<select id="vbak"><option value="7">nach einer Woche</option><option value="14">nach zwei Wochen</option><option value="30">nach einem Monat</option><option value="0">nie</option></select></label>
 <div id="fask" hidden style="margin-top:10px"><p id="fmsg" style="margin-bottom:8px"></p><div class="row"><button type="button" class="g" id="fadd">Dazunehmen</button><button type="button" class="g" id="frep">Alles hier ersetzen</button></div></div>
 <input type="file" id="ffile" accept=".json" hidden></div>
 <div><h3>Schutz der Namen</h3><p class="soft" id="mst" style="margin-bottom:8px"></p><div class="row"><button type="button" class="g" id="mpw">Passwort ändern</button><button type="button" class="g" id="mnf">Neuer Notfallschlüssel</button><button type="button" class="g" id="mlock">Jetzt sperren</button></div><label class="f" id="vlockl" style="margin-top:8px">Automatisch sperren nach<select id="vlock"><option value="5">5 Minuten ohne Eingabe</option><option value="10">10 Minuten ohne Eingabe</option><option value="15">15 Minuten ohne Eingabe</option><option value="30">30 Minuten ohne Eingabe</option><option value="60">60 Minuten ohne Eingabe</option></select></label></div>
@@ -268,7 +295,8 @@ dialog::backdrop{background:#0008}dialog form{display:grid;gap:14px}dialog h2{ma
 <div id="props3"></div>
 <div class="row"><button type="button" class="g" id="again3">Drei neue Vorschläge</button><button class="g">Abbrechen</button></div>
 </form></dialog>
-<dialog id="dkid" style="width:min(420px,calc(100vw - 24px))"><form method="dialog"><h2 id="kname"></h2><div id="kwish"></div><button class="main">Fertig</button></form></dialog>
+<dialog id="dkid" style="width:min(480px,calc(100vw - 24px))"><form method="dialog"><h2 id="kname"></h2><div id="kbody" style="display:grid;gap:14px"></div><div class="row"><button class="main g">Fertig</button><button type="button" class="g" id="knext">Nächstes Kind</button><button type="button" id="kdel">Entfernen</button></div></form></dialog>
+<dialog id="dtpl" style="width:min(1000px,calc(100vw - 24px))"><form method="dialog"><h2>Fertiges Zimmer wählen</h2><p class="soft">Ersetzt das jetzige Zimmer. Die Kinder bleiben in ihrer Reihenfolge, und alles lässt sich danach anpassen.</p><div id="tpls"></div><button>Abbrechen</button></form></dialog>
 <dialog id="dwiz"><form method="dialog"><div class="steps" id="wst"><i></i><i></i><i></i></div><div id="wbody" style="display:grid;gap:14px"></div></form></dialog>
 
 <script>
@@ -311,7 +339,7 @@ free:{c:'m',n:'Eigenes Möbel',w:100,h:60,l:'Möbel'}};
 const isT=i=>!!C[i.type].s;
 
 /* ---------- Zustand ---------- */
-let S=null,W={v:2,cur:{},classes:[],rooms:[],at:{}},fly=null,gl=null,tab='pl',sel=new Set,arm=null,pen=COL[0],shape=false,flip=false,V={x:0,y:0,z:1},undo=[],redo=[],last='',pick=null,ghost=null,mq=null,drop=null,glow=null,cover=null,showing=false,clip=null,stampT=null;
+let S=null,W={v:2,cur:{},classes:[],rooms:[],at:{}},fly=null,gl=null,ghosts=null,tab='pl',sel=new Set,arm=null,pen=COL[0],shape=false,flip=false,V={x:0,y:0,z:1},undo=[],redo=[],last='',pick=null,ghost=null,mq=null,drop=null,glow=null,cover=null,showing=false,clip=null,stampT=null;
 const KEY='sitzplan-v2';
 const mk=(type,x,y,o={})=>({id:uid(),type,x,y,w:C[type].w,h:C[type].h,r:0,...(C[type].l?{label:C[type].l}:{}),...o});
 const seat=(x,y,r=0,c=pen)=>mk('seat',x,y,{r,color:c,kid:null,lock:false,off:false});
@@ -351,9 +379,10 @@ function layout(kind,n){
     for(let i=0;i<bn&&l>0;i++){two(cx-(bn-1)*65+i*130,bot,0,l);l-=2}
     for(let y=bot-170;l>0;y-=135){const m=Math.min(Math.ceil(l/2),Math.max(1,bn-1));if(y<A.y)ok=false;for(let i=0;i<m&&l>0;i++){two(cx-(m-1)*65+i*130,y,0,l);l-=2}if(y<A.y-400)break}
   }
+  const ring=[];if(kind=='circle'){const R0=n*66/6.2832,R=Math.min(Math.max(R0,110),Math.min(A.w+90,A.h+70)/2),cx=A.x+A.w/2,cy=A.y+A.h/2+10;if(R<R0*.96)ok=false;for(let i=0;i<n;i++){const a=i/n*360;const[x,y]=rot(0,-R,a);ring.push(seat(cx+x,cy+y,Math.round(a)))}}
   const oS=reading(seats()),old=oS.filter(s=>s.kid).map(s=>s.kid);
   S.items=S.items.filter(i=>i.type!='seat'&&!isT(i)).concat(T);
-  const st=[];T.forEach(t=>fillTable(t,st));S.items.push(...st);
+  const st=ring;T.forEach(t=>fillTable(t,st));S.items.push(...st);
   st.forEach((s,i)=>{if(oS[i]){s.id=oS[i].id;s.color=oS[i].color}s.kid=old[i]||null});
   return ok;
 }
@@ -389,7 +418,7 @@ function draw(it,P,o={}){
   case'seat':{const k=kid(it.kid),c=COL.includes(it.color)?it.color:COL[0],hid=o.cover&&k&&!o.cover.has(it.id);
     g=R(x,y,w,h,it.off?'none':c,o.glow==it.id?'#d1261c':it.off?P.furl:'#12292f',7,o.glow==it.id?7:P.edge).replace('/>',it.off?' stroke-dasharray="6 5"/>':'/>');
     const jb=k&&!hid&&S.opt.jobs&&!o.hide?.has(it.id)?jobsOf(k.id):[];
-    if(o.hide?.has(it.id));else if(hid)g+=text(it,['?'],o.flip,'#12292f',30,1);
+    if(o.hide?.has(it.id)||o.bare);else if(hid)g+=text(it,['?'],o.flip,'#12292f',30,1);
     else if(k)g+=nameText(it,k,(o.full??S.opt.last)&&k.last&&k.first,o.flip,jb.join(', '));
     else if(it.off)g+=text(it,['bleibt frei'],o.flip,P.soft,11);
     if(it.lock&&!o.print){const[a,b]=[w/2-6,y+6];g+=`<circle cx="${a}" cy="${b}" r="7" fill="#12292f"/><path d="M${a-3} ${b-.5}h6v4h-6zM${a-2} ${b-.5}v-1.5a2 2 0 0 1 4 0v1.5" fill="#fff" stroke="#fff" stroke-width=".8" fill-rule="evenodd"/>`}
@@ -414,32 +443,35 @@ function draw(it,P,o={}){
   case'cup':g=R(x,y,w,h,P.fur,P.furl)+`<path d="M${x} ${y}L${w/2} ${h/2}M${w/2} ${y}L${x} ${h/2}" stroke="${P.furl}" opacity=".45"/>`;break;
   default:g=R(x,y,w,h,P.fur,P.furl);
   }
-  if(it.label&&!o.mini){if(C[it.type].on){const u=upright(it,o.flip),d=h/2+13;g+=`<g transform="translate(0 ${d}) rotate(${u.a})"><text text-anchor="middle" y="5" font-size="14" font-family='${FF}' fill="${P.soft}">${esc(it.label)}</text></g>`}else g+=text(it,[it.label],o.flip,P.ink,16)}
+  if(it.label&&!o.mini&&!o.bare){if(C[it.type].on){const u=upright(it,o.flip),d=h/2+13;g+=`<g transform="translate(0 ${d}) rotate(${u.a})"><text text-anchor="middle" y="5" font-size="14" font-family='${FF}' fill="${P.soft}">${esc(it.label)}</text></g>`}else g+=text(it,[it.label],o.flip,P.ink,16)}
   return`<g transform="translate(${num(it.x)} ${num(it.y)}) rotate(${num(it.r)})">${g}</g>`;
 }
 const layer=i=>i.type=='rug'?0:i.type=='seat'?3:C[i.type].on?2:1;
 const ordered=()=>S.items.map((i,n)=>[i,n]).sort((a,b)=>layer(a[0])-layer(b[0])||a[1]-b[1]).map(a=>a[0]);
 function world(P,o){const b=box(),pts=S.room.map(p=>p.map(v=>num(v)).join()).join(' ');let g='';
   if(!o.print){for(let x=Math.ceil(b.x/50)*50;x<b.x+b.w;x+=50)g+=`M${x} ${b.y}v${b.h}`;for(let y=Math.ceil(b.y/50)*50;y<b.y+b.h;y+=50)g+=`M${b.x} ${y}h${b.w}`}
-  return`<clipPath id="cp"><polygon points="${pts}"/></clipPath><polygon points="${pts}" fill="${P.floor}"/><path d="${g}" stroke="${P.grid}" clip-path="url(#cp)"/><polygon points="${pts}" fill="none" stroke="${P.wall}" stroke-width="14" stroke-linejoin="miter"/>`+ordered().map(i=>draw(i,P,o)).join('')}
+  return`${o.print?'':`<clipPath id="cp"><polygon points="${pts}"/></clipPath>`}<polygon points="${pts}" fill="${P.floor}"/>${g?`<path d="${g}" stroke="${P.grid}" clip-path="url(#cp)"/>`:''}<polygon points="${pts}" fill="none" stroke="${P.wall}" stroke-width="14" stroke-linejoin="miter"/>`+ordered().filter(i=>!o.lean||i.type=='seat'||C[i.type].on||C[i.type].c=='t'||i.type=='wall'||i.type=='col').map(i=>draw(i,P,o)).join('')}
 const flipT=()=>{const b=box();return flip?`rotate(180 ${b.x+b.w/2} ${b.y+b.h/2})`:''};
 let handles=[];
+const ringOf=(s,P,d)=>`<rect transform="translate(${s.x} ${s.y}) rotate(${s.r})" x="${-s.w/2-3}" y="${-s.h/2-3}" width="${s.w+6}" height="${s.h+6}" rx="9" fill="none" stroke="${P.dim}" stroke-width="4"${d?' stroke-dasharray="9 7"':''}/>`;
 function render(){if(!S)return;
-  const P=pal(),k=1/V.z;let o='';handles=[];
+  const P=pal(),k=1/V.z,hz=coarse?1.75:1;let o='';handles=[];
   const picks=[...sel].map(byId).filter(Boolean);
   if(tab=='zi'&&!showing){
     for(const i of picks)o+=`<rect transform="translate(${i.x} ${i.y}) rotate(${i.r})" x="${-i.w/2-3}" y="${-i.h/2-3}" width="${i.w+6}" height="${i.h+6}" fill="none" stroke="${P.sel}" stroke-width="${2.5*k}"/>`;
-    if(picks.length==1&&!shape){const i=picks[0],p=rot(0,-i.h/2-30*k,i.r),t=rot(0,-i.h/2-3,i.r),q=rot(i.w/2+5*k,i.h/2+5*k,i.r);
+    if(picks.length==1&&!shape){const i=picks[0],p=rot(0,-i.h/2-(coarse?42:30)*k,i.r),t=rot(0,-i.h/2-3,i.r),q=rot(i.w/2+(coarse?14:5)*k,i.h/2+(coarse?14:5)*k,i.r);
       handles=[{t:'rot',x:i.x+p[0],y:i.y+p[1]},{t:'size',x:i.x+q[0],y:i.y+q[1]}];
-      o+=`<path d="M${i.x+t[0]} ${i.y+t[1]}L${handles[0].x} ${handles[0].y}" stroke="${P.sel}" stroke-width="${2*k}"/><circle cx="${handles[0].x}" cy="${handles[0].y}" r="${8*k}" fill="#fff" stroke="${P.sel}" stroke-width="${3*k}"/><rect x="${handles[1].x-7*k}" y="${handles[1].y-7*k}" width="${14*k}" height="${14*k}" fill="#fff" stroke="${P.sel}" stroke-width="${3*k}"/>`}
+      o+=`<path d="M${i.x+t[0]} ${i.y+t[1]}L${handles[0].x} ${handles[0].y}" stroke="${P.sel}" stroke-width="${2*k}"/><circle cx="${handles[0].x}" cy="${handles[0].y}" r="${8*k*hz}" fill="#fff" stroke="${P.sel}" stroke-width="${3*k}"/><rect x="${handles[1].x-7*k*hz}" y="${handles[1].y-7*k*hz}" width="${14*k*hz}" height="${14*k*hz}" fill="#fff" stroke="${P.sel}" stroke-width="${3*k}"/>`}
     if(shape)S.room.forEach((p,i)=>{const q=S.room[(i+1)%S.room.length],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,L=Math.hypot(q[0]-p[0],q[1]-p[1]);
       handles.push({t:'corner',i,x:p[0],y:p[1]},{t:'mid',i,x:mx,y:my});
-      o+=`<circle cx="${mx}" cy="${my}" r="${8*k}" fill="#fff" stroke="${P.sel}" stroke-width="${2*k}"/><g transform="translate(${mx} ${my}) rotate(${flip?180:0})"><text y="${-14*k}" text-anchor="middle" font-size="${15*k}" font-weight="700" fill="${P.ink}" stroke="${P.floor}" stroke-width="${4*k}" paint-order="stroke">${(L/100).toFixed(2)} m</text></g><rect x="${p[0]-9*k}" y="${p[1]-9*k}" width="${18*k}" height="${18*k}" fill="${P.sel}" stroke="#fff" stroke-width="${2*k}"/>`});
+      o+=`<circle cx="${mx}" cy="${my}" r="${8*k*hz}" fill="#fff" stroke="${P.sel}" stroke-width="${2*k}"/><g transform="translate(${mx} ${my}) rotate(${flip?180:0})"><text y="${-14*k}" text-anchor="middle" font-size="${15*k}" font-weight="700" fill="${P.ink}" stroke="${P.floor}" stroke-width="${4*k}" paint-order="stroke">${(L/100).toFixed(2)} m</text></g><rect x="${p[0]-9*k*hz}" y="${p[1]-9*k*hz}" width="${18*k*hz}" height="${18*k*hz}" fill="${P.sel}" stroke="#fff" stroke-width="${2*k}"/>`});
   }
   if(drop){const d=byId(drop);if(d)o+=`<rect transform="translate(${d.x} ${d.y}) rotate(${d.r})" x="${-d.w/2-5}" y="${-d.h/2-5}" width="${d.w+10}" height="${d.h+10}" rx="9" fill="none" stroke="${P.sel}" stroke-width="5"/>`}
   if(mq)o+=`<rect x="${Math.min(mq.x,mq.a)}" y="${Math.min(mq.y,mq.b)}" width="${Math.abs(mq.a-mq.x)}" height="${Math.abs(mq.b-mq.y)}" fill="${P.sel}22" stroke="${P.sel}" stroke-width="${1.5*k}"/>`;
+  if(ghosts){const n=ghosts.reduce((a,t)=>a+(C[t.type].s?.length||0),0),g=ghosts.at(-1);o+=`<g opacity=".75">${ghosts.map(g=>draw(g,P,{flip})).join('')}</g>`;if(g)o+=`<g transform="translate(${g.x} ${g.y}) rotate(${flip?180:0})"><text y="${5*k}" text-anchor="middle" font-size="${17*k}" font-weight="700" fill="${P.ink}" stroke="${P.floor}" stroke-width="${4*k}" paint-order="stroke">${ghosts.length} ${ghosts.length==1?'Tisch':'Tische'}, ${n} Plätze</text></g>`}
   if(ghost)o+=`<g opacity=".75">${draw(ghost,P,{flip})}</g>`;
-  svg.innerHTML=`<g transform="translate(${V.x} ${V.y}) scale(${V.z}) ${flipT()}">${world(P,{flip,cover:showing?cover:null,glow,hide:fly?new Set(fly.t.filter(t=>!t.done).map(t=>t.seat.id)):null})}${guides(k,P)}${o}${fly?flyLayer(P):''}</g>`;
+  const bad=!showing&&!fly&&!D&&!ghost&&(tab=='pl'||tab=='kl')?issues().map(i=>i.b?`<path d="M${i.a.x} ${i.a.y}L${i.b.x} ${i.b.y}" stroke="${P.dim}" stroke-width="6" stroke-linecap="round" opacity=".85"${i.k=='near'?' stroke-dasharray="14 12"':''}/>${[i.a,i.b].map(s=>ringOf(s,P)).join('')}`:ringOf(i.a,P,1)).join(''):'';
+  svg.innerHTML=`<g transform="translate(${V.x} ${V.y}) scale(${V.z}) ${flipT()}">${world(P,{flip,cover:showing?cover:null,lean:showing&&view.lean,glow,hide:fly?new Set(fly.t.filter(t=>!t.done).map(t=>t.seat.id)):null})}${bad}${guides(k,P)}${o}${fly?flyLayer(P):''}</g>`;
   bar();
 }
 function fit(){const r=svg.getBoundingClientRect(),b=box();if(!r.width)return;const pad=showing?30:46,up=showing?32:0;V.z=Math.min((r.width-pad)/(b.w+14),(r.height-pad-up*2-(r.width>820?70:40))/(b.h+14));V.x=r.width/2-(b.x+b.w/2)*V.z;V.y=r.height/2-(b.y+b.h/2)*V.z+(r.width>820?0:14)-up;render()}
@@ -486,9 +518,10 @@ function distribute(abc){
   if(out>0)toast(`${out} ${out==1?'Kind hat':'Kinder haben'} keinen Platz. Es fehlen Plätze im Zimmer.`);
   return true;
 }
-function broken(){const at=new Map(seats().filter(s=>s.kid).map(s=>[s.kid,s])),o=[];for(const r of S.rules){const a=at.get(r.a),b=at.get(r.b);if(!a||!b)continue;const d=dist(a,b)<=NB,x=nameOf(kid(r.a)),y=nameOf(kid(r.b));if(r.k=='apart'&&d)o.push(`${x} und ${y} sitzen nebeneinander.`);if(r.k=='near'&&!d)o.push(`${x} und ${y} sitzen nicht nebeneinander.`)}
+const broken=()=>issues().map(i=>i.t);
+function issues(){const at=new Map(seats().filter(s=>s.kid).map(s=>[s.kid,s])),o=[];for(const r of S.rules){const a=at.get(r.a),b=at.get(r.b);if(!a||!b)continue;const d=dist(a,b)<=NB,x=nameOf(kid(r.a)),y=nameOf(kid(r.b));if(r.k=='apart'&&d)o.push({t:`${x} und ${y} sitzen nebeneinander.`,a,b,k:'apart'});if(r.k=='near'&&!d)o.push({t:`${x} und ${y} sitzen nicht nebeneinander.`,a,b,k:'near'})}
   const st=seats().filter(s=>!s.off),oc=st.filter(s=>s.kid),R={front:ranks(st,s=>frontD(s)),window:ranks(st,s=>toType(s,'win',S.items)),door:ranks(st,s=>toType(s,'door',S.items))};
-  st.forEach((s,i)=>{const k=kid(s.kid);for(const w of k?.wish||[]){const bad=w=='alone'?!lone(s,oc):w=='back'?R.front[i]<.55:R[w]&&R[w][i]>.42;if(bad)o.push(`${nameOf(k)} sitzt nicht ${WISH[w]}.`)}});return o}
+  st.forEach((s,i)=>{const k=kid(s.kid);for(const w of k?.wish||[]){const bad=w=='alone'?!lone(s,oc):w=='back'?R.front[i]<.55:R[w]&&R[w][i]>.42;if(bad)o.push({t:`${nameOf(k)} sitzt nicht ${WISH[w]}.`,a:s})}});return o}
 function put(kidId,seatId){const t=byId(seatId),f=seats().find(s=>s.kid==kidId);if(!t||f==t)return;if(f)f.kid=t.kid;t.kid=kidId;t.off=false}
 function clusters(){const s=reading(seats()),g=new Map;let n=0;for(const a of s){if(g.has(a))continue;const q=[a];g.set(a,n);while(q.length){const c=q.pop();for(const b of s)if(!g.has(b)&&dist(b,c)<=NB){g.set(b,n);q.push(b)}}n++}return g}
 
@@ -500,7 +533,7 @@ $('coltable').onclick=()=>{clusters().forEach((n,s)=>s.color=COL[n%7]);commit()}
 $('colone').onclick=()=>{seats().forEach(s=>s.color=pen);commit()};
 for(const[i,k]of[['og','g'],['oh','h'],['oe','e'],['of','f'],['ol','last'],['ol2','last']])$(i).onchange=e=>{S.opt[k]=e.target.checked;commit()};
 $('psave').onclick=()=>{const d=new Date;S.plans.unshift({id:uid(),name:$('pname').value.trim()||'Plan vom '+d.toLocaleDateString('de-CH'),date:d.toLocaleDateString('de-CH'),room:structuredClone(S.room),items:structuredClone(S.items)});$('pname').value='';commit();toast('Plan gespeichert.')};
-$('plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=S.plans.find(p=>p.id==b.dataset.p);if(b.classList.contains('x'))S.plans=S.plans.filter(q=>q!=p);else{S.room=structuredClone(p.room);S.items=structuredClone(p.items);S.items.forEach(i=>{if(i.kid&&!kid(i.kid))i.kid=null});sel.clear()}commit();if(!b.classList.contains('x'))fit()};
+$('plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=S.plans.find(p=>p.id==b.dataset.p);if(b.classList.contains('x')){S.plans=S.plans.filter(q=>q!=p);toast('Plan gelöscht. Mit «Rückgängig» kommt er zurück.')}else{S.room=structuredClone(p.room);S.items=structuredClone(p.items);S.items.forEach(i=>{if(i.kid&&!kid(i.kid))i.kid=null});sel.clear()}commit();if(!b.classList.contains('x'))fit()};
 
 /* ---------- Oberfläche ---------- */
 const dots=(cur)=>COL.map((c,i)=>`<button type="button" data-col="${c}" aria-label="Farbe ${i+1}" style="background:${c};${c==cur?'outline:3px solid var(--ink);outline-offset:1px':''}"></button>`).join('');
@@ -511,19 +544,12 @@ function ui(){if(!S)return;uiLock();
   if(tab=='kl')uiClass();if(tab=='zi')uiRoom();if(tab=='pl')uiPlan();if(tab=='am')uiJobs();
 }
 function uiClass(){
-  $('kcount').textContent=`Klasse: ${S.kids.length} ${S.kids.length==1?'Kind':'Kinder'}`;$('sample').hidden=!S.sample;$('ol').checked=!!S.opt.last;$('kids').className=S.opt.last?'':'nl';
-  $('kids').innerHTML=S.kids.map(k=>`<div data-k="${esc(k.id)}"><input value="${esc(k.first)}" data-f="first" placeholder="Vorname" aria-label="Vorname"><input value="${esc(k.last)}" data-f="last" placeholder="Nachname" aria-label="Nachname"><button data-a="g" title="Geschlecht umschalten: w, m, keine Angabe" aria-label="Geschlecht ${esc(k.g||'keine Angabe')}" >${k.g=='w'?'w':k.g=='m'?'m':'–'}</button><button data-a="wish" aria-pressed="${!!k.wish?.length}" title="${esc((k.wish||[]).map(w=>WISH[w]).join(', ')||'Wunsch-Platz wählen')}">${wishText(k)}</button><button data-a="out" aria-pressed="${!!k.out}">fehlt</button><button class="x" data-a="x" aria-label="${esc(k.first)} entfernen">×</button></div>`).join('');
+  $('kcount').textContent=`Klasse: ${S.kids.length} ${S.kids.length==1?'Kind':'Kinder'}`;$('sample').hidden=!S.sample;$('ol').checked=!!S.opt.last;uiKids();
   const op=S.kids.map(k=>`<option value="${esc(k.id)}">${esc(nameOf(k))}</option>`).join('');for(const i of['ra','rb']){const v=$(i).value;$(i).innerHTML=op;if(kid(v))$(i).value=v}
   if($('ra').value==$('rb').value&&S.kids[1])$('rb').value=S.kids[$('ra').value==S.kids[1].id?0:1].id;
-  $('rules').innerHTML=S.rules.map((r,i)=>`<div class="rule"><span>${esc(nameOf(kid(r.a)))} und ${esc(nameOf(kid(r.b)))} ${r.k=='near'?'nebeneinander':'nicht nebeneinander'}</span><button class="x" data-r="${i}" aria-label="Regel entfernen">×</button></div>`).join('')||'<p class="soft">Noch keine Regeln. Der Zufallsgenerator hält sie beim Verteilen ein, soweit es geht.</p>';
+  $('rcount').textContent=S.rules.length||'';$('rules').innerHTML=S.rules.map((r,i)=>`<div class="rule"><span>${esc(nameOf(kid(r.a)))} und ${esc(nameOf(kid(r.b)))} ${r.k=='near'?'nebeneinander':'nicht nebeneinander'}</span><button class="x" data-r="${i}" aria-label="Regel entfernen">×</button></div>`).join('')||'<p class="soft">Noch keine Regeln. Der Zufallsgenerator hält sie beim Verteilen ein, soweit es geht.</p>';
 }
-$('kids').onchange=async e=>{const f=e.target.dataset.f;if(f){const id=e.target.parentNode.dataset.k,v=e.target.value.trim();if(!keys&&!plainOk&&v){if(!await ensure([v])){ui();return}S.sample=false;if(kid(id)){kid(id)[f]=v;commit()}return}kid(e.target.parentNode.dataset.k)[f]=e.target.value.trim();commit()}};
-$('kids').onkeydown=e=>{if(e.key=='Enter'&&e.target.dataset.f==(S.opt.last?'last':'first')&&!e.target.parentNode.nextSibling){e.target.dispatchEvent(new Event('change',{bubbles:true}));$('addkid').click()}};
-$('kids').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.parentNode.dataset.k,k=kid(id),a=b.dataset.a;
-  if(a=='g')k.g=k.g=='w'?'m':k.g=='m'?'':'w';if(a=='wish')return wishes(k);if(a=='out'){k.out=!k.out;if(k.out)seats().forEach(s=>{if(s.kid==id)s.kid=null})}
-  if(a=='x'){S.kids=S.kids.filter(x=>x!=k);S.rules=S.rules.filter(r=>r.a!=id&&r.b!=id);S.jobs.forEach(j=>j.who=j.who.map(w=>w==id?'':w));seats().forEach(s=>{if(s.kid==id){s.kid=null;s.lock=false}})}commit()};
-$('addkid').onclick=async()=>{if(!keys&&!plainOk&&!await ensure())return;S.sample=false;S.kids.push({id:uid(),first:'',last:'',g:'',wish:[],out:false});commit();$('kids').lastElementChild.querySelector('input').focus()};
-const rule=k=>()=>{const a=$('ra').value,b=$('rb').value;if(!a||a==b)return toast('Zwei verschiedene Kinder wählen.');S.rules=S.rules.filter(r=>!(r.a==a&&r.b==b||r.a==b&&r.b==a));S.rules.push({a,b,k});commit()};
+const rule=k=>()=>{const a=$('ra').value,b=$('rb').value;if(!a||a==b)return toast('Zwei verschiedene Kinder wählen.');addRule(a,b,k);commit()};
 $('rapart').onclick=rule('apart');$('rnear').onclick=rule('near');
 $('rules').onclick=e=>{const b=e.target.closest('button');if(b){S.rules.splice(+b.dataset.r,1);commit()}};
 
@@ -531,7 +557,7 @@ function uiRoom(){
   const b=box();if(document.activeElement!=$('rw'))$('rw').value=(b.w/100).toFixed(1);if(document.activeElement!=$('rh'))$('rh').value=(b.h/100).toFixed(1);
   $('pen').innerHTML=dots(pen);$('shape').setAttribute('aria-pressed',shape);
   if(document.activeElement!=$('layn'))$('layn').value=S.kids.filter(k=>!k.out).length||24;
-  props();
+  $('ots').checked=view.ts;props();
 }
 function props(){
   const p=[...sel].map(byId).filter(Boolean),d=$('props');d.hidden=!p.length;if(!p.length||d.contains(document.activeElement)&&document.activeElement.tagName=='INPUT')return;
@@ -556,17 +582,17 @@ function setDim(a,val){const b=box(),o=a?b.y:b.x,s=a?b.h:b.w,v=Math.max(200,Math
 for(const[i,a]of[['rw',0],['rh',1]])$(i).onchange=e=>{setDim(a,e.target.value);e.target.blur();commit();fit()};
 document.querySelectorAll('.cat').forEach(d=>{d.innerHTML=Object.entries(C).filter(([,c])=>c.c==d.dataset.c).map(([k,c])=>`<button data-arm="${k}"><svg></svg>${c.n}</button>`).join('')});
 function thumbs(){const P=pal();document.querySelectorAll('.cat button').forEach(b=>{const i=mk(b.dataset.arm,0,0),d=i.type=='door';const W=Math.max(i.w+8,i.h*1.5+8,60),H=d?W:Math.max(i.h+8,W/1.5);b.firstChild.setAttribute('viewBox',`${-W/2} ${d?-12:-H/2} ${W} ${H}`);b.firstChild.innerHTML=draw({...i,...(C[i.type].on=='in'?{h:22}:{})},P,{mini:1})})}
-function setArm(t){arm=t;ghost=null;document.querySelectorAll('[data-arm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.arm==t));if(t){shape=false;$('shape').setAttribute('aria-pressed',false);sel.clear()}hint(t=='seat'?'Auf jeden Platz tippen. Nochmals auf «Platz einzeichnen» drücken, wenn Sie fertig sind.':t?`Im Plan antippen, wo ${C[t].n} hin soll.`:'');render()}
+function setArm(t){arm=t;ghost=ghosts=null;document.querySelectorAll('[data-arm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.arm==t));if(t){shape=false;$('shape').setAttribute('aria-pressed',false);sel.clear()}hint(t=='seat'?'Auf jeden Platz tippen. Nochmals auf «Platz einzeichnen» drücken, wenn Sie fertig sind.':t&&C[t].s?`Antippen stellt einen Tisch auf. Ziehen stellt eine ganze Reihe auf.`:t?`Im Plan antippen, wo ${C[t].n} hin soll.`:'');render()}
 /* Aus dem Katalog: antippen oder direkt in den Plan ziehen */
 let cd=null;
 document.querySelectorAll('[data-arm]').forEach(b=>{b.onclick=()=>{if(cd?.used){cd=null;return}setArm(arm==b.dataset.arm?null:b.dataset.arm);if(arm&&innerWidth<=820)toast('Jetzt oben im Plan antippen.')};b.onpointerdown=e=>{if(e.pointerType=='mouse')cd={t:b.dataset.arm,x:e.clientX,y:e.clientY}}});
 addEventListener('pointermove',e=>{if(!cd||cd.used&&!cd.drag)return;if(!cd.drag&&Math.hypot(e.clientX-cd.x,e.clientY-cd.y)>8){cd.drag=cd.used=true}if(cd.drag){ghostAt(cd.t,toW(e.clientX,e.clientY));render()}});
-addEventListener('pointerup',e=>{if(cd?.drag){const r=svg.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)place(cd.t,toW(e.clientX,e.clientY));ghost=null;cd.drag=false;render();setTimeout(()=>cd=null)}else if(cd&&!e.target.closest?.('[data-arm]'))cd=null});
+addEventListener('pointerup',e=>{if(cd?.drag){const r=svg.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)place(cd.t,toW(e.clientX,e.clientY));ghost=null;cd.drag=false;render();setTimeout(()=>cd=null)}else cd=null});
 function snapNew(it){if(it.type=='seat'){let b=null;for(const t of S.items.filter(isT))if(inside(t,it.x,it.y))for(const[x,y]of slots(t)){const d=Math.hypot(x-it.x,y-it.y);if(!S.items.some(i=>i.type=='seat'&&i!=it&&Math.hypot(i.x-x,i.y-y)<28)&&(!b||d<b.d))b={x,y,d,r:t.r}}if(b&&b.d<60){it.x=b.x;it.y=b.y;it.r=b.r}return}wallSnap(it)||snap(it)}
 function wallSnap(it){if(!C[it.type].on)return false;const n=near(it.x,it.y);if(n.d>70)return false;onWall(it,n.i,n.f);return true}
 function snap(it){const q=Math.round(it.r/90)%2,w=q?it.h:it.w,h=q?it.w:it.h;it.x=Math.round((it.x-w/2)/5)*5+w/2;it.y=Math.round((it.y-h/2)/5)*5+h/2}
 function ghostAt(t,p){ghost=t=='seat'?seat(p.x,p.y):mk(t,p.x,p.y);snapNew(ghost)}
-function place(t,p){const it=t=='seat'?seat(p.x,p.y):mk(t,p.x,p.y);snapNew(it);S.items.push(it);if(t!='seat'){sel=new Set([it.id]);setArm(null)}commit();return it}
+function place(t,p){const it=t=='seat'?seat(p.x,p.y):mk(t,p.x,p.y);snapNew(it);S.items.push(it);if(C[t].s&&view.ts)fillTable(it,S.items);if(t!='seat'){setArm(null);sel=new Set([it.id])}commit();return it}
 
 function uiPlan(){
   $('og').checked=S.opt.g;$('oh').checked=S.opt.h;$('oe').checked=S.opt.e;$('of').checked=S.opt.f;document.querySelectorAll('#nsize button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==S.opt.size));$('ol2').checked=!!S.opt.last;$('ogl').hidden=!S.kids.some(k=>k.g);
@@ -575,7 +601,7 @@ function uiPlan(){
   $('chips').innerHTML=U.map(k=>`<button data-k="${esc(k.id)}" aria-pressed="${pick==k.id}">${esc(listName(k))}</button>`).join('')||`<p class="soft">Platz antippen, um den Namen zu wählen. Auf einen anderen Platz ziehen, um zu tauschen.</p>`;
   const rn=S.rules.length+S.kids.reduce((a,k)=>a+(k.wish?.length||0),0);$('warn').className=w.length||U.length>free?'bad':rn&&!U.length?'':'no';
   $('warn').textContent=U.length>free?`Es fehlen ${U.length-free} Plätze. Im Zimmer weitere einzeichnen.`:w.length?w.join(' '):rn?(U.length?`${rn} ${rn==1?'Regel oder Wunsch':'Regeln und Wünsche'} aktiv.`:'Alle Regeln und Wünsche sind erfüllt.')+(free?` ${free} ${free==1?'Platz':'Plätze'} frei.`:''):`Keine Regeln gesetzt.${free?` ${free} ${free==1?'Platz':'Plätze'} frei.`:''}`;
-  $('plans').innerHTML=S.plans.map(p=>`<div class="plan"><span>${esc(p.name)}<br><span class="soft">${esc(p.date)}</span></span><button data-p="${esc(p.id)}">Öffnen</button><button class="x" data-p="${esc(p.id)}" aria-label="Plan ${esc(p.name)} löschen">×</button></div>`).join('')||'<p class="soft">Speichern Sie fertige Pläne hier. Sie merken sich auch die Anordnung der Tische.</p>';
+  $('pcount').textContent=S.plans.length||'';$('plans').innerHTML=S.plans.map(p=>`<div class="plan"><button data-p="${esc(p.id)}" title="Plan öffnen">${planPic(p)}<b>${esc(p.name)}</b><span class="soft">${esc(p.date)}</span></button><button class="x" data-p="${esc(p.id)}" aria-label="Plan ${esc(p.name)} löschen" title="Löschen">×</button></div>`).join('')||'<p class="soft">Speichern Sie fertige Pläne hier. Sie merken sich auch die Anordnung der Tische.</p>';
   const H=S.plans.length?history():null;$('fair').hidden=!H;if(H)$('fair').innerHTML=`<summary>Wer sass wie oft vorne?</summary><table><tr><th>Kind</th><th>vorne</th><th>allein</th><th>Pläne</th></tr>${S.kids.map(k=>[k,H.get(k.id)]).sort((a,b)=>b[1].front-a[1].front).map(([k,h])=>`<tr><td>${esc(listName(k))}</td><td>${h.front}</td><td>${h.alone}</td><td>${h.n}</td></tr>`).join('')}</table>`;
 }
 let kd=null;
@@ -591,17 +617,20 @@ const group=ids=>{const s=new Set(ids);for(const id of ids){const t=byId(id);if(
 function turn(g,a,cx,cy){g.forEach(i=>{const[x,y]=rot(i.x-cx,i.y-cy,a);i.x=cx+x;i.y=cy+y;i.r=(((i.r+a)%360)+360)%360})}
 const centre=g=>[(Math.min(...g.map(i=>i.x))+Math.max(...g.map(i=>i.x)))/2,(Math.min(...g.map(i=>i.y))+Math.max(...g.map(i=>i.y)))/2];
 const act={
+ mir(){const i=byId([...sel][0]);i.mir=!i.mir;commit()},
  rot(){const g=group([...sel]),o=sel.size==1?byId([...sel][0]):null,[x,y]=o?[o.x,o.y]:centre(g);turn(g,90,x,y);commit()},
  dup(){paste(group([...sel]))},
  seats(){[...sel].map(byId).filter(isT).forEach(t=>fillTable(t,S.items));commit()},
  del(){const d=new Set(group([...sel]).map(i=>i.id));S.items=S.items.filter(i=>!d.has(i.id));sel.clear();commit()}};
 function paste(g){const n=structuredClone(g).map(i=>({...i,id:uid(),x:i.x+30,y:i.y+30,...(i.type=='seat'?{kid:null,lock:false}:{})}));S.items.push(...n);sel=new Set(n.map(i=>i.id));commit()}
 let barKey='';
-function bar(){const b=$('bar');let k='',h='';
-  if(showing){k='show'+!!cover+!!fly;h=fly?'<button data-s="skip">Überspringen</button><button data-s="end">Beenden</button>':`<button class="main" data-s="draw">Auslosung starten</button><button data-s="cover">${cover?'Alle zeigen':'Namen verdecken'}</button>${cover?'<button data-s="next">Nächsten Namen aufdecken</button>':''}<button data-s="kid">Zufallskind</button><button data-s="end">Beenden</button>`}
-  else if(tab=='zi'&&sel.size&&!ptr.size){const t=[...sel].map(byId).some(i=>i&&isT(i));k='sel'+t;h=`<button data-b="rot">Drehen</button><button data-b="dup">Duplizieren</button>${t?'<button data-b="seats">Plätze drauf</button>':''}<button data-b="del">Löschen</button>`}
-  b.hidden=!h;if(k!=barKey){barKey=k;b.innerHTML=h}}
-$('bar').onclick=e=>{const d=e.target.dataset;if(d.b)act[d.b]();if(d.s)show[d.s]()};
+function bar(){const b=$('bar');let k='',h='',nearB=false;
+  if(showing){k='show'+!!cover+!!fly+!!view.lean;h=fly?'<button data-s="skip">Überspringen</button><button data-s="end">Beenden</button>':`<button class="main" data-s="draw">Auslosung starten</button><button data-s="cover">${cover?'Alle zeigen':'Namen verdecken'}</button>${cover?'<button data-s="next">Nächsten Namen aufdecken</button>':''}<button data-s="kid">Zufallskind</button><button data-s="lean" aria-pressed="${!!view.lean}">Ohne Möbel</button><button data-s="end">Beenden</button>`}
+  else if(tab=='zi'&&sel.size&&!ptr.size&&!arm&&!shape){const l=[...sel].map(byId).filter(Boolean),t=l.some(isT),c=l.filter(i=>i.type=='seat'),d=l.length==1&&l[0].type=='door';nearB=l.length>0;k='sel'+t+d+(c.length?c[0].color:'');h=`<button data-b="rot">Drehen</button><button data-b="dup">Kopieren</button>${t?'<button data-b="seats">Plätze drauf</button>':''}${d?'<button data-b="mir">Anschlag</button>':''}<button data-b="del">Löschen</button>${c.length==l.length&&l.length?`<span class="dots">${dots(c[0].color)}</span>`:''}`;if(!l.length)h=''}
+  b.hidden=!h;if(k!=barKey){barKey=k;b.innerHTML=h}b.classList.toggle('near',nearB);if(!nearB||!h){b.style.left=b.style.top='';return}
+  const A=[...sel].map(byId).filter(Boolean).map(aabb),p=toS(Math.min(...A.map(a=>a.l)),Math.min(...A.map(a=>a.t))),q=toS(Math.max(...A.map(a=>a.r)),Math.max(...A.map(a=>a.b))),W0=$('stage').clientWidth,H0=$('stage').clientHeight,w=b.offsetWidth,hh=b.offsetHeight,lo=Math.min(p.y,q.y),hi=Math.max(p.y,q.y),g=coarse?36:20;
+  let y=hi+g;if(y+hh>H0-8)y=lo-hh-(coarse?72:50);b.style.left=Math.max(8,Math.min(W0-w-8,(p.x+q.x)/2-w/2))+'px';b.style.top=Math.max(8,Math.min(H0-hh-8,y))+'px'}
+$('bar').onclick=e=>{const d=e.target.dataset;if(d.col){[...sel].map(byId).forEach(i=>{if(i?.type=='seat')i.color=d.col});commit()}if(d.b)act[d.b]();if(d.s)show[d.s]()};
 
 /* ---------- Platz-Menü ---------- */
 let menuSeat=null;
@@ -621,13 +650,13 @@ const seatAt=p=>seats().reverse().find(s=>inside(s,p.x,p.y,6));
 const hit=p=>ordered().reverse().find(i=>inside(i,p.x,p.y,Math.max(0,9/V.z-Math.min(i.w,i.h)/2)));
 svg.onpointerdown=e=>{
   document.activeElement?.blur?.();const wasMenu=menuSeat;closeMenu();svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptr.size==2){const[a,b]=[...ptr.values()];if(D?.before){S=JSON.parse(last)}D=null;gl=ghost=mq=drop=null;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};return}
+  if(ptr.size==2){const[a,b]=[...ptr.values()];if(D?.before){S=JSON.parse(last)}D=null;gl=ghost=ghosts=mq=drop=null;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};return}
   const p=toW(e.clientX,e.clientY),touch=e.pointerType=='touch';D={sx:e.clientX,sy:e.clientY,p,vx:V.x,vy:V.y,moved:false,k:'pan',wasMenu};
   if(e.button==1||e.button==2||space)return;
   if(showing)return;
   if(tab!='zi'){const s=seatAt(p);if(s){D.k='seat';D.s=s}return}
   if(arm){D.k='arm';ghostAt(arm,p);render();return}
-  const hr=(touch?22:13)/V.z,h=handles.filter(h=>Math.hypot(h.x-p.x,h.y-p.y)<hr).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+  const hr=(coarse?30:13)/V.z,h=handles.filter(h=>Math.hypot(h.x-p.x,h.y-p.y)<hr).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
   if(h){D.before=true;
     if(h.t=='corner'||h.t=='mid'){D.an=anchors();
       if(h.t=='corner'&&lastTap.i===h.i&&Date.now()-lastTap.t<400&&S.room.length>3){S.room.splice(h.i,1);S.items.forEach(wallSnap);D=null;lastTap={t:0};commit();return}
@@ -646,7 +675,7 @@ svg.onpointermove=e=>{
   if(!D)return;const p=toW(e.clientX,e.clientY),dx=p.x-D.p.x,dy=p.y-D.p.y;
   if(!D.moved){if(Math.hypot(e.clientX-D.sx,e.clientY-D.sy)<(e.pointerType=='touch'?9:4))return;D.moved=true}
   if(D.k=='pan'){V.x=D.vx+e.clientX-D.sx;V.y=D.vy+e.clientY-D.sy}
-  if(D.k=='arm')ghostAt(arm,p);
+  if(D.k=='arm'){if(C[arm].s){ghost=null;ghosts=rowOf(arm,D.p,p)}else ghostAt(arm,p)}
   if(D.k=='seat'&&D.s.kid){ghost={...D.s,x:p.x,y:p.y};const t=seatAt(p);drop=t&&t!=D.s?t.id:null}
   if(D.k=='mq'){mq={x:D.p.x,y:D.p.y,a:p.x,b:p.y};const l=Math.min(mq.x,mq.a),r=Math.max(mq.x,mq.a),t=Math.min(mq.y,mq.b),b=Math.max(mq.y,mq.b);sel=new Set(D.keep);S.items.forEach(i=>i.x>=l&&i.x<=r&&i.y>=t&&i.y<=b&&sel.add(i.id))}
   if(D.k=='move'){const m=D.g.find(g=>g.o==D.it);D.it.x=m.x+dx;D.it.y=m.y+dy;D.it.r=m.r;
@@ -660,12 +689,12 @@ svg.onpointermove=e=>{
 };
 const up=e=>{gl=null;ptr.delete(e.pointerId);if(pinch){if(!ptr.size)pinch=null;return}const d=D;D=null;if(!d){render();return}
   const p=toW(e.clientX,e.clientY);
-  if(d.k=='arm'){const a=arm;ghost=null;if(e.type=='pointerup'){if(a=='seat'){const s=!d.moved&&seatAt(p);if(s){s.color=pen;commit()}else place(a,p)}else place(a,p)}return}
+  if(d.k=='arm'){const a=arm,g=ghosts;ghost=ghosts=null;if(e.type=='pointerup'){if(g&&d.moved){g.length?placeRow(g):render();return}if(a=='seat'){const s=!d.moved&&seatAt(p);if(s){s.color=pen;commit()}else place(a,p)}else place(a,p)}return}
   if(d.k=='seat'){const t=drop;ghost=drop=null;if(d.moved&&t){const o=byId(t);if(!o.off){[d.s.kid,o.kid]=[o.kid,d.s.kid];[d.s.lock,o.lock]=[false,false]}commit()}else if(!d.moved){if(pick){put(pick,d.s.id);pick=null;hint('');commit()}else{render();if(d.wasMenu!=d.s.id)openMenu(d.s)}}else render();return}
   if(d.k=='corner'){S.items.forEach(i=>{if(C[i.type].on&&near(i.x,i.y).d<30)wallSnap(i)});commit();return}
   mq=null;if(d.empty&&!d.moved)sel.clear();
   if(d.before)commit();else{ui();render()}};
-svg.onpointerup=up;svg.onpointercancel=e=>{gl=null;if(D?.before)S=JSON.parse(last);D=null;ghost=drop=mq=null;ptr.delete(e.pointerId);if(!ptr.size)pinch=null;render()};
+svg.onpointerup=up;svg.onpointercancel=e=>{gl=null;if(D?.before)S=JSON.parse(last);D=null;ghost=ghosts=drop=mq=null;ptr.delete(e.pointerId);if(!ptr.size)pinch=null;render()};
 svg.onpointerleave=()=>{if(arm&&!ptr.size){ghost=null;render()}};
 svg.oncontextmenu=e=>e.preventDefault();
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(Math.exp(-e.deltaY*(e.deltaMode?.04:.0015)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
@@ -689,14 +718,15 @@ addEventListener('keydown',e=>{if(!S)return;
 /* ---------- Beamer ---------- */
 let pool=[],run=0;
 const show={
+ lean(){view.lean=!view.lean;saveView(true);render()},
  draw(){cover=null;glow=null;hint('');if(!distribute(false))return;commit();const l=shuffle(seats().filter(s=>s.kid&&!s.lock&&!s.off));if(!l.length)return toast('Noch keine Kinder oder Plätze.');if(matchMedia('(prefers-reduced-motion:reduce)').matches){render();return}const gap=Math.max(260,Math.min(700,14000/l.length));fly={t:l.map((seat,i)=>({i,seat,land:2600+i*gap,a:Math.random()*6.3,v:(.0008+Math.random()*.0011)*(i%2?1:-1),rx:.12+Math.random()*.33,ry:.1+Math.random()*.3,done:false}))};render();flyRun()},
  skip(){fly.t.forEach(t=>t.done=true);flyEnd();hint('')},
- end(){showing=false;fly=null;cover=null;glow=null;run++;document.body.classList.remove('show');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});hint('');ui();requestAnimationFrame(fit)},
+ end(){showing=false;fly=null;cover=null;glow=null;run++;document.body.classList.remove('show','idle');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});hint('');ui();requestAnimationFrame(fit)},
  cover(){cover=cover?null:new Set;glow=null;hint('');render()},
  next(){const l=shuffle(seats().filter(s=>s.kid&&!cover.has(s.id)));if(!l.length){hint('Alle Namen sind aufgedeckt.');return}cover.add(l[0].id);glow=l[0].id;hint(nameOf(kid(l[0].kid)));render()},
  kid(){const all=seats().filter(s=>s.kid);if(!all.length)return toast('Noch niemand hat einen Platz.');pool=pool.filter(i=>byId(i)?.kid);if(!pool.length)pool=shuffle(all.map(s=>s.id));const win=pool.pop(),me=++run;let n=matchMedia('(prefers-reduced-motion:reduce)').matches?0:14;hint('');
   const go=()=>{if(me!=run)return;if(n-->0){glow=all[rnd(all.length)].id;render();setTimeout(go,60+(14-n)*14)}else{glow=win;if(cover)cover.add(win);hint(nameOf(kid(byId(win).kid)));render()}};go()}};
-$('show').onclick=()=>{setHelp(false);setArm(null);shape=false;sel.clear();pick=null;closeMenu();showing=true;document.body.classList.add('show');document.documentElement.requestFullscreen?.().catch(()=>{});requestAnimationFrame(fit)};
+$('show').onclick=()=>{setHelp(false);setArm(null);shape=false;sel.clear();pick=null;closeMenu();showing=true;document.body.classList.add('show');wake();document.documentElement.requestFullscreen?.().catch(()=>{});requestAnimationFrame(fit)};
 
 /* ---------- Import ---------- */
 let rows=[];
@@ -745,15 +775,15 @@ const newClass=(name,o={})=>({id:uid(),name,sample:false,kids:[],rules:[],opt:{g
 const curC=()=>W.classes.find(c=>c.id==W.cur.c),curR=()=>W.rooms.find(r=>r.id==W.cur.r);
 /* S ist die offene Klasse im offenen Zimmer; fold legt sie in W zurück */
 function fold(){const c=curC(),r=curR();if(!c||!r)return;for(const f of CF)c[f]=S[f];r.room=S.room;r.items=S.items.map(i=>i.type=='seat'?{...i,kid:null,lock:false}:i);W.at[c.id+'|'+r.id]=Object.fromEntries(seats().filter(s=>s.kid).map(s=>[s.id,[s.kid,s.lock?1:0]]))}
-function openW(c,r){W.cur={c,r};const C0=structuredClone(curC()),R0=structuredClone(curR()),at=W.at[c+'|'+r]||{};S={v:1,room:R0.room,items:R0.items};for(const f of CF)S[f]=C0[f];
+function openW(c,r){if(home)setHome(false);multi=null;W.cur={c,r};W.last={...W.last,[c]:r};const C0=structuredClone(curC()),R0=structuredClone(curR()),at=W.at[c+'|'+r]||{};S={v:1,room:R0.room,items:R0.items};for(const f of CF)S[f]=C0[f];
   const ids=new Set(S.kids.map(k=>k.id));seats().forEach(s=>{const a=at[s.id];if(a&&ids.has(a[0])){s.kid=a[0];s.lock=!!a[1]}});
   undo=[];redo=[];last=JSON.stringify(S);sel.clear();pick=null;pool=[];if(fly)fly=null;closeMenu();store();ui();fit()}
 function heads(){const o=(l,cur,n)=>l.map(x=>`<option value="${esc(x.id)}"${x.id==cur?' selected':''}>${esc(x.name)}</option>`).join('')+`<option value="+">${n}</option><option value="*">Verwalten …</option>`;$('selc').innerHTML=o(W.classes,W.cur.c,'+ Neue Klasse');$('selr').innerHTML=o(W.rooms,W.cur.r,'+ Neues Zimmer')}
 const free=(l,b)=>{let i=l.length+1;while(l.some(x=>x.name==b+' '+i))i++;return b+' '+i};
 function addClass(){const c=newClass(free(W.classes,'Klasse'));W.classes.push(c);openW(c.id,W.cur.r);tab='kl';ui()}
-function addRoom(){const r={id:uid(),name:free(W.rooms,'Zimmer'),room:[[0,0],[900,0],[900,750],[0,750]],items:[mk('board',450,12),mk('door',830,750,{r:180})]};W.rooms.push(r);openW(W.cur.c,r.id);tab='zi';ui()}
-$('selc').onchange=e=>{const v=e.target.value;if(v=='+'){addClass();toast('Neue Klasse. Jetzt die Liste importieren.')}else if(v=='*'){heads();manage()}else openW(v,W.cur.r)};
-$('selr').onchange=e=>{const v=e.target.value;if(v=='+'){addRoom();toast('Neues Zimmer. Masse eingeben und Tische aufstellen.')}else if(v=='*'){heads();manage()}else openW(W.cur.c,v)};
+function addRoom(){const r={id:uid(),name:free(W.rooms,'Zimmer'),room:[[0,0],[900,0],[900,750],[0,750]],items:[mk('board',450,12),mk('door',830,750,{r:180})]};W.rooms.push(r);openW(W.cur.c,r.id);tab='zi';ui();if(!$('dman').open)openTpl()}
+$('selc').onchange=e=>{const v=e.target.value;if(v=='+'){addClass();toast('Neue Klasse angelegt. Jetzt die Liste importieren.')}else if(v=='*'){heads();manage()}else openW(v,W.cur.r)};
+$('selr').onchange=e=>{const v=e.target.value;if(v=='+'){addRoom();toast('Neues Zimmer angelegt.')}else if(v=='*'){heads();manage()}else openW(W.cur.c,v)};
 function manage(){if(!$('dman').open)$('dman').showModal();const f=(l,k)=>l.map(x=>`<div class="man" data-k="${k}" data-id="${esc(x.id)}"><input id="m-${esc(x.id)}" value="${esc(x.name)}" aria-label="Name"><button type="button" data-a="open"${x.id==W.cur[k]?' aria-pressed="true"':''}>${x.id==W.cur[k]?'Offen':'Öffnen'}</button><button type="button" class="x" data-a="del" aria-label="${esc(x.name)} löschen"${l.length<2?' disabled':''}>×</button></div>`).join('');$('mc').innerHTML=f(W.classes,'c');$('mr').innerHTML=f(W.rooms,'r')}
 $('dman').onchange=e=>{const d=e.target.closest('.man');if(!d)return;const x=(d.dataset.k=='c'?W.classes:W.rooms).find(x=>x.id==d.dataset.id);x.name=e.target.value.trim()||x.name;store();ui()};
 let sure=null;
@@ -767,10 +797,6 @@ $('mman').onclick=()=>{$('dmore').close();manage()};
 /* ---------- Wünsche pro Kind ---------- */
 const WISH={front:'vorne',back:'hinten',window:'am Fenster',door:'nahe der Tür',alone:'allein am Tisch'};
 const has=(k,w)=>k.wish?.includes(w);
-const wishText=k=>{const l=(k.wish||[]).map(w=>({front:'vorne',back:'hinten',window:'Fenster',door:'Tür',alone:'allein'})[w]);return l.length>1?l[0]+' +'+(l.length-1):l[0]||'Wunsch'};
-let wk=null;
-function wishes(k){wk=k.id;$('kname').textContent=nameOf(k)||'Kind';$('kwish').innerHTML=Object.entries(WISH).map(([w,t])=>`<label class="opt"><input type="checkbox" id="w-${w}" data-w="${w}"${has(k,w)?' checked':''}><span>Sitzt ${t}</span></label>`).join('');$('dkid').showModal()}
-$('kwish').onchange=e=>{const k=kid(wk),w=e.target.dataset.w;k.wish=(k.wish||[]).filter(x=>x!=w);if(e.target.checked){if(w=='front')k.wish=k.wish.filter(x=>x!='back');if(w=='back')k.wish=k.wish.filter(x=>x!='front');k.wish.push(w)}for(const i of $('kwish').querySelectorAll('input'))i.checked=has(k,i.dataset.w);commit()};
 const toType=(s,t,items)=>{const l=items.filter(i=>i.type==t);return l.length?Math.min(...l.map(i=>dist(s,i))):null};
 /* Rang eines Platzes 0..1 (0 = am nächsten) */
 function ranks(st,f){const v=st.map(f);if(v.some(x=>x==null))return null;const n=st.length;return v.map(x=>v.filter(y=>y<x-1).length/Math.max(1,n-1))}
@@ -830,17 +856,17 @@ function flyRun(){const me=fly;let t0=null;const f=now=>{if(fly!=me)return;t0??=
 function flyEnd(){fly=null;setTimeout(()=>{if(!fly&&showing){glow=null;hint('');render()}},1600);render()}
 
 /* ---------- Ansicht ---------- */
-const VK='sitzplan-ansicht';let view={mode:'auto',con:false,lock:15};try{view={...view,...JSON.parse(localStorage.getItem(VK)||'{}')}}catch{}
+const VK='sitzplan-ansicht';let view={mode:'auto',con:false,lock:15,ts:true,every:14,open:{}};try{view={...view,...JSON.parse(localStorage.getItem(VK)||'{}')}}catch{}
 function applyView(){const h=document.documentElement,t=h.dataset.theme,d=view.mode=='auto'?(t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches):view.mode=='dark';h.dataset.mode=d?'dark':'light';h.dataset.contrast=view.con?'high':'normal';if(S){thumbs();render()}}
 $('vmode').onchange=e=>{view.mode=e.target.value;saveView()};$('vcon').onchange=e=>{view.con=e.target.checked;saveView()};
-function saveView(){try{localStorage.setItem(VK,JSON.stringify(view))}catch{}applyView()}
+function saveView(q){try{localStorage.setItem(VK,JSON.stringify(view))}catch{}if(!q)applyView()}
 new MutationObserver(applyView).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyView);
-$('more').onclick=()=>{$('vmode').value=view.mode;$('vcon').checked=view.con;$('vlock').value=view.lock;$('fask').hidden=true;$('dmore').showModal()};
+$('more').onclick=()=>{$('vmode').value=view.mode;$('vcon').checked=view.con;$('vlock').value=view.lock;$('vbak').value=view.every;$('bakt').textContent=view.bak?`Letzte Sicherungskopie: ${dstr(view.bak)}.`:'Noch keine Sicherungskopie gespeichert.';$('fask').hidden=true;$('dmore').showModal()};
 
 /* ---------- Hilfe ---------- */
 const HELP={lockb:'Sperrt die Sitzpläne. Zum Weiterarbeiten braucht es wieder das Passwort.',selc:'Zwischen Ihren Klassen wechseln oder eine neue anlegen.',selr:'Zwischen Zimmern wechseln. Jede Klasse hat in jedem Zimmer ihren eigenen Plan.',undo:'Macht den letzten Schritt rückgängig.',redo:'Holt den rückgängig gemachten Schritt zurück.',more:'Datei speichern und öffnen, Hell oder Dunkel, Start-Assistent.',show:'Zeigt nur den Plan, gross für den Beamer. Dort gibt es die Auslosung und das Zufallskind.',export:'Sitzplan, Stellvertretungsplan und Tischkärtchen als PDF, oder der Plan als Bild.',
-imp:'Liest Textdatei, Excel oder CSV. Sie sehen vorher, was übernommen wird.',addkid:'Fügt unten in der Liste ein Kind an.',rapart:'Die zwei gewählten Kinder werden beim Verteilen getrennt.',rnear:'Die zwei gewählten Kinder sitzen beim Verteilen zusammen.',kids:'Name, Geschlecht (–, w, m), Wunsch-Platz und «fehlt». Wer fehlt, wird beim Verteilen ausgelassen.',
+imp:'Liest Textdatei, Excel oder CSV. Sie sehen vorher, was übernommen wird.',addkid:'Fügt das Kind mit dem eingetippten Namen an.',newkid:'Name eintippen und Enter drücken. Danach gleich den nächsten.',msel:'Mehrere Kinder markieren und zusammen ändern, zum Beispiel alle auf «vorne» setzen.',homeb:'Alle Klassen auf einen Blick.',tpl:'Mit einem fertig eingerichteten Zimmer beginnen und es anpassen.',ots:'Neue Tische bekommen gleich ihre farbigen Plätze.',saved:'Zeigt, ob alles in diesem Browser gespeichert ist. Eine Sicherungskopie speichern Sie unter «Mehr».',plans:'Antippen öffnet den Plan.',warn:'Was nicht aufgeht, ist im Plan rot markiert.',rapart:'Die zwei gewählten Kinder werden beim Verteilen getrennt.',rnear:'Die zwei gewählten Kinder sitzen beim Verteilen zusammen.',kids:'Ein Kind antippen, um Name, Wunschplatz, Regeln oder «fehlt» zu ändern.',
 fillseats:'Zeichnet auf jeden Tisch die passenden farbigen Plätze.',pen:'Farbe für neue Plätze. Antippen eines Platzes mit dem Werkzeug färbt ihn um.',dolay:'Stellt Tische und Plätze in der gewählten Anordnung auf und behält die Reihenfolge der Kinder.',shape:'Verschieben Sie die Zimmerecken. An den runden Punkten entstehen neue Ecken.',clear:'Entfernt alles aus dem Zimmer. Mit «Rückgängig» kommt es zurück.',
 mix:'Verteilt alle Kinder neu. Regeln, Wünsche und fixierte Plätze werden beachtet.',three:'Zeigt drei verschiedene Pläne nebeneinander. Sie wählen den besten.',ogl:'Setzt nach Möglichkeit Mädchen neben Knaben.',oh:'Vermeidet Paare, die in gespeicherten Plänen schon nebeneinander sassen.',of:'Wer in gespeicherten Plänen oft vorne oder allein sass, ist diesmal eher nicht dran.',oe:'Wer schon sitzt, bleibt sitzen.',abc:'Setzt die Kinder nach Vornamen, von vorne links nach hinten rechts.',shift:'Jedes Kind rückt einen Platz weiter.',empty:'Nimmt alle Namen von den Plätzen, ausser den fixierten.',chips:'Name antippen und dann den Platz, oder direkt in den Plan ziehen.',psave:'Speichert den Plan samt Tischen. Gespeicherte Pläne sind die Grundlage für neue Nachbarn und faires Abwechseln.',nsize:'Wie gross die Namen auf dem Plan, am Beamer und im Druck sind.',coltable:'Jede Tischgruppe bekommt eine eigene Farbe.',colone:'Alle Plätze bekommen die gleiche Farbe.',
 jnext:'Merkt sich die aktuelle Runde und verteilt neu. Wer am wenigsten dran war, kommt zuerst.',jmix:'Verteilt die aktuelle Runde neu, ohne sie zu zählen.',oj:'Schreibt das Ämtli unter den Namen auf den Platz.',jadd:'Legt ein weiteres Ämtli an.',flip:'Dreht den Plan um 180 Grad: Sicht der Kinder oder der Lehrperson.',fit:'Zeigt das ganze Zimmer.',zin:'Vergrössert den Plan. Geht auch mit dem Mausrad oder zwei Fingern.',zout:'Verkleinert den Plan.',svg:'Im Reiter «Sitzplan»: Platz antippen und Namen wählen, oder auf einen anderen Platz ziehen. Im Reiter «Zimmer»: Möbel verschieben, drehen und in der Grösse ändern.',seat:'Danach auf jeden Platz im Plan tippen.'};
@@ -900,17 +926,23 @@ function cardPages(per,full){const K=S.kids.filter(k=>!k.out),at=new Map(seats()
       const face=`<rect x="${-cw/2+50}" y="${ch/4-110}" width="${cw-100}" height="60" rx="30" fill="${c}"/>`+T(0,(l2?-s*.08:s*.3).toFixed(1),s.toFixed(1),l1,'text-anchor="middle" font-weight="700"')+(l2?T(0,(s2*1.15).toFixed(1),s2.toFixed(1),l2,'text-anchor="middle"'):'');
       g+=`<g transform="translate(${x+cw/2} ${y+ch*.75})">${face}</g><g transform="translate(${x+cw/2} ${y+ch*.25}) rotate(180)">${face}</g><path d="M${x} ${y+ch/2}H${x+cw}" stroke="#9aa0b5" stroke-width="3" stroke-dasharray="24 18"/>`});
     g+=`<path d="M0 ${ch}H2100${per==4?'M1050 0V2970':''}" stroke="#9aa0b5" stroke-width="3" fill="none"/>`;pg.push(g)}return pg}
-$('export').onclick=()=>{setArm(null);sel.clear();$('etitle').value=titleOf();$('enote').value=S.note;$('enames').value=S.opt.last?'fl':'f';$('dexp').showModal()};
-const keepOut=()=>{const t=$('etitle').value.trim();S.title=t=='Sitzplan '+(curC()?.name||'')?'':t;S.note=$('enote').value;commit()};$('etitle').onchange=$('enote').onchange=keepOut;
-const out=f=>async()=>{keepOut();$('dexp').close();if(!S.kids.length&&f.k)return toast('Zuerst eine Klasse importieren.');toast('Wird erstellt …');try{await document.fonts.ready;await f($('enames').value=='fl')&&toast('Fertig.')}catch(e){console.error(e);toast('Der Plan konnte nicht ausgegeben werden.')}};
-const fPdf=async f=>save(clean(titleOf())+'.pdf',await pdf([await raster(planSVG(titleOf(),flip,f,...size()),...size(),'image/jpeg')])),fPng=async f=>save(clean(titleOf())+'.png',(await raster(planSVG(titleOf(),flip,f,...size()),...size(),'image/png')).blob);
+let ek='plan';
 /* Sicht vom Lehrerpult: die Tafel liegt unten */
-const fSub=async f=>{const b=box(),t=S.items.find(i=>i.type=='board')||S.items.find(i=>i.type=='screen'),fl=t?t.y<b.y+b.h/2:true;return save(clean('Stellvertretung '+curC().name)+'.pdf',await pdf([await raster(planSVG(titleOf()+', Sicht vom Lehrerpult',fl,f,...size()),...size(),'image/jpeg'),await raster(listSVG(f),2100,2970,'image/jpeg')]))};fSub.k=1;
-const fCards=async f=>{const o=[];for(const g of cardPages(+$('ecard').value,f))o.push(await raster(g,2100,2970,'image/jpeg',.9));return save(clean('Tischkärtchen '+curC().name)+'.pdf',await pdf(o))};fCards.k=1;
-$('epdf').onclick=out(fPdf);$('epng').onclick=out(fPng);$('esub').onclick=out(fSub);$('ecards').onclick=out(fCards);
+const deskFlip=()=>{const b=box(),t=S.items.find(i=>i.type=='board')||S.items.find(i=>i.type=='screen');return t?t.y<b.y+b.h/2:true};
+function pagesOf(k,f){const Z=size();if(k=='plan')return[[planSVG(titleOf(),flip,f,...Z),...Z]];if(!S.kids.length)return[];return k=='sub'?[[planSVG(titleOf()+', Sicht vom Lehrerpult',deskFlip(),f,...Z),...Z],[listSVG(f),2100,2970]]:cardPages(+$('ecard').value,f).map(g=>[g,2100,2970])}
+const eFull=()=>$('enames').value=='fl';
+function preview2(){document.querySelectorAll('#ekind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e==ek));document.querySelectorAll('#dexp [data-for]').forEach(d=>d.hidden=!d.dataset.for.split(' ').includes(ek));
+  const p=pagesOf(ek,eFull());$('epdf').disabled=!p.length;$('einfo').textContent=p.length?`${p.length} ${p.length==1?'Seite':'Seiten'} A4`:'';$('epre').innerHTML=p.map(([g,w,h],i)=>`<svg viewBox="0 0 ${w} ${h}" class="${w>h?'q':''}" role="img" aria-label="Vorschau Seite ${i+1}"><rect width="100%" height="100%" fill="#fff"/><g font-family='${FF}' fill="#1a1f36">${g}</g></svg>`).join('')||'<p class="soft">Zuerst eine Klasse importieren.</p>'}
+$('export').onclick=()=>{setArm(null);sel.clear();closeMenu();$('etitle').value=titleOf();$('enote').value=S.note;$('enames').value=S.opt.last?'fl':'f';preview2();$('dexp').showModal();$('epre').scrollTop=0};
+$('ekind').onclick=e=>{const k=e.target.dataset.e;if(k){ek=k;preview2();$('epre').scrollTop=0}};
+const takeOut=()=>{const t=$('etitle').value.trim();S.title=t=='Sitzplan '+(curC()?.name||'')?'':t;S.note=$('enote').value};
+$('etitle').oninput=$('enote').oninput=()=>{takeOut();preview2()};$('etitle').onchange=$('enote').onchange=()=>commit();$('enames').onchange=$('ecard').onchange=preview2;
+const out=f=>async()=>{takeOut();commit();const p=pagesOf(ek,eFull());$('dexp').close();toast('Wird erstellt …');try{await document.fonts.ready;await f(p)&&toast('Fertig.')}catch(e){console.error(e);toast('Der Plan konnte nicht ausgegeben werden.')}};
+$('epdf').onclick=out(async p=>{const o=[];for(const[g,w,h]of p)o.push(await raster(g,w,h,'image/jpeg',ek=='cards'?.9:1));return save(clean(ek=='plan'?titleOf():(ek=='sub'?'Stellvertretung ':'Tischkärtchen ')+curC().name)+'.pdf',await pdf(o))});
+$('epng').onclick=out(async p=>save(clean(titleOf())+'.png',(await raster(...p[0],'image/png')).blob));
 
 /* ---------- Datei ---------- */
-$('fsave').onclick=async()=>{$('dmore').close();fold();const j=JSON.stringify(W);save('Sitzpläne '+today()+'.json',new Blob([keys?await sealW(j,keys):j],{type:'application/json'}))};
+$('fsave').onclick=()=>{$('dmore').close();backup()};
 $('fopen').onclick=()=>$('ffile').click();
 const cItems=l=>(Array.isArray(l)?l:[]).filter(i=>C[i?.type]).map(i=>({...i,id:String(i.id),x:num(i.x),y:num(i.y),w:i.type=='seat'&&i.w==58&&i.h==44?62:num(i.w,50),h:i.type=='seat'&&i.w==58&&i.h==44?52:num(i.h,50),r:num(i.r)})),cRoom=r=>Array.isArray(r)&&r.length>2?r.map(p=>[num(p[0]),num(p[1])]):null;
 function cClass(d){if(!Array.isArray(d?.kids))return null;const kids=d.kids.map(k=>({id:String(k.id),first:String(k.first??''),last:String(k.last??''),g:k.g=='w'||k.g=='m'?k.g:'',wish:Array.isArray(k.wish)?k.wish.filter(w=>WISH[w]):k.front?['front']:[],out:!!k.out})),ok=i=>kids.some(k=>k.id==i),b=newClass(String(d.name||'Klasse'));
@@ -921,7 +953,7 @@ function validW(d){if(!d)return null;if(Array.isArray(d.items)&&cRoom(d.room)){ 
     const c=cClass({...d,id:uid(),name:d.sample?'Beispielklasse':'Meine Klasse'}),r={id:uid(),name:'Klassenzimmer',room:cRoom(d.room),items:cItems(d.items)};if(!c)return null;const at={[c.id+'|'+r.id]:Object.fromEntries(r.items.filter(i=>i.kid).map(i=>[i.id,[i.kid,i.lock?1:0]]))};r.items.forEach(i=>{if(i.type=='seat'){i.kid=null;i.lock=false}});return{v:2,cur:{c:c.id,r:r.id},classes:[c],rooms:[r],at}}
   if(!Array.isArray(d.classes)||!Array.isArray(d.rooms))return null;const classes=d.classes.map(cClass).filter(Boolean),rooms=d.rooms.filter(r=>cRoom(r?.room)).map(r=>({id:String(r.id),name:String(r.name||'Zimmer'),room:cRoom(r.room),items:cItems(r.items)}));if(!classes.length||!rooms.length)return null;
   const at={};for(const[k,v]of Object.entries(d.at||{}))if(v&&typeof v=='object')at[k]=Object.fromEntries(Object.entries(v).filter(([,a])=>Array.isArray(a)));
-  return{v:2,cur:{c:classes.some(c=>c.id==d.cur?.c)?d.cur.c:classes[0].id,r:rooms.some(r=>r.id==d.cur?.r)?d.cur.r:rooms[0].id},classes,rooms,at}}
+  return{v:2,cur:{c:classes.some(c=>c.id==d.cur?.c)?d.cur.c:classes[0].id,r:rooms.some(r=>r.id==d.cur?.r)?d.cur.r:rooms[0].id},classes,rooms,at,last:d.last&&typeof d.last=='object'?{...d.last}:{}}}
 let inW=null,inK=null,inNf=false;
 $('ffile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;inW=inK=null;inNf=false;let d=null;try{d=JSON.parse(await f.text())}catch{}
   if(isEnv(d)){if(keys&&keys.kid==d.kid)try{inW=await openEnv(d,keys.key);inK=keys}catch{}if(!inW){const r=await unlockUI(d,false);if(!r)return;inW=r.w;inK=r.keys;inNf=r.viaNf}}else try{inW=validW(d)}catch{}
@@ -929,6 +961,83 @@ $('ffile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 const inNames=()=>inW.classes.flatMap(c=>c.sample?[]:c.kids.flatMap(k=>[k.first,k.last]));
 $('frep').onclick=async()=>{const n=inK&&inK!=keys;if(!inK&&real(inW)&&!await ensure(inNames()))return;if(inK)keys=inK;W=inW;$('dmore').close();openW(W.cur.c,W.cur.r);toast(n?'Datei geöffnet. Ab jetzt gilt das Passwort dieser Datei.':'Datei geöffnet.');if(n&&inNf)askPw('reset')};
 $('fadd').onclick=async()=>{if(!keys&&real(inW)){if(inK)keys=inK;else if(!await ensure(inNames()))return}fold();const m=new Map,re=(l,mine)=>l.forEach(x=>{const n=uid();m.set(x.id,n);x.id=n;if(mine.some(y=>y.name==x.name))x.name+=' (2)'});re(inW.classes,W.classes);re(inW.rooms,W.rooms);for(const[k,v]of Object.entries(inW.at)){const[a,b]=k.split('|');if(m.has(a)&&m.has(b))W.at[m.get(a)+'|'+m.get(b)]=v}W.classes.push(...inW.classes);W.rooms.push(...inW.rooms);$('dmore').close();openW(m.get(inW.cur.c),m.get(inW.cur.r));toast('Klassen und Zimmer dazugenommen.')};
+
+/* ---------- Kleine Bilder von Plänen ---------- */
+const withS=(o,f)=>{const k=S;S={...k,...o};try{return f()}finally{S=k}};
+const pic=(o,w={})=>withS(o,()=>{const b=box(),k=flip;flip=false;const h=`<svg viewBox="${b.x-12} ${b.y-12} ${b.w+24} ${b.h+24}" aria-hidden="true">${world(pal(),{print:1,...w})}</svg>`;flip=k;return h});
+const picC=new Map,planPic=p=>{const h=document.documentElement.dataset,k=p.id+h.mode+h.contrast;if(!picC.has(k)){if(picC.size>200)picC.clear();picC.set(k,pic({room:p.room,items:p.items},{bare:1}))}return picC.get(k)};
+
+/* ---------- Kinder: Liste, Auswahl, Fenster pro Kind ---------- */
+let multi=null,wk=null;
+const badge=(t,c='')=>`<span class="bd ${c}">${esc(t)}</span>`;
+function uiKids(){if(multi)multi=new Set([...multi].filter(kid));$('msel').setAttribute('aria-pressed',!!multi);$('msel').textContent=multi?'Auswahl beenden':'Mehrere auswählen';$('msel').hidden=!S.kids.length;
+  $('kids').innerHTML=S.kids.map(k=>{const r=S.rules.filter(r=>r.a==k.id||r.b==k.id).length;return`<button data-k="${esc(k.id)}"${multi?` role="checkbox" aria-checked="${multi.has(k.id)}"`:''} class="${k.out?'aw':''}">${multi?'<i class="ck"></i>':''}<span class="nm">${esc(listName(k))||'Ohne Namen'}</span><span class="bs">${k.out?badge('fehlt','rd'):''}${(k.wish||[]).map(w=>badge(WISH[w])).join('')}${r?badge(r==1?'1 Regel':r+' Regeln'):''}${k.g?badge(k.g,'gd'):''}</span>${multi?'':'<i class="ch"></i>'}</button>`}).join('');
+  $('mbar').hidden=!multi;if(multi){const l=[...multi].map(kid),n=l.length,on=f=>n>0&&l.every(f),B=(a,t,f)=>`<button data-m="${a}"${n?'':' disabled'}${f?` aria-pressed="${on(f)}"`:''}>${t}</button>`;
+    $('mbar').innerHTML=`<div class="row"><b style="flex:1">${n} ${n==1?'Kind':'Kinder'} gewählt</b><button data-m="all">${n==S.kids.length?'Keine':'Alle'}</button></div><div class="chips">${Object.entries(WISH).map(([w,t])=>B(w,t,k=>has(k,w))).join('')}${B('out','fehlt',k=>k.out)}${B('w','Mädchen (w)',k=>k.g=='w')}${B('m','Knaben (m)',k=>k.g=='m')}</div><div class="row"><button class="g" data-m="apart"${n>1?'':' disabled'}>Alle trennen</button><button class="g" data-m="del"${n?'':' disabled'}>Entfernen</button></div>`}}
+const setWish=(k,w,on)=>{k.wish=(k.wish||[]).filter(x=>x!=w&&!(on&&(w=='front'&&x=='back'||w=='back'&&x=='front')));if(on)k.wish.push(w)};
+const setOut=(k,on)=>{k.out=on;if(on)seats().forEach(s=>{if(s.kid==k.id){s.kid=null;s.lock=false}})};
+function dropKid(id){S.kids=S.kids.filter(k=>k.id!=id);S.rules=S.rules.filter(r=>r.a!=id&&r.b!=id);S.jobs.forEach(j=>j.who=j.who.map(w=>w==id?'':w));seats().forEach(s=>{if(s.kid==id){s.kid=null;s.lock=false}})}
+const addRule=(a,b,k)=>{S.rules=S.rules.filter(r=>!(r.a==a&&r.b==b||r.a==b&&r.b==a));S.rules.push({a,b,k})};
+$('kids').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const id=b.dataset.k;if(multi){multi.has(id)?multi.delete(id):multi.add(id);uiKids();$('kids').querySelector(`[data-k="${CSS.escape(id)}"]`)?.focus({preventScroll:true})}else openKid(id)};
+$('msel').onclick=()=>{multi=multi?null:new Set;uiKids()};
+$('mbar').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const a=b.dataset.m,l=[...multi].map(kid);if(a=='all'){multi=new Set(l.length==S.kids.length?[]:S.kids.map(k=>k.id));uiKids();return}
+  if(WISH[a]){const on=!l.every(k=>has(k,a));l.forEach(k=>setWish(k,a,on))}if(a=='out'){const on=!l.every(k=>k.out);l.forEach(k=>setOut(k,on))}if(a=='w'||a=='m'){const on=!l.every(k=>k.g==a);l.forEach(k=>k.g=on?a:'')}
+  if(a=='apart'){l.forEach((x,i)=>l.slice(i+1).forEach(y=>addRule(x.id,y.id,'apart')));toast(`${l.length} Kinder werden voneinander getrennt.`)}if(a=='del'){l.forEach(k=>dropKid(k.id));toast(`${l.length} ${l.length==1?'Kind':'Kinder'} entfernt. Mit «Rückgängig» kommen sie zurück.`)}commit()};
+async function addKid(){const v=$('newkid').value.trim().replace(/\s+/g,' ');if(!v){$('newkid').focus();return}const w=v.split(' ');if(!keys&&!plainOk&&!await ensure(w))return;S.sample=false;S.kids.push({id:uid(),first:w.shift(),last:w.join(' '),g:'',wish:[],out:false});$('newkid').value='';commit();$('newkid').focus();$('kids').lastElementChild.scrollIntoView({block:'nearest'})}
+$('addkid').onclick=addKid;$('newkid').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();addKid()}};
+function openKid(id){wk=id;drawKid();if(!$('dkid').open)$('dkid').showModal();$('kbody').scrollTop=0}
+function drawKid(){const k=kid(wk);if(!k){$('dkid').close();return}$('kname').textContent=nameOf(k,1)||'Kind';const o=S.kids.filter(x=>x!=k);
+  $('kbody').innerHTML=`<div class="row"><label class="f">Vorname<input id="kf" data-f="first" value="${esc(k.first)}" autocomplete="off"></label><label class="f">Nachname<input id="kl2" data-f="last" value="${esc(k.last)}" autocomplete="off"></label></div>
+  <div><h3>Geschlecht</h3><div class="seg" id="kg">${[['w','Mädchen (w)'],['m','Knabe (m)'],['','Keine Angabe']].map(([v,t])=>`<button type="button" data-g="${v}" aria-pressed="${k.g==v}">${t}</button>`).join('')}</div></div>
+  <div><h3>Wunschplatz</h3><div class="chips">${Object.entries(WISH).map(([w,t])=>`<button type="button" data-w="${w}" aria-pressed="${!!has(k,w)}">${t}</button>`).join('')}</div></div>
+  <label class="opt"><input type="checkbox" id="kout"${k.out?' checked':''}><span>Fehlt (wird beim Verteilen ausgelassen)</span></label>
+  <div><h3>Wer sitzt daneben?</h3>${S.rules.map((r,i)=>r.a==k.id||r.b==k.id?`<div class="rule"><span>${r.k=='near'?'neben':'nicht neben'} ${esc(nameOf(kid(r.a==k.id?r.b:r.a)))}</span><button type="button" class="x" data-r="${i}" aria-label="Regel entfernen">×</button></div>`:'').join('')}${o.length?`<div class="row" style="margin-top:6px"><select id="ko" class="g" aria-label="Anderes Kind">${o.map(x=>`<option value="${esc(x.id)}">${esc(nameOf(x))}</option>`).join('')}</select><button type="button" data-n="apart">Nicht neben</button><button type="button" data-n="near">Neben</button></div>`:''}</div>`}
+$('kbody').onchange=async e=>{const k=kid(wk),f=e.target.dataset.f;if(!k)return;if(e.target.id=='kout'){setOut(k,e.target.checked);commit()}if(!f)return;const v=e.target.value.trim(),id=wk;if(!keys&&!plainOk&&v){if(!await ensure([v])){drawKid();return}S.sample=false}if(kid(id)){kid(id)[f]=v;commit();if(wk==id)$('kname').textContent=nameOf(kid(id),1)||'Kind'}};
+$('kbody').onclick=e=>{const b=e.target.closest('button'),k=kid(wk);if(!b||!k)return;const d=b.dataset;if(d.g!=null)k.g=d.g;if(d.w)setWish(k,d.w,!has(k,d.w));if(d.r!=null)S.rules.splice(+d.r,1);if(d.n)addRule(k.id,$('ko').value,d.n);commit();drawKid()};
+$('knext').onclick=()=>{const i=S.kids.findIndex(k=>k.id==wk);openKid(S.kids[(i+1)%S.kids.length].id)};
+$('kdel').onclick=()=>{const n=nameOf(kid(wk));dropKid(wk);$('dkid').close();commit();toast(`${n} entfernt. Mit «Rückgängig» kommt das Kind zurück.`)};
+
+/* ---------- Startseite ---------- */
+let home=false;
+function setHome(v){home=v;document.body.classList.toggle('home',v);$('home').hidden=!v;if(v){closeMenu();setArm(null);sel.clear();drawHome()}else requestAnimationFrame(fit)}
+const roomsOf=c=>{const l=W.rooms.filter(r=>Object.keys(W.at[c.id+'|'+r.id]||{}).length),f=W.last?.[c.id];return l.sort((a,b)=>(b.id==f)-(a.id==f))};
+function drawHome(){fold();$('hcards').innerHTML=W.classes.map(c=>{const l=roomsOf(c),r=l[0]||W.rooms.find(r=>r.id==W.last?.[c.id])||W.rooms[0],at=W.at[c.id+'|'+r.id]||{},ok=new Set(c.kids.map(k=>k.id)),items=r.items.map(i=>at[i.id]&&ok.has(at[i.id][0])?{...i,kid:at[i.id][0]}:i),n=c.kids.length;
+    return`<div class="card"><button class="cm" data-c="${esc(c.id)}" data-r="${esc(r.id)}">${pic({room:r.room,items,kids:c.kids,opt:c.opt,jobs:c.jobs})}<b>${esc(c.name)}</b><span class="soft">${n?`${n} ${n==1?'Kind':'Kinder'}, ${esc(r.name)}`:'Noch keine Kinder'}</span></button>${l.length>1?`<div class="chips">${l.slice(1).map(x=>`<button data-c="${esc(c.id)}" data-r="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`:''}</div>`}).join('')+'<div class="card"><button class="cm new" data-new="1"><span class="plus">+</span><b>Neue Klasse</b></button></div>'}
+$('hcards').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.new){addClass();$('newkid').focus();return}openW(b.dataset.c,b.dataset.r);tab='pl';ui()};
+$('homeb').onclick=()=>setHome(!home);$('hman').onclick=()=>manage();$('dman').addEventListener('close',()=>{if(home)drawHome()});
+
+/* ---------- Fertige Zimmer ---------- */
+const std=(w,h,o={})=>[mk('board',w/2,12),mk('door',w-70,h,{r:180}),...[.25,.5,.75].map(f=>mk('win',0,h*f,{r:-90})),mk('desk',170,115),mk('shelf',w-35,h*.32,{r:90}),mk('sink',w-60,60),mk('plant',45,h-55)].filter(i=>!o.no?.includes(i.type));
+const TPL=[['Klassenzimmer','Zweierreihen, 10 × 8 m',1000,800,'rows',0,()=>std(1000,800)],['Gruppentische','Vierergruppen, 10 × 8.5 m',1000,850,'group',0,()=>std(1000,850)],['Hufeisen','Alle sehen sich, 10 × 8.5 m',1000,850,'u',0,()=>std(1000,850)],['Stuhlkreis','Kindergarten oder Klassenrat, 9 × 8 m',900,800,'circle',0,()=>[...std(900,800,{no:['desk']}),mk('rug',450,455,{w:220,h:220})]],['Prüfung','Einzeltische mit Abstand, 11 × 9 m',1100,900,'single',0,()=>std(1100,900)],['Gruppenraum','Klein, 8 Plätze, 6.5 × 5.5 m',650,550,'rows',8,()=>[mk('board',325,12,{w:200}),mk('door',580,550,{r:180}),mk('win',0,275,{r:-90}),mk('shelf',615,130,{r:90})]]];
+const tplS=(t,old=[])=>withS({room:[[0,0],[t[2],0],[t[2],t[3]],[0,t[3]]],items:[...t[6](),...old]},()=>{layout(t[4],t[5]||S.kids.filter(k=>!k.out).length||24);return{room:S.room,items:S.items}});
+function openTpl(){const h=TPL.map((t,i)=>{const x=tplS(t);return`<button type="button" data-i="${i}">${pic(x,{bare:1})}<b>${t[0]}</b><span class="soft">${t[1]}</span></button>`}).join('');$('tpls').innerHTML=h;$('dtpl').showModal()}
+$('tpl').onclick=openTpl;$('tpls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=tplS(TPL[b.dataset.i],seats());S.room=x.room;S.items=x.items;sel.clear();$('dtpl').close();commit();fit();toast('Vorlage übernommen. Alles lässt sich verschieben und anpassen.')};
+
+/* ---------- Tischreihe aufziehen ---------- */
+function rowOf(t,a,b){const dx=b.x-a.x,dy=b.y-a.y,h=Math.abs(dx)>=Math.abs(dy),d=h?dx:dy,w=C[t].w,f=mk(t,a.x,a.y,{r:h?0:90});snap(f);return Array.from({length:Math.min(12,1+Math.round(Math.abs(d)/w))},(_,i)=>({...f,id:uid(),x:f.x+(h?Math.sign(d)*w*i:0),y:f.y+(h?0:Math.sign(d)*w*i)})).filter(i=>inPoly(i.x,i.y))}
+function placeRow(l){if(!l.length)return;S.items.push(...l);if(view.ts)l.forEach(t=>fillTable(t,S.items));sel=new Set(l.map(i=>i.id));setArm(null);sel=new Set(l.map(i=>i.id));commit()}
+$('ots').onchange=e=>{view.ts=e.target.checked;saveView()};
+
+/* ---------- Stift und Finger ---------- */
+let coarse=false;
+addEventListener('pointerdown',e=>{const c=e.pointerType=='touch'||e.pointerType=='pen';if(c!=coarse){coarse=c;document.body.classList.toggle('coarse',c)}},true);
+
+/* ---------- Ruhige Beamer-Ansicht ---------- */
+let idleT=0;
+function wake(){if(!showing&&!document.body.classList.contains('idle'))return;document.body.classList.remove('idle');clearTimeout(idleT);if(showing)idleT=setTimeout(()=>showing&&document.body.classList.add('idle'),3000)}
+for(const n of['pointermove','pointerdown','keydown'])addEventListener(n,wake,true);
+
+/* ---------- Gespeichert, Sicherungskopie ---------- */
+function setSaved(t,bad){const e=$('saved');if(e.textContent!=t)e.textContent=t;e.classList.toggle('bad',!!bad)}
+const DAY=864e5,dstr=t=>new Date(t).toLocaleDateString('de-CH');
+function touched(){if(!real(W))return;let c=false;if(!view.since){view.since=Date.now();c=true}if(!view.dirty){view.dirty=true;c=true}if(c)saveView(true)}
+async function backup(){fold();const j=JSON.stringify(W),ok=await save('Sitzpläne '+today()+'.json',new Blob([keys?await sealW(j,keys):j],{type:'application/json'}));if(ok){view.bak=Date.now();view.dirty=false;view.snz=0;saveView(true);$('rem').hidden=true;toast('Sicherungskopie gespeichert.')}}
+function remind(){const from=view.bak||view.since,due=view.every&&from&&view.dirty&&S&&real(W)&&Date.now()-from>view.every*DAY&&Date.now()>(view.snz||0);$('rem').hidden=!due;if(due){const d=Math.floor((Date.now()-from)/DAY);$('remt').textContent=view.bak?`Ihre letzte Sicherungskopie ist ${d} Tage alt.`:'Sie haben noch keine Sicherungskopie. Ohne sie sind die Pläne weg, wenn der Browser geleert wird.'}}
+$('remy').onclick=backup;$('remn').onclick=()=>{view.snz=Date.now()+3*DAY;saveView(true);$('rem').hidden=true};
+$('vbak').onchange=e=>{view.every=+e.target.value;saveView(true);remind()};
+
+/* ---------- Aufklappbare Bereiche merken sich ihren Zustand ---------- */
+document.querySelectorAll('details.sec').forEach(d=>{const k=d.dataset.o;if(view.open&&k in view.open)d.open=view.open[k];d.addEventListener('toggle',()=>{view.open={...view.open,[k]:d.open};saveView(true)})});
 
 /* ---------- Passwortschutz ----------
    Aufbau wie bei KPAL: Alles ist mit einem zufälligen Schlüssel verschlüsselt (AES-GCM 256). Dieser liegt
@@ -996,18 +1105,21 @@ async function unlockEnv(d,secret,art){let dek;try{dek=await unpack(d[art],secre
 
 let keys=null,plainOk=false,frozen=false,saving=Promise.resolve(),seq=0,saveOk=true;
 const real=w=>w.classes.some(c=>!c.sample&&c.kids.some(k=>k.first||k.last));
-const failed=()=>{if(saveOk)toast('Achtung: Der Browser konnte nicht speichern. Bitte unter «Mehr» als Datei speichern.');saveOk=false};
-function store(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;if(frozen||!S)return;fold();const j=JSON.stringify(W);
-  if(!keys){if(real(W)&&!plainOk)return;try{localStorage.setItem(KEY,j);saveOk=true}catch{failed()}return}
-  const me=++seq,k=keys;saving=saving.then(async()=>{if(me!=seq||frozen)return;const t=await sealW(j,k);if(me!=seq||frozen)return;localStorage.setItem(KEY,t);localStorage.removeItem('sitzplan-v1');saveOk=true}).catch(failed)}
+const failed=()=>{if(saveOk)toast('Achtung: Der Browser konnte nicht speichern. Bitte unter «Mehr» als Datei speichern.');saveOk=false;setSaved('Nicht gespeichert',1)};
+function store(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;if(frozen||!S)return;fold();touched();const j=JSON.stringify(W);
+  if(!keys){if(real(W)&&!plainOk)return setSaved('Nicht gespeichert',1);try{localStorage.setItem(KEY,j);saveOk=true;setSaved(real(W)?'Gespeichert, ohne Passwort':'Gespeichert')}catch{failed()}return}
+  setSaved('Wird gespeichert …');const me=++seq,k=keys;saving=saving.then(async()=>{if(me!=seq||frozen)return;const t=await sealW(j,k);if(me!=seq||frozen)return;localStorage.setItem(KEY,t);localStorage.removeItem('sitzplan-v1');saveOk=true;setSaved('Gespeichert')}).catch(failed)}
 /* Zweites Fenster: nur das zuletzt benutzte speichert weiter */
 addEventListener('storage',e=>{if(e.key!=KEY||!S||frozen)return;frozen=true;closeAll();$('ubody').innerHTML='<h2>In einem anderen Fenster offen</h2><p>Der Sitzplan-Generator wurde in einem zweiten Fenster geöffnet. Damit nichts verloren geht, speichert nur eines davon.</p><button type="button" class="main" data-u="reload">Hier weiterarbeiten</button>';$('dun').className='full';$('dun').showModal()});
 const closeAll=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close());
 
+const eye=i=>`<label class="opt"><input type="checkbox" data-eye="${i}"><span>Passwort anzeigen</span></label>`;
+document.addEventListener('change',e=>{const i=e.target.dataset?.eye;if(i)i.split(',').forEach(x=>$(x).type=e.target.checked?'text':'password')});
+
 /* Entsperren: beim Start (voll) oder für eine geöffnete Datei */
 let un=null;
 function unlockUI(env,full,msg){return new Promise(res=>{un={env,full,art:'pw',res};$('dun').className=full?'full':'';drawUn(msg);if(!$('dun').open)$('dun').showModal();$('uin')?.focus()})}
-function drawUn(msg){const{env,full,art}=un,nf=art=='nf';$('ubody').innerHTML=`<h2>${full?'Sitzpläne gesperrt':'Geschützte Datei öffnen'}</h2>${msg?`<p>${esc(msg)}</p>`:''}${!nf&&env.hint?`<p><b>Merkhilfe:</b> ${esc(env.hint)}</p>`:''}<label class="f">${nf?'Notfallschlüssel vom Notfallblatt':'Passwort'}<input id="uin" type="${nf?'text':'password'}" autocomplete="off" spellcheck="false"${nf?' placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"':''}></label><p class="err" id="uerr" role="alert" hidden></p><div class="row"><button class="main g" id="ugo">Öffnen</button>${full?'':'<button type="button" class="g" data-u="cancel">Abbrechen</button>'}</div>${env.nf?`<button type="button" class="lk" data-u="swap">${nf?'Zurück zum Passwort':'Passwort vergessen? Mit dem Notfallschlüssel öffnen'}</button>`:''}${full?'<button type="button" class="lk" data-u="reset">Ohne diese Daten neu beginnen</button>':''}`}
+function drawUn(msg){const{env,full,art}=un,nf=art=='nf';$('ubody').innerHTML=`<h2>${full?'Sitzpläne gesperrt':'Geschützte Datei öffnen'}</h2>${msg?`<p>${esc(msg)}</p>`:''}${!nf&&env.hint?`<p><b>Merkhilfe:</b> ${esc(env.hint)}</p>`:''}<label class="f">${nf?'Notfallschlüssel vom Notfallblatt':'Passwort'}<input id="uin" type="${nf?'text':'password'}" autocomplete="off" spellcheck="false"${nf?' placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"':''}></label>${nf?'':eye('uin')}<p class="err" id="uerr" role="alert" hidden></p><div class="row"><button class="main g" id="ugo">Öffnen</button>${full?'':'<button type="button" class="g" data-u="cancel">Abbrechen</button>'}</div>${env.nf?`<button type="button" class="lk" data-u="swap">${nf?'Zurück zum Passwort':'Passwort vergessen? Mit dem Notfallschlüssel öffnen'}</button>`:''}${full?'<button type="button" class="lk" data-u="reset">Ohne diese Daten neu beginnen</button>':''}`}
 $('dun').addEventListener('cancel',e=>{if($('dun').className=='full')e.preventDefault()});
 $('dun').addEventListener('close',()=>{if($('dun').open)return;const u=un;un=null;u?.res(null)});
 $('uform').onsubmit=async e=>{e.preventDefault();const u=un,b=$('ugo');if(!u||b.disabled)return;const v=$('uin').value,err=m=>{$('uerr').textContent=m;$('uerr').hidden=false;b.disabled=false;b.textContent='Öffnen';$('uin').select()};
@@ -1021,7 +1133,7 @@ let pn=null;
 const PWT={leer:'Mindestens 12 Zeichen. Gut sind vier Wörter, die nichts miteinander zu tun haben, mit Zeichen dazwischen.',kontext:'Zu leicht zu erraten: Es enthält einen Namen aus der Klasse oder den Klassennamen.',einfach:'Zu leicht zu erraten: häufige Wörter, Wiederholungen oder Folgen wie 123.'};
 const words=()=>[...W.classes.flatMap(c=>[c.name,...c.kids.flatMap(k=>[k.first,k.last])]),...(pn?.names||[])].filter(Boolean);
 const pwMsg=(r,n)=>r.grund=='kurz'?`Noch zu kurz: mindestens 12 Zeichen (jetzt ${n}).`:r.ok?r.stufe>2?'Stark.':'Mittel. Noch besser mit einem weiteren Wort.':PWT[r.grund]||PWT.einfach;
-function askPw(mode,names){return new Promise(res=>{pn={mode,names,res};const neu=mode=='new';$('pbody').innerHTML=`<h2>${neu?'Namen der Kinder schützen':'Neues Passwort setzen'}</h2><p>${neu?'Bevor echte Namen gespeichert werden, braucht es ein Passwort. Es schützt alle Klassen in diesem Browser und in den Dateien, die Sie speichern.':mode=='reset'?'Sie haben mit dem Notfallschlüssel geöffnet. Setzen Sie jetzt ein neues Passwort. Der Notfallschlüssel gilt weiterhin.':'Der Notfallschlüssel gilt weiterhin. Früher gespeicherte Dateien öffnen sich mit dem alten Passwort.'}</p><label class="f">Passwort<input id="p1" type="password" autocomplete="new-password"></label><p class="soft" id="pinfo" aria-live="polite">${PWT.leer}</p><label class="f">Passwort wiederholen<input id="p2" type="password" autocomplete="new-password"></label><label class="f">Merkhilfe (freiwillig, ohne Passwort lesbar)<input id="ph" maxlength="80" autocomplete="off" placeholder="z. B. Name meines ersten Velos" value="${esc(keys?.hint||'')}"></label>${neu?'<label class="opt"><input type="checkbox" id="pok"><span>Ich habe verstanden: Ohne Passwort und ohne Notfallschlüssel lassen sich die Daten nicht mehr öffnen, auch von der Schule nicht.</span></label>':''}<p class="err" id="perr" role="alert" hidden></p><div class="row"><button class="main g" id="pgo">Passwort setzen</button><button type="button" class="g" id="pno">Abbrechen</button></div>`;$('dpw').showModal();$('p1').focus()})}
+function askPw(mode,names){return new Promise(res=>{pn={mode,names,res};const neu=mode=='new';$('pbody').innerHTML=`<h2>${neu?'Namen der Kinder schützen':'Neues Passwort setzen'}</h2><p>${neu?'Bevor echte Namen gespeichert werden, braucht es ein Passwort. Es schützt alle Klassen in diesem Browser und in den Dateien, die Sie speichern.':mode=='reset'?'Sie haben mit dem Notfallschlüssel geöffnet. Setzen Sie jetzt ein neues Passwort. Der Notfallschlüssel gilt weiterhin.':'Der Notfallschlüssel gilt weiterhin. Früher gespeicherte Dateien öffnen sich mit dem alten Passwort.'}</p><label class="f">Passwort<input id="p1" type="password" autocomplete="new-password"></label><p class="soft" id="pinfo" aria-live="polite">${PWT.leer}</p><label class="f">Passwort wiederholen<input id="p2" type="password" autocomplete="new-password"></label>${eye('p1,p2')}<label class="f">Merkhilfe (freiwillig, ohne Passwort lesbar)<input id="ph" maxlength="80" autocomplete="off" placeholder="z. B. Name meines ersten Velos" value="${esc(keys?.hint||'')}"></label>${neu?'<label class="opt"><input type="checkbox" id="pok"><span>Ich habe verstanden: Ohne Passwort und ohne Notfallschlüssel lassen sich die Daten nicht mehr öffnen, auch von der Schule nicht.</span></label>':''}<p class="err" id="perr" role="alert" hidden></p><div class="row"><button class="main g" id="pgo">Passwort setzen</button><button type="button" class="g" id="pno">Abbrechen</button></div>`;$('dpw').showModal();$('p1').focus()})}
 $('pform').oninput=e=>{if(e.target.id=='p1')$('pinfo').textContent=pwMsg(passwortStaerke(e.target.value,words()),[...e.target.value].length)};
 $('pbody').onclick=e=>{if(e.target.id=='pno')$('dpw').close()};
 $('dpw').addEventListener('close',()=>{if($('dpw').open)return;const p=pn;pn=null;$('pbody').innerHTML='';p?.res(false)});
@@ -1049,7 +1161,7 @@ $('ndone').onclick=()=>{if(!$('nok').checked){$('nerr').textContent='Bitte zuers
 async function lockNow(auto){if(!keys||!S||frozen)return;store();await saving;if(!saveOk)return toast('Sperren ist nicht möglich, weil der Browser nicht speichern kann.');
   let env=null;try{env=JSON.parse(localStorage.getItem(KEY))}catch{}if(!isEnv(env))return toast('Sperren ist nicht möglich, weil der Browser nicht speichern kann.');
   if(showing)show.end();closeAll();closeMenu();setHelp(false);fly=null;run++;S=null;keys=null;W={v:2,cur:{},classes:[],rooms:[],at:{}};undo=[];redo=[];last='';clip=null;props3=[];pool=[];inW=null;inK=null;sel.clear();pick=null;hint('');rows=[];$('toast').hidden=true;$('toast').textContent='';
-  svg.innerHTML='';for(const i of['kids','rules','ra','rb','chips','plans','fair','jobs','props','props3','mc','mr','selc','selr','kwish','prev','warn','fmsg'])$(i).innerHTML='';for(const i of['itext','etitle','enote','pname'])$(i).value='';$('kname').textContent='';
+  svg.innerHTML='';for(const i of['kids','rules','ra','rb','chips','plans','fair','jobs','props','props3','mc','mr','selc','selr','kbody','prev','warn','fmsg','hcards','mbar','epre','tpls'])$(i).innerHTML='';picC.clear();multi=null;wk=null;if(home)setHome(false);$('rem').hidden=true;setSaved('');for(const i of['itext','etitle','enote','pname','newkid'])$(i).value='';$('kname').textContent='';
   await resume(env,auto?`Nach ${view.lock} Minuten ohne Eingabe automatisch gesperrt.`:'')}
 async function resume(env,msg){const r=await unlockUI(env,true,msg);if(!r)return;keys=r.keys;begin(r.w);if(r.viaNf)askPw('reset')}
 $('lockb').onclick=$('mlock').onclick=()=>lockNow();
@@ -1063,7 +1175,7 @@ function uiLock(){$('lockb').hidden=!keys;$('prot').hidden=!!keys||!real(W);$('m
 
 /* ---------- Start ---------- */
 const ro=new ResizeObserver(()=>{closeMenu();S&&fit()});
-function begin(w){W=w;openW(W.cur.c,W.cur.r);thumbs();ro.observe(svg);document.fonts.ready.then(render)}
+function begin(w){W=w;openW(W.cur.c,W.cur.r);thumbs();if(W.classes.length>1)setHome(true);remind();ro.observe(svg);document.fonts.ready.then(render)}
 function start(d){let x=null,first=false,raw=[];if(['kl','zi','pl','am'].includes(d?.tab))tab=d.tab;applyView();
   try{raw=[KEY,'sitzplan-v1'].map(k=>localStorage.getItem(k))}catch{}
   raw=raw.map(t=>{try{return JSON.parse(t)}catch{return null}});if(isEnv(raw[0])){resume(raw[0]);return}
