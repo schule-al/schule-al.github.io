@@ -14,11 +14,20 @@
 | Bildnerisches Gestalten | AnimAL | https://schule-al.github.io/AnimAL/ |
 
 - `index.html`: die Seite. Die Versionsnummern liest sie selbst aus dem Changelog jeder App, sie muss bei neuen Versionen nicht angepasst werden.
+- `status.js`: der Stand jeder App (Alpha, Beta, Veröffentlicht). **Nur hier ändern**, Übersichtsseite und Infoseiten lesen ihn von dort.
 - `bilder/`: Bildschirmfotos der Apps.
 - `DrAwL/`: das Zeichenprogramm DrAwL. Es liegt direkt in diesem Repository (nicht in einem eigenen).
 - `AnimAL/`: das Animationsprogramm AnimAL. Es liegt ebenfalls direkt in diesem Repository.
 - `AL-Writer/`: die Schreib-App AL-Writer mit Lehrer-App. Sie liegt ebenfalls direkt in diesem Repository.
 - `KPAL/`: die KITS-Pass-App KPAL für Lehrpersonen, nur die fertige App (`dist/KPAL.html`), Infoseite und Changelog. Der Quellcode liegt im privaten Repository `schule-al/KPAL`; neue Versionen werden von dort hierher kopiert.
-- Neue App dazu: eine Fläche (`<article class="tile">`) in die passende Fach-Gruppe kopieren, Texte, Links und Bild anpassen, im Reiter-Menü oben eintragen.
+- Neue App dazu: siehe [CLAUDE.md](CLAUDE.md).
+
+## Was der Stand bedeutet
+
+| Stand | Bedeutung |
+|---|---|
+| Alpha | In Entwicklung. Noch nicht mit Kindern getestet. |
+| Beta | Im Test mit Kindern und Lehrpersonen. |
+| Veröffentlicht | Geprüft und bereit, auch für andere Schulen. |
 
 **Frei nutzbar für Schulen:** [CC BY-NC 4.0](LICENSE). Name und Logo des Schulhauses Altstetterstrasse sind ausgenommen.

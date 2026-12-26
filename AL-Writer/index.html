@@ -36,6 +36,7 @@ figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
 footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
 </style>
+<script src="https://schule-al.github.io/status.js" defer></script>
 </head>
 <body>
 <main>
@@ -43,7 +44,8 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
     <img src="docs/bilder/logo.svg" alt="AL-Writer-Logo">
     <div>
       <h1>AL-Writer</h1>
-      <p class="lead">Schreiben im Schreibmaschinen-Stil – mit Textformen, Rechtschreibhilfe ohne Internet und Zielen, die die Lehrperson setzt.</p>
+      <p class="lead">Die Kinder schreiben am Computer, mit Checkliste zur Textform und Rechtschreibhilfe. In der Lehrer-App setzen Sie jedem Kind Ziele und sehen, was es schon kann.</p>
+      <div class="al-status-box" data-app="AL-Writer"><span class="al-status">Alpha · in Entwicklung</span><span>Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.</span></div>
       <div class="btns">
         <a class="btn pri" href="dist/AL-Writer.html">App öffnen</a>
         <a class="btn" href="dist/AL-Writer-Lehrperson.html">Lehrer-App öffnen</a>
@@ -51,7 +53,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
         <a class="btn" href="docs/AL-Writer-Sammelkarten.pdf">Sammelkarten (PDF)</a>
         <a class="btn" href="https://github.com/schule-al/schule-al.github.io/tree/main/AL-Writer">Quellcode</a>
       </div>
-      <p class="ver">Version <span id="ver">Alpha 0.2</span> · <a href="CHANGELOG.md">Änderungen</a> · ab 4. Klasse · Chrome oder Edge</p>
+      <p class="ver"><span id="ver"></span> · <a href="CHANGELOG.md">Änderungen</a> · ab 4. Klasse · Chrome oder Edge</p>
     </div>
   </div>
 
@@ -109,14 +111,13 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
     <ul>
       <li>Die Rechtschreib- und Grammatikprüfung läuft ganz ohne Internet. Sie kann sich irren; die Kinder sollen ihren Text immer auch selbst lesen.</li>
       <li>Nur das Verbinden mit der Lehrer-App braucht Internet.</li>
-      <li>Alpha-Version: Es kann noch Fehler geben. Neue Versionen erscheinen hier mit Änderungsliste.</li>
       <li>Frei nutzbar für Schulen (CC BY-NC 4.0). Wörterbücher und Daten von anderen behalten ihre Lizenz: <a href="LIZENZEN.md">Lizenzen</a>.</li>
     </ul>
   </div>
   <footer>Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich · <a href="https://schule-al.github.io/">Alle Apps</a></footer>
 </main>
 <script>
-fetch('CHANGELOG.md').then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/^##\s+((?:Alpha|Beta)\s+\d+\.\d+(?:\.\d+)?)/m);if(m)document.getElementById('ver').textContent=m[1];}).catch(()=>{});
+fetch('CHANGELOG.md').then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/^##\s+((?:Alpha|Beta)\s+\d+\.\d+(?:\.\d+)?)/m);if(m)document.getElementById('ver').textContent=m[1].replace(/^(Alpha|Beta)\s+/,'Version ');}).catch(()=>{});
 </script>
 </body>
 </html>

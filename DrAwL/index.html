@@ -36,6 +36,7 @@ figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
 footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
 </style>
+<script src="https://schule-al.github.io/status.js" defer></script>
 </head>
 <body>
 <main>
@@ -43,7 +44,8 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
     <img src="docs/bilder/logo.svg" alt="DrAwL-Logo">
     <div>
       <h1>DrAwL</h1>
-      <p class="lead">Zeichnen mit Ebenen – und neue Werkzeuge mit kurzen Tutorials dazulernen.</p>
+      <p class="lead">Ein Zeichenprogramm, das mit wenigen Werkzeugen beginnt. 16 weitere schalten Sie mit Codes frei, jedes mit kurzer Anleitung und Aufgabe.</p>
+      <div class="al-status-box" data-app="DrAwL"><span class="al-status">Alpha · in Entwicklung</span><span>Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.</span></div>
       <div class="btns">
         <a class="btn pri" href="dist/DrAwL.html">App öffnen</a>
         <a class="btn" href="dist/DrAwL.html" download>Herunterladen</a>
@@ -97,7 +99,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
   <footer>Entwickelt am Schulhaus Altstetterstrasse, Zürich · <a href="../">Alle Apps</a></footer>
 </main>
 <script>
-fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?'Aktuelle Version: '+m[1]:'';}).catch(()=>{document.getElementById('ver').textContent='';});
+fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?m[1].replace(/^(Alpha|Beta)\s+/,'Version '):'';}).catch(()=>{document.getElementById('ver').textContent='';});
 </script>
 </body>
 </html>

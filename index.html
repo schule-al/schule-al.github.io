@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apps aus dem Schulhaus Altstetterstrasse</title>
-<meta name="description" content="Lern-Apps für Schulkinder: Podcast, Comic, 3D-Druck, Musik, Zeichnen und Animation. Laufen im Browser, ohne Installation und ohne Konto.">
+<meta name="description" content="Apps für den Unterricht: schreiben, Podcasts, Comics, 3D-Druck, Musik, Zeichnen, Trickfilm und KITS-Pass. Laufen im Browser, ohne Installation und ohne Konto.">
 <meta property="og:title" content="Apps aus dem Schulhaus Altstetterstrasse">
-<meta property="og:description" content="Lern-Apps für Schulkinder: Podcast, Comic, 3D-Druck, Musik, Zeichnen und Animation. Laufen im Browser, ohne Installation und ohne Konto.">
+<meta property="og:description" content="Apps für den Unterricht: schreiben, Podcasts, Comics, 3D-Druck, Musik, Zeichnen, Trickfilm und KITS-Pass. Laufen im Browser, ohne Installation und ohne Konto.">
 <meta property="og:image" content="https://schule-al.github.io/bilder/podcast.jpg">
 </head>
 <body>
@@ -25,46 +25,58 @@ main{padding:20px 0 64px}.group{margin-top:44px}.ghead{display:flex;align-items:
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}.go,.more{text-decoration:none;font-size:17px;border-radius:12px;padding:9px 18px}.go{background:var(--cb);color:var(--cfg)}.go:hover{filter:brightness(1.06)}.more{border:2px solid #e1e6ef}.more:hover{border-color:#9aa1ae}
 .teach{margin-top:60px;display:grid;grid-template-columns:1fr 2fr;gap:28px;border-top:2px solid #dfe4ee;padding-top:40px}.teach h2{font-size:28px;margin:0}.teach dl{display:grid;grid-template-columns:1fr 1fr;gap:22px 32px;margin:0}.teach dt{font-weight:700}.teach dd{margin:2px 0 0;color:#5b6170}footer{border-top:2px solid #dfe4ee;padding:24px 0 40px;color:#5b6170;font-size:15px}footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 @media (max-width:900px){.g2,.g3,.teach,.teach dl{grid-template-columns:1fr}.g1 .tile{grid-template-columns:1fr}}
+.stand{margin-top:24px;background:#fff;border:1px solid #e1e6ef;border-radius:18px;padding:20px 22px}.stand h2{font-size:22px;margin:0 0 12px}.stand ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px}.stand p{margin:6px 0 0;font-size:16px;color:#3d4352}
+.top3{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 6px}.was{margin:0 0 8px;font-weight:700}
+@media (max-width:900px){.stand ul{grid-template-columns:1fr}}
 </style>
+<script src="status.js"></script>
 <div class="page">
 <header class="top">
  <div class="wrap">
   <h1>Apps aus dem Schulhaus Altstetterstrasse</h1>
-  <p>Lern-Apps, die Kinder und Lehrpersonen hier gemeinsam ausprobiert haben. Sie laufen im Browser, brauchen keine Installation und kein Konto.</p>
-  <nav class="cats" aria-label="Fächer"><div class="cat c-de"><a class="tab" href="#deutsch"><span class="dot"></span>Deutsch</a><div class="menu"><div class="list"><a href="#writer"><b>AL-Writer</b><span>Texte schreiben, Kompetenzen sammeln</span></a><a href="#podcast"><b>AL-Podcast-Studio</b><span>Podcasts planen, aufnehmen, schneiden</span></a><a href="#comic"><b>ALComic</b><span>Comics mit Sprechblasen gestalten</span></a></div></div></div><div class="cat c-mi"><a class="tab" href="#mi"><span class="dot"></span>Medien und Informatik</a><div class="menu"><div class="list"><a href="#3dprint"><b>AL3Dprint</b><span>Konstruieren und Druck vorbereiten</span></a><a href="#kpal"><b>KPAL</b><span>KITS-Pass der Klasse führen (Lehrpersonen)</span></a></div></div></div><div class="cat c-mu"><a class="tab" href="#musik"><span class="dot"></span>Musik</a><div class="menu"><div class="list"><a href="#daw"><b>AL-DAW</b><span>Songs mit Spuren und Loops bauen</span></a></div></div></div><div class="cat c-bg"><a class="tab" href="#gestalten"><span class="dot"></span>Bildnerisches Gestalten</a><div class="menu"><div class="list"><a href="#drawl"><b>DrAwL</b><span>Zeichnen und Werkzeuge dazulernen</span></a><a href="#animal"><b>AnimAL</b><span>Trickfilme mit Gelenkfiguren</span></a></div></div></div></nav>
+  <p>Apps für den Unterricht, entwickelt an unserer Schule. Anklicken und loslegen: Es braucht keine Installation und kein Konto. Bei jeder App steht, wie weit sie ist.</p>
+  <nav class="cats" aria-label="Fächer"><div class="cat c-de"><a class="tab" href="#deutsch"><span class="dot"></span>Deutsch</a><div class="menu"><div class="list"><a href="#writer"><b>AL-Writer</b><span>Texte schreiben, Ziele setzen</span></a><a href="#podcast"><b>AL-Podcast-Studio</b><span>Einen eigenen Podcast machen</span></a><a href="#comic"><b>ALComic</b><span>Comics gestalten und drucken</span></a></div></div></div><div class="cat c-mi"><a class="tab" href="#mi"><span class="dot"></span>Medien und Informatik</a><div class="menu"><div class="list"><a href="#3dprint"><b>AL3Dprint</b><span>Für den 3D-Drucker entwerfen</span></a><a href="#kpal"><b>KPAL</b><span>KITS-Pass der Klasse führen (Lehrpersonen)</span></a></div></div></div><div class="cat c-mu"><a class="tab" href="#musik"><span class="dot"></span>Musik</a><div class="menu"><div class="list"><a href="#daw"><b>AL-DAW</b><span>Eigene Songs bauen</span></a></div></div></div><div class="cat c-bg"><a class="tab" href="#gestalten"><span class="dot"></span>Bildnerisches Gestalten</a><div class="menu"><div class="list"><a href="#drawl"><b>DrAwL</b><span>Am Computer zeichnen lernen</span></a><a href="#animal"><b>AnimAL</b><span>Kurze Trickfilme machen</span></a></div></div></div></nav>
  </div>
 </header>
 <main class="wrap">
+ <section class="stand" aria-label="Wie weit sind die Apps?">
+  <h2>Wie weit ist eine App?</h2>
+  <ul>
+   <li><span class="al-status" data-stand="alpha">Alpha · in Entwicklung</span><p>Wir sind noch dran. Noch nicht mit Kindern getestet, Fehler sind möglich.</p></li>
+   <li><span class="al-status" data-stand="beta">Beta · im Test</span><p>Wir testen die App gerade mit Kindern und Lehrpersonen.</p></li>
+   <li><span class="al-status" data-stand="veroeffentlicht">Veröffentlicht · geprüft</span><p>Geprüft und bereit, auch für andere Schulen.</p></li>
+  </ul>
+ </section>
  <section id="deutsch" class="group c-de">
   <div class="ghead"><span class="bar"></span><h2>Deutsch</h2><p>Schreiben, sprechen, erzählen</p></div>
   <div class="grid g3">
    <article id="writer" class="tile">
-    <div class="tbody"><p class="who">ab 4. Klasse · <span class="ver" data-log="/AL-Writer/CHANGELOG.md">Alpha 0.8</span></p><h3>AL-Writer</h3><p class="txt">Schreiben im Schreibmaschinen-Stil: Textformen mit Checkliste, Rechtschreib- und Grammatikhilfe ohne Internet, Synonyme, ein Verlauf als Zeitleiste und Schreibkarten mit Würfel (von der Lehrperson freizuschalten). Die App prüft 74 Schreibkompetenzen, die Kinder sammeln dafür Karten wie Abzeichen in einem Spiel; in der Lehrer-App setzen Sie die Ziele.</p><ul class="tags"><li>Textformen</li><li>Rechtschreibung</li><li>74 Kompetenzen</li><li>Lehrer-App</li></ul>
+    <div class="tbody"><p class="top3"><span class="al-status" data-app="AL-Writer">Alpha · in Entwicklung</span><span class="who">Ab 4. Klasse</span></p><h3>AL-Writer</h3><p class="was">Texte schreiben und Schreibkompetenzen sammeln</p><p class="txt">Die Kinder schreiben am Computer, mit Checkliste zur Textform und Rechtschreibhilfe. In der Lehrer-App setzen Sie jedem Kind Ziele und sehen, was es schon kann.</p><ul class="tags"><li>Checklisten</li><li>Rechtschreibung</li><li>74 Kompetenzen</li><li>Lehrer-App</li></ul><p class="who" style="margin-bottom:12px"><span class="ver" data-log="/AL-Writer/CHANGELOG.md"></span></p>
     <div class="acts"><a class="go" href="https://schule-al.github.io/AL-Writer/dist/AL-Writer.html">App öffnen</a><a class="more" href="https://schule-al.github.io/AL-Writer/">Mehr zur App</a></div></div>
     <a class="screen" href="https://schule-al.github.io/AL-Writer/dist/AL-Writer.html" tabindex="-1" aria-hidden="true"><img src="bilder/writer.jpg" alt="" width="1600" height="900" loading="lazy"></a>
    </article>
    <article id="podcast" class="tile">
-    <div class="tbody"><p class="who">ab 4. Klasse · <span class="ver" data-log="/AL-Podcast-Studio/CHANGELOG.md">Alpha 0.23</span></p><h3>AL-Podcast-Studio</h3><p class="txt">Einen eigenen Podcast planen, aufnehmen und schneiden, mit Jingles, Loops und dezenten Stimm-Klängen.</p><ul class="tags"><li>Planen</li><li>Aufnehmen</li><li>Schneiden</li></ul>
+    <div class="tbody"><p class="top3"><span class="al-status" data-app="AL-Podcast-Studio">Alpha · in Entwicklung</span><span class="who">Ab 4. Klasse</span></p><h3>AL-Podcast-Studio</h3><p class="was">Einen eigenen Podcast machen</p><p class="txt">Die Kinder planen ihre Sendung, nehmen sie auf und schneiden sie zur fertigen Tondatei. Musik und Geräusche sind dabei. Es braucht ein Mikrofon, zum Mithören auch Kopfhörer.</p><ul class="tags"><li>Planen</li><li>Aufnehmen</li><li>Schneiden</li></ul><p class="who" style="margin-bottom:12px"><span class="ver" data-log="/AL-Podcast-Studio/CHANGELOG.md"></span></p>
     <div class="acts"><a class="go" href="https://schule-al.github.io/AL-Podcast-Studio/dist/AL-Podcast-Studio.html">App öffnen</a><a class="more" href="https://schule-al.github.io/AL-Podcast-Studio/">Mehr zur App</a></div></div>
     <a class="screen" href="https://schule-al.github.io/AL-Podcast-Studio/dist/AL-Podcast-Studio.html" tabindex="-1" aria-hidden="true"><img src="bilder/podcast.jpg" alt="" width="1600" height="900" loading="lazy"></a>
    </article>
    <article id="comic" class="tile">
-    <div class="tbody"><p class="who">ab 3. Klasse · <span class="ver" data-log="/ALComic/CHANGELOG.md">Alpha 0.7</span></p><h3>ALComic</h3><p class="txt">Comics gestalten: Seitenaufteilung, Fotos mit Comic-Filtern, Sprechblasen, Zeichnen und Drucken.</p><ul class="tags"><li>Einfach-Modus</li><li>Profi-Modus</li><li>Drucken</li></ul>
+    <div class="tbody"><p class="top3"><span class="al-status" data-app="ALComic">Alpha · in Entwicklung</span><span class="who">Ab 3. Klasse</span></p><h3>ALComic</h3><p class="was">Comics gestalten und drucken</p><p class="txt">Die Kinder teilen Seiten auf, setzen Fotos und Sprechblasen ein oder zeichnen selbst. Für Jüngere gibt es einen einfachen Modus mit grossen Knöpfen, für Ältere einen mit allen Werkzeugen.</p><ul class="tags"><li>Fotos und Sprechblasen</li><li>Zeichnen</li><li>Drucken</li></ul><p class="who" style="margin-bottom:12px"><span class="ver" data-log="/ALComic/CHANGELOG.md"></span></p>
     <div class="acts"><a class="go" href="https://schule-al.github.io/ALComic/dist/ALComic.html">App öffnen</a><a class="more" href="https://schule-al.github.io/ALComic/">Mehr zur App</a></div></div>
     <a class="screen" href="https://schule-al.github.io/ALComic/dist/ALComic.html" tabindex="-1" aria-hidden="true"><img src="bilder/comic.jpg" alt="" width="1600" height="900" loading="lazy"></a>
    </article>
   </div>
  </section>
  <section id="mi" class="group c-mi">
-  <div class="ghead"><span class="bar"></span><h2>Medien und Informatik</h2><p>Konstruieren, herstellen und den KITS-Pass führen</p></div>
+  <div class="ghead"><span class="bar"></span><h2>Medien und Informatik</h2><p>Entwerfen, drucken und den KITS-Pass führen</p></div>
   <div class="grid g1">
    <article id="3dprint" class="tile">
-    <div class="tbody"><p class="who">5. und 6. Klasse · <span class="ver" data-log="/AL3Dprint/CHANGELOG.md">0.7.2</span></p><h3>AL3Dprint</h3><p class="txt">Konstruieren wie in Tinkercad und den Druck vorbereiten, in einer App. Für die Drucker Creality K2 und SPARKX i7. Der fertige G-Code kommt per USB-Stick zum Drucker.</p><ul class="tags"><li>CAD</li><li>Slicer</li><li>G-Code</li></ul>
+    <div class="tbody"><p class="top3"><span class="al-status" data-app="AL3Dprint">Alpha · in Entwicklung</span><span class="who">5. und 6. Klasse</span></p><h3>AL3Dprint</h3><p class="was">Gegenstände für den 3D-Drucker entwerfen</p><p class="txt">Die Kinder bauen ihr Objekt aus Formen zusammen, die App macht daraus die Datei für den Drucker (Creality K2 oder SPARKX i7). Diese kommt per USB-Stick zum Drucker. Machen Sie vorher einen Probedruck: Auf den echten Druckern ist die App noch nicht geprüft.</p><ul class="tags"><li>Entwerfen</li><li>Druck vorbereiten</li><li>Lernpfad</li></ul><p class="who" style="margin-bottom:12px"><span class="ver" data-log="/AL3Dprint/CHANGELOG.md"></span></p>
     <div class="acts"><a class="go" href="https://schule-al.github.io/AL3Dprint/dist/AL3Dprint.html">App öffnen</a><a class="more" href="https://schule-al.github.io/AL3Dprint/">Mehr zur App</a></div></div>
     <a class="screen" href="https://schule-al.github.io/AL3Dprint/dist/AL3Dprint.html" tabindex="-1" aria-hidden="true"><img src="bilder/3dprint.jpg" alt="" width="1600" height="900" loading="lazy"></a>
    </article>
    <article id="kpal" class="tile">
-    <div class="tbody"><p class="who">für Lehrpersonen · <span class="ver" data-log="/KPAL/CHANGELOG.md">Alpha 0.1</span></p><h3>KPAL</h3><p class="txt">Den KITS-Pass der Klasse führen: die fünf Pässe der Stadt Zürich vom Kindergarten bis zur Sekundarschule, mit allen Tipps und Links. Kompetenzen für die ganze Klasse und einzelne Kinder markieren und als verschlüsselte Klassendatei speichern, zum Beispiel in OneDrive. Die KI schlägt passende Kompetenzen vor (mit dem Schulcode).</p><ul class="tags"><li>KITS-Pass</li><li>Klasse und Kinder</li><li>Verschlüsselt</li><li>KI-Hilfe</li></ul>
+    <div class="tbody"><p class="top3"><span class="al-status" data-app="KPAL">Alpha · in Entwicklung</span><span class="who">Für Lehrpersonen</span></p><h3>KPAL</h3><p class="was">Den KITS-Pass der Klasse führen</p><p class="txt">Sie halten fest, woran die Klasse und einzelne Kinder in Medien und Informatik gearbeitet haben. Alle fünf Pässe der Stadt Zürich sind mit Tipps und Links dabei. Die Angaben zu den Kindern sind mit einem Passwort geschützt und bleiben bei Ihnen.</p><ul class="tags"><li>Ganze Klasse</li><li>Einzelne Kinder</li><li>Drucken</li><li>KI-Hilfe mit Schulcode</li></ul><p class="who" style="margin-bottom:12px"><span class="ver" data-log="/KPAL/CHANGELOG.md"></span></p>
     <div class="acts"><a class="go" href="https://schule-al.github.io/KPAL/dist/KPAL.html">App öffnen</a><a class="more" href="https://schule-al.github.io/KPAL/">Mehr zur App</a></div></div>
     <a class="screen" href="https://schule-al.github.io/KPAL/dist/KPAL.html" tabindex="-1" aria-hidden="true"><img src="bilder/kpal.jpg" alt="" width="1600" height="900" loading="lazy"></a>
    </article>
@@ -74,7 +86,7 @@ main{padding:20px 0 64px}.group{margin-top:44px}.ghead{display:flex;align-items:
   <div class="ghead"><span class="bar"></span><h2>Musik</h2><p>Hören und komponieren</p></div>
   <div class="grid g1">
    <article id="daw" class="tile">
-    <div class="tbody"><p class="who">5. und 6. Klasse · <span class="ver" data-log="/AL-DAW/AL-DAW/CHANGELOG.md">Alpha 0.6</span></p><h3>AL-DAW</h3><p class="txt">Ein Musikstudio mit Spuren, Loops und Instrumenten. Im Lernpfad mit 11 Missionen.</p><ul class="tags"><li>Loops</li><li>Instrumente</li><li>Lernpfad</li></ul>
+    <div class="tbody"><p class="top3"><span class="al-status" data-app="AL-DAW">Alpha · in Entwicklung</span><span class="who">5. und 6. Klasse</span></p><h3>AL-DAW</h3><p class="was">Eigene Songs bauen</p><p class="txt">Die Kinder setzen Musik aus fertigen Klangstücken und Instrumenten zusammen. Ein Lernpfad mit 11 kurzen Missionen führt Schritt für Schritt ein, danach ist das ganze Musikstudio offen. Am besten mit Kopfhörern.</p><ul class="tags"><li>Fertige Klänge</li><li>Instrumente</li><li>Lernpfad</li></ul><p class="who" style="margin-bottom:12px"><span class="ver" data-log="/AL-DAW/AL-DAW/CHANGELOG.md"></span></p>
     <div class="acts"><a class="go" href="https://schule-al.github.io/AL-DAW/AL-DAW/dist/AL-DAW.html">App öffnen</a><a class="more" href="https://schule-al.github.io/AL-DAW/">Mehr zur App</a></div></div>
     <a class="screen" href="https://schule-al.github.io/AL-DAW/AL-DAW/dist/AL-DAW.html" tabindex="-1" aria-hidden="true"><img src="bilder/daw.jpg" alt="" width="1600" height="900" loading="lazy"></a>
    </article>
@@ -84,23 +96,23 @@ main{padding:20px 0 64px}.group{margin-top:44px}.ghead{display:flex;align-items:
   <div class="ghead"><span class="bar"></span><h2>Bildnerisches Gestalten</h2><p>Zeichnen, malen und animieren</p></div>
   <div class="grid g2">
    <article id="drawl" class="tile">
-    <div class="tbody"><p class="who">ab 3. Klasse · <span class="ver" data-log="/DrAwL/CHANGELOG.md">Alpha 0.1</span></p><h3>DrAwL</h3><p class="txt">Ein Zeichenprogramm mit Ebenen, das mitwächst: Am Anfang gibt es nur die wichtigsten Werkzeuge. 16 Funktionen wie Pinselspitzen, Spiegeln, Perspektive, Pixel-Modus oder Daumenkino schalten die Kinder mit Codes frei und lernen sie mit Tutorials und kleinen Aufgaben.</p><ul class="tags"><li>Ebenen</li><li>16 Funktionen</li><li>Aufgaben</li><li>Codes</li></ul>
+    <div class="tbody"><p class="top3"><span class="al-status" data-app="DrAwL">Alpha · in Entwicklung</span><span class="who">Ab 3. Klasse</span></p><h3>DrAwL</h3><p class="was">Am Computer zeichnen lernen</p><p class="txt">Das Zeichenprogramm beginnt mit wenigen Werkzeugen. 16 weitere schalten Sie mit Codes frei. Zu jedem gibt es eine kurze Anleitung und eine Aufgabe von 3 bis 5 Minuten.</p><ul class="tags"><li>Zeichnen</li><li>16 Zusatzwerkzeuge</li><li>Aufgaben</li><li>Codes</li></ul><p class="who" style="margin-bottom:12px"><span class="ver" data-log="/DrAwL/CHANGELOG.md"></span></p>
     <div class="acts"><a class="go" href="https://schule-al.github.io/DrAwL/dist/DrAwL.html">App öffnen</a><a class="more" href="https://schule-al.github.io/DrAwL/">Mehr zur App</a></div></div>
     <a class="screen" href="https://schule-al.github.io/DrAwL/dist/DrAwL.html" tabindex="-1" aria-hidden="true"><img src="bilder/drawl.jpg" alt="" width="1600" height="900" loading="lazy"></a>
    </article>
    <article id="animal" class="tile">
-    <div class="tbody"><p class="who">ab 4. Klasse · <span class="ver" data-log="/AnimAL/CHANGELOG.md">Alpha 0.2</span></p><h3>AnimAL</h3><p class="txt">Trickfilme mit Gelenkfiguren im Papier-Stil: Figuren ziehen und aufnehmen, Arme und Beine drehen, die eigene Stimme aufnehmen, und der Mund bewegt sich automatisch mit. Mit der Kamera zoomen, schwenken und der Figur folgen. Am Schluss wird ein Film als MP4 oder WebM gespeichert. Mit Lernpfad in 10 Stufen.</p><ul class="tags"><li>Gelenkfiguren</li><li>Stimme und Mund</li><li>Kamera</li><li>MP4</li><li>Lernpfad</li></ul>
+    <div class="tbody"><p class="top3"><span class="al-status" data-app="AnimAL">Alpha · in Entwicklung</span><span class="who">Ab 4. Klasse</span></p><h3>AnimAL</h3><p class="was">Kurze Trickfilme machen</p><p class="txt">Die Kinder bewegen Figuren durch Ziehen und sprechen die Stimmen selber ein. Der Mund der Figur bewegt sich automatisch mit. Am Schluss speichern sie einen fertigen Film. Ein Lernpfad mit 10 Stufen führt ein.</p><ul class="tags"><li>Figuren</li><li>Eigene Stimme</li><li>Film speichern</li><li>Lernpfad</li></ul><p class="who" style="margin-bottom:12px"><span class="ver" data-log="/AnimAL/CHANGELOG.md"></span></p>
     <div class="acts"><a class="go" href="https://schule-al.github.io/AnimAL/dist/AnimAL.html">App öffnen</a><a class="more" href="https://schule-al.github.io/AnimAL/">Mehr zur App</a></div></div>
     <a class="screen" href="https://schule-al.github.io/AnimAL/dist/AnimAL.html" tabindex="-1" aria-hidden="true"><img src="bilder/animal.jpg" alt="" width="1600" height="900" loading="lazy"></a>
    </article>
   </div>
  </section>
  <section class="teach">
-  <h2>Für Lehrpersonen</h2>
+  <h2>Gut zu wissen</h2>
   <dl>
    <div><dt>Browser</dt><dd>Am besten Chrome oder Edge auf Laptop oder Tablet.</dd></div>
    <div><dt>Ohne Internet</dt><dd>Jede App ist eine einzige Datei. Herunterladen, per Doppelklick öffnen, fertig.</dd></div>
-   <div><dt>Daten</dt><dd>Alles bleibt auf dem Gerät. Gespeichert wird als Datei, zum Beispiel in OneDrive.</dd></div>
+   <div><dt>Speichern</dt><dd>Die Arbeiten liegen auf dem Gerät, nicht auf einem Server von uns. Am Ende der Lektion als Datei speichern, zum Beispiel in OneDrive.</dd></div>
    <div><dt>Frei nutzbar für Schulen</dt><dd>Lizenz CC BY-NC 4.0: nutzen, weitergeben und anpassen, nicht kommerziell.</dd></div>
   </dl>
  </section>
@@ -108,10 +120,10 @@ main{padding:20px 0 64px}.group{margin-top:44px}.ghead{display:flex;align-items:
 <footer><div class="wrap"><span>Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich</span><a href="https://github.com/schule-al">Code auf GitHub</a></div></footer>
 </div>
 <script>
-// Versionsnummern aus dem Changelog jeder App lesen, damit diese Seite nie von Hand angepasst werden muss
+// Den Stand (Alpha, Beta, Veröffentlicht) liefert status.js. Versionsnummern aus dem Changelog jeder App lesen, damit diese Seite nie von Hand angepasst werden muss
 document.querySelectorAll('.ver[data-log]').forEach(el=>{fetch(el.dataset.log).then(r=>r.ok?r.text():'').then(t=>{
  const m=t.match(/^##\s+\[?(?:(Alpha|Beta)\s+)?(\d+\.\d+(?:\.\d+)?)(?:-(alpha|beta))?/mi);if(!m)return;
- const st=m[1]||m[3];el.textContent=(st?st[0].toUpperCase()+st.slice(1).toLowerCase()+' ':'Version ')+m[2];}).catch(()=>{});});
+ el.textContent='Version '+m[2];}).catch(()=>{});});
 </script>
 </body>
 </html>
