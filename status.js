@@ -9,6 +9,7 @@
     'AL-Zeitung': 'alpha',
     'AL3Dprint': 'alpha',
     'KPAL': 'alpha',
+    'AL-PDF': 'alpha',
     'AL-DAW': 'alpha',
     'DrAwL': 'alpha',
     'AnimAL': 'alpha'

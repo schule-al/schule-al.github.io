@@ -1,0 +1,10 @@
+node_modules/
+src/f/
+# Basisschrift: darf ohne schriftliche Zustimmung nicht verbreitet werden
+schrift/
+privat/
+*.ttf
+*.otf
+# Testausgaben
+tests/*
+!tests/*.py

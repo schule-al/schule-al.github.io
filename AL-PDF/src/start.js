@@ -1,0 +1,2 @@
+tisch();$('#app').hidden=true;
+(async()=>{$('#busyt').textContent='Einen Moment …';$('#busy').hidden=false;try{await starteTeile();await startseite();setTimeout(()=>!D&&tourVielleicht('start'),500);navigator.storage?.persist?.().catch(()=>{})}catch(e){console.error(e);$('#start').innerHTML='<div class="inhalt"><h1>Dieser Browser ist zu alt</h1><p>Bitte öffne die Datei mit einem aktuellen Chrome, Edge, Firefox oder Safari.</p></div>'}finally{$('#busy').hidden=true}})();
