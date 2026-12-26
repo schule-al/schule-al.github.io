@@ -24,7 +24,7 @@ function clean(d,behalten){
     for(let i=1;i<=k.n;i++){const e=dk.e?.[i];if(!e||typeof e!=='object')continue;const w={};for(const id of ids)if(Object.hasOwn(FNAME,e.w?.[id]))w[id]=e.w[id];k.e[i]={w,bem:t(e.bem)}}}
   const p=d.pruef;
   return {id:behalten&&okId(d.id)?d.id:uid(),art:d.art==='ziele'?'ziele':'raster',titel:t(d.titel,200),fach:FAECHER.includes(d.fach)?d.fach:'',stufe:STUFEN.includes(d.stufe)?d.stufe:'',thema:t(d.thema,200),autor:t(d.autor,80),quer:!!d.quer,
-    opt:Object.fromEntries(Object.keys(OPT).map(k=>[k,!!o[k]])),geaendert:Number(d.geaendert)||Date.now(),zeilen:z,klasse:k,
+    opt:Object.fromEntries(Object.keys(OPT).map(k=>[k,!!o[k]])),geaendert:Number(d.geaendert)||Date.now(),pin:!!(behalten&&d.pin),weg:behalten?Number(d.weg)||0:0,zeilen:z,klasse:k,
     pruef:{n:Math.max(0,Math.min(30,Math.floor(Number(p?.n))||0)),pdf:okId(p?.pdf)?p.pdf:'',name:t(p?.name,200)}};
 }
 const zeile=(typ,text='')=>({id:uid(),typ,text,lp:'',aufg:'',rot:'',gelb:'',gruen:''});

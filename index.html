@@ -19,15 +19,17 @@ body{margin:0;background:#f4f6fa;color:#14161c;font:17px/1.55 system-ui,-apple-s
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:34px}.cat{position:relative}.tab{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:19px;padding:12px 20px 14px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.1);color:#fff}.cat:hover .tab,.cat:focus-within .tab{background:#f4f6fa;color:#14161c}.dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .menu{display:none;position:absolute;left:0;top:100%;z-index:5;padding-top:4px}.cat:hover .menu,.cat:focus-within .menu{display:block}.list{min-width:300px;background:#fff;color:#14161c;border-radius:0 14px 14px 14px;border-top:5px solid var(--c);box-shadow:0 14px 30px rgba(20,22,28,.18);padding:8px}.list a{display:block;text-decoration:none;padding:10px 12px;border-radius:10px}.list a:hover{background:var(--ct)}.list b{display:block;font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:18px}.list span{font-size:15px;color:#5b6170}
 main{padding:20px 0 64px}.group{margin-top:44px}.ghead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:20px}.bar{width:34px;height:10px;border-radius:5px;background:var(--c);align-self:center}.ghead h2{font-size:32px;margin:0}.ghead p{margin:0;color:#5b6170}
-.grid{display:grid;gap:24px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g1{grid-template-columns:1fr}
-.tile{background:#fff;border:1px solid #e1e6ef;border-top:6px solid var(--c);border-radius:18px;padding:22px 22px 22px;display:flex;flex-direction:column;gap:18px}.g1 .tile{display:grid;grid-template-columns:5fr 7fr;align-items:center;gap:32px}.tbody{display:flex;flex-direction:column;flex:1}.screen{order:-1}.g1 .screen{order:2}.who{margin:0;font-size:15px;color:#5b6170}.tile h3{font-size:28px;line-height:1.1;margin:2px 0 8px}.txt{margin:0 0 12px}
+.grid{display:grid;gap:24px}.g1,.g2,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{background:#fff;border:1px solid #e1e6ef;border-top:6px solid var(--c);border-radius:18px;padding:18px;display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto 1fr;align-items:start;gap:0 18px}.tbody{display:contents}.screen{grid-column:1;grid-row:1/span 3;margin-bottom:12px}.top3,.tile h3,.was{grid-column:2}.txt,.tags,.tbody>.who,.acts{grid-column:1/-1}.who{margin:0;font-size:15px;color:#5b6170}.tile h3{font-size:25px;line-height:1.1;margin:2px 0 8px}.txt{margin:0 0 12px;font-size:16px;line-height:1.5}
 .tags{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0}.tags li{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--ct)}.screen{display:block;border-radius:10px;overflow:hidden;border:1px solid #e1e6ef}.screen img{display:block;width:100%;height:auto}
-.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}.go,.more{text-decoration:none;font-size:17px;border-radius:12px;padding:9px 18px}.go{background:var(--cb);color:var(--cfg)}.go:hover{filter:brightness(1.06)}.more{border:2px solid #e1e6ef}.more:hover{border-color:#9aa1ae}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-self:end;grid-row:7}.go,.more{text-decoration:none;font-size:17px;border-radius:12px;padding:9px 18px}.go{background:var(--cb);color:var(--cfg)}.go:hover{filter:brightness(1.06)}.more{border:2px solid #e1e6ef}.more:hover{border-color:#9aa1ae}
 .teach{margin-top:60px;display:grid;grid-template-columns:1fr 2fr;gap:28px;border-top:2px solid #dfe4ee;padding-top:40px}.teach h2{font-size:28px;margin:0}.teach dl{display:grid;grid-template-columns:1fr 1fr;gap:22px 32px;margin:0}.teach dt{font-weight:700}.teach dd{margin:2px 0 0;color:#5b6170}footer{border-top:2px solid #dfe4ee;padding:24px 0 40px;color:#5b6170;font-size:15px}footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
-@media (max-width:900px){.g2,.g3,.teach,.teach dl{grid-template-columns:1fr}.g1 .tile{grid-template-columns:1fr}}
+@media (max-width:1020px){.g1,.g2,.g3{grid-template-columns:1fr}}@media (max-width:900px){.teach,.teach dl{grid-template-columns:1fr}}@media (max-width:560px){.wrap{padding:0 16px}.tile{padding:14px;grid-template-columns:118px minmax(0,1fr);column-gap:12px}.tile h3{font-size:22px}}
 .stand{margin-top:24px;background:#fff;border:1px solid #e1e6ef;border-radius:18px;padding:20px 22px}.stand h2{font-size:22px;margin:0 0 12px}.stand ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px}.stand p{margin:6px 0 0;font-size:16px;color:#3d4352}
 .top3{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 6px}.was{margin:0 0 8px;font-weight:700}.who.lp{background:#1f4fa6;color:#fff;font-weight:600;padding:4px 12px;border-radius:999px;line-height:1.3}
 @media (max-width:900px){.stand ul{grid-template-columns:1fr}}
+[hidden]{display:none!important}.tile{scroll-margin-top:16px}.find{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:12px}.find input{font:inherit;color:inherit;flex:1 1 260px;min-width:0;height:48px;padding:0 16px;border:2px solid #c9d1e0;border-radius:12px;background:#fff}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font:inherit;font-size:16px;color:inherit;min-height:44px;padding:0 15px;border:2px solid #dfe4ee;border-radius:999px;background:#fff;cursor:pointer}.chips button:hover{border-color:#1f4fa6}.chips [aria-pressed=true]{background:#1f4fa6;border-color:#1f4fa6;color:#fff}.treffer{flex-basis:100%;margin:0;color:#4a5061}.treffer button{font:inherit;color:#1f4fa6;font-weight:600;background:none;border:0;padding:4px;text-decoration:underline;cursor:pointer}
+.neu{margin-top:24px}.neu h2{font-size:22px;margin:0 0 12px}.neu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.neu a{display:block;background:#fff;border:1px solid #e1e6ef;border-radius:12px;padding:10px 14px;text-decoration:none}.neu a:hover{border-color:#1f4fa6}.neu b{font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:18px}.neu span{display:block;font-size:15px;color:#4a5061}@media (max-width:900px){.neu ul{grid-template-columns:1fr 1fr}}
 </style>
 <script src="status.js"></script>
 <div class="page">
@@ -39,6 +41,13 @@ main{padding:20px 0 64px}.group{margin-top:44px}.ghead{display:flex;align-items:
  </div>
 </header>
 <main class="wrap">
+ <!-- Suche und Filter lesen die Karten unten. Der Klassenfilter versteht die Angabe in class="who", z. B. «Ab 4. Klasse», «5. und 6. Klasse», «Für Lehrpersonen». -->
+ <section class="find" id="find" aria-label="Apps suchen" hidden>
+  <input type="search" id="suche" placeholder="App suchen, z. B. Comic oder Sitzplan" aria-label="App suchen">
+  <div class="chips" id="chips" role="group" aria-label="Nach Klasse filtern"></div>
+  <p class="treffer" id="treffer" role="status" hidden></p>
+ </section>
+ <section class="neu" id="neu" aria-label="Neu und aktualisiert" hidden><h2>Neu und aktualisiert</h2><ul></ul></section>
  <section class="stand" aria-label="Wie weit sind die Apps?">
   <h2>Wie weit ist eine App?</h2>
   <ul>
@@ -155,10 +164,39 @@ main{padding:20px 0 64px}.group{margin-top:44px}.ghead{display:flex;align-items:
 <footer><div class="wrap"><span>Entwickelt mit Claude am Schulhaus Altstetterstrasse, Zürich</span><a href="https://github.com/schule-al">Code auf GitHub</a></div></footer>
 </div>
 <script>
-// Den Stand (Alpha, Beta, Veröffentlicht) liefert status.js. Versionsnummern aus dem Changelog jeder App lesen, damit diese Seite nie von Hand angepasst werden muss
-document.querySelectorAll('.ver[data-log]').forEach(el=>{fetch(el.dataset.log).then(r=>r.ok?r.text():'').then(t=>{
- const m=t.match(/^##\s+\[?(?:(Alpha|Beta)\s+)?(\d+\.\d+(?:\.\d+)?)(?:-(alpha|beta))?/mi);if(!m)return;
- el.textContent='Version '+m[2];}).catch(()=>{});});
+// Den Stand (Alpha, Beta, Veröffentlicht) liefert status.js. Version und Datum liest die Seite aus dem Changelog jeder App, sie muss darum nie von Hand angepasst werden
+const $=s=>document.querySelector(s),tiles=[...document.querySelectorAll('.tile')];
+const tag=t=>{const m=t&&t.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
+Promise.all([...document.querySelectorAll('.ver[data-log]')].map(el=>fetch(el.dataset.log).then(r=>r.ok?r.text():'').then(t=>{
+ const m=t.match(/^##\s+\[?(?:(Alpha|Beta)\s+)?(\d+\.\d+(?:\.\d+)?)(?:-(alpha|beta))?/mi);if(m)el.textContent='Version '+m[2];
+ const d=(t.match(/^##\s.*$/gm)||[]).map(tag).filter(Boolean);return d.length?{tile:el.closest('.tile'),letzte:d[0],erste:d[d.length-1]}:null;
+}).catch(()=>null))).then(l=>{
+ l=l.filter(x=>x&&x.tile).sort((a,b)=>b.letzte-a.letzte||b.erste-a.erste).slice(0,6);if(!l.length)return;
+ $('#neu ul').replaceChildren(...l.map(x=>{const li=document.createElement('li'),a=document.createElement('a'),b=document.createElement('b'),s=document.createElement('span');
+  a.href='#'+x.tile.id;b.textContent=x.tile.querySelector('h3').textContent;s.textContent=(Date.now()-x.erste<14*864e5?'Neu':'Aktualisiert')+' · '+x.letzte.toLocaleDateString('de-CH',{day:'numeric',month:'long'});a.append(b,s);li.append(a);return li}));
+ $('#neu').dataset.da=1;zeig();
+});
+// Suche und Filter
+const wer=t=>{const w=t.querySelector('.who').textContent,s=new Set();let m;if(/Lehrperson/i.test(w))s.add('lp');
+ if(m=w.match(/ab (\d)\./i))for(let i=+m[1];i<=6;i++)s.add(''+i);else if(m=w.match(/(\d)\. bis (\d)\./))for(let i=+m[1];i<=+m[2];i++)s.add(''+i);else if(/kindergarten|alle klassen/i.test(w))'k123456'.split('').forEach(i=>s.add(i));else(w.match(/\d(?=\.)/g)||[]).forEach(i=>s.add(i));return s};
+const norm=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[-\s]+/g,' ');
+const daten=tiles.map(t=>({t,s:wer(t),x:norm(t.querySelector('.tbody').textContent+' '+t.closest('.group').querySelector('h2').textContent)}));
+let klasse='';
+const knopf=[['','Alle'],['k','Kindergarten'],...[1,2,3,4,5,6].map(i=>[''+i,i+'. Klasse']),['lp','Für Lehrpersonen']].filter(([k])=>!k||daten.some(d=>d.s.has(k))).map(([k,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.k=k;b.onclick=()=>{klasse=k;zeig()};return b});
+$('#chips').append(...knopf);$('#find').hidden=false;
+function zeig(){
+ const q=norm($('#suche').value).trim().split(' ').filter(Boolean),an=!!(q.length||klasse);let n=0;
+ daten.forEach(d=>{const ok=(!klasse||d.s.has(klasse))&&q.every(w=>d.x.includes(w));d.t.hidden=!ok;n+=ok});
+ document.querySelectorAll('.group').forEach(g=>g.hidden=![...g.querySelectorAll('.tile')].some(t=>!t.hidden));
+ knopf.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===klasse));
+ $('.stand').hidden=an;$('#neu').hidden=an||!$('#neu').dataset.da;$('#treffer').hidden=!an;
+ if(an){const b=document.createElement('button');b.type='button';b.textContent='Alle Apps zeigen';b.onclick=()=>{leeren();$('#suche').focus()};$('#treffer').replaceChildren(n?n+(n===1?' App gefunden. ':' Apps gefunden. '):'Keine App gefunden. ',b)}
+}
+function leeren(){klasse='';$('#suche').value='';zeig()}
+$('#suche').oninput=zeig;
+// Links im Menü führen immer zur App, auch wenn sie gerade ausgefiltert ist
+document.querySelector('.cats').addEventListener('click',e=>{if(e.target.closest('a'))leeren()});
+zeig();
 </script>
 </body>
 </html>

@@ -31,8 +31,8 @@
     '.al-status-box[data-stand=beta]{border-color:#6d9df0}.al-status-box[data-stand=veroeffentlicht]{border-color:#5bbd80}.al-status-box>span:last-child{flex:1 1 15em}';
   /* Stempel auf den Bildern der Übersichtsseite, solange eine App Alpha oder Beta ist */
   css.textContent +=
-    '.screen{position:relative}.al-stempel{position:absolute;top:7%;right:4%;transform:rotate(8deg);padding:.25em .6em .3em;border:.14em solid currentColor;border-radius:.3em;box-shadow:0 0 0 .1em #fff,0 .15em .6em rgba(20,22,28,.35);background:rgba(255,255,255,.93);color:#b34700;font:800 clamp(22px,2.6vw,36px)/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;pointer-events:none}' +
-    '.al-stempel small{display:block;margin-top:.3em;font-size:.4em;font-weight:700;letter-spacing:.04em}.al-stempel[data-stand=beta]{color:#1450b8}';
+    '.screen{position:relative;container-type:inline-size}.al-stempel{position:absolute;top:7%;right:4%;transform:rotate(8deg);padding:.25em .6em .3em;border:.14em solid currentColor;border-radius:.3em;box-shadow:0 0 0 .1em #fff,0 .15em .6em rgba(20,22,28,.35);background:rgba(255,255,255,.93);color:#b34700;font:800 clamp(12px,9cqi,36px)/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;pointer-events:none}' +
+    '.al-stempel small{display:block;margin-top:.3em;font-size:max(.42em,7px);font-weight:700;letter-spacing:.02em}.al-stempel[data-stand=beta]{color:#1450b8}';
   document.head.appendChild(css);
   function badge(el, st) { el.dataset.stand = st; el.textContent = STUFEN[st][0] + ' · ' + STUFEN[st][1]; }
   function stempel(tile) {

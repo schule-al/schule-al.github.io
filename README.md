@@ -19,7 +19,7 @@
 | Für Lehrpersonen | Sitzplan-Generator | https://schule-al.github.io/Sitzplan-Generator/ |
 | Für Lehrpersonen | AL-Planer | https://schule-al.github.io/AL-Planer/ |
 
-- `index.html`: die Seite. Die Versionsnummern liest sie selbst aus dem Changelog jeder App, sie muss bei neuen Versionen nicht angepasst werden.
+- `index.html`: die Seite. Die Versionsnummern liest sie selbst aus dem Changelog jeder App, sie muss bei neuen Versionen nicht angepasst werden. Auch «Neu und aktualisiert» kommt aus dem Changelog (Datum in der Zeile `## Alpha 0.x – TT.MM.JJJJ`). Suche und Klassenfilter lesen die Karten, der Filter die Angabe in `class="who"`.
 - `status.js`: der Stand jeder App (Alpha, Beta, Veröffentlicht). **Nur hier ändern**, Übersichtsseite und Infoseiten lesen ihn von dort. Auch der Stempel auf den Bildern der Übersicht (Alpha, Beta) kommt von dort.
 - `bilder/`: Bildschirmfotos der Apps.
 - `DrAwL/`: das Zeichenprogramm DrAwL. Es liegt direkt in diesem Repository (nicht in einem eigenen).

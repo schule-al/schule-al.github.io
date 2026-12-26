@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CCLw9zxCypfSwBHXBaV8sinufPYegxMADKS7Df7KbgE=' 'sha256-Lv/hmn7fJY4Kbj7jcFpba4pejBAgDdGgnTyn0URgFTY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CCLw9zxCypfSwBHXBaV8sinufPYegxMADKS7Df7KbgE=' 'sha256-eSVgIoJ9aJivGxCKAC+V97Uc2A7JgytiA3QIKb3EpTA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AL-Raster – Kompetenzraster und Lernziele</title>
 <style>
@@ -60,13 +60,23 @@ dialog{border:1px solid var(--line);border-radius:8px;background:var(--sheet);co
 a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}.kurz{display:flex!important;align-items:center;gap:10px;margin-top:12px}.kurz>input{width:90px;margin:0!important}.schmal{max-width:640px}
 .zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.zwei:has(.pdf[hidden]){grid-template-columns:minmax(0,900px)}.pdf{padding:0;overflow:hidden;position:sticky;top:78px}.pdf iframe{width:100%;height:calc(100vh - 100px);border:0;display:block}.pdf p{padding:16px}
 .mx,.kx,.et{overflow:auto;margin-top:12px}.mx table,.ku,.et table{border-collapse:collapse;font-size:16px}.mx th,.mx td,.ku th,.ku td,.et th,.et td{border:1px solid var(--line);padding:6px 8px;text-align:left}.mx td:not(:first-child),.mx thead th:not(:first-child){text-align:center;min-width:40px;padding:2px}.mx input,.et input[type=checkbox]{width:22px;height:22px;min-height:22px;accent-color:var(--pass);margin:6px;display:inline-block}.mt th{background:var(--pass-wash)!important;font-size:15px}
-.rz{display:grid;grid-template-columns:300px minmax(0,900px);gap:20px;align-items:start}.kg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.kg button{height:46px;border:1px solid var(--line);border-radius:4px;background:none;font-weight:600}.kg .teil{border-bottom:4px solid var(--yellow)}.kg .voll{border-bottom:4px solid var(--green)}.kg [aria-current]{background:var(--pass);color:var(--pi)}
+.rz{display:grid;grid-template-columns:270px minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.kg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.kg button{height:46px;border:1px solid var(--line);border-radius:4px;background:none;font-weight:600}.kg .teil{border-bottom:4px solid var(--yellow)}.kg .voll{border-bottom:4px solid var(--green)}.kg [aria-current]{background:var(--pass);color:var(--pi)}
 .kh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rz h3{font-size:17px;margin:20px 0 4px;color:var(--pass)}.kr{display:flex;gap:16px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:10px 0}.kr p{margin:2px 0 0;min-height:23px}.ampel{display:flex;gap:6px;flex:none}.ampel button{width:52px;height:52px;border:2px solid transparent;border-radius:8px;background:none;padding:0;display:grid;place-items:center;opacity:.55}.ampel svg{width:34px;height:34px}.ampel button:hover{opacity:1}.ampel [aria-pressed=true]{opacity:1;border-color:var(--ink);background:var(--pass-wash)}
 .ku td:first-child{min-width:260px}.ku thead th:not(:first-child){text-align:center}.ku td:not(:first-child){padding:0;text-align:center}.ku button{width:36px;height:38px;border:0;background:none;padding:0;display:grid;place-items:center;margin:auto}.ku .sy{width:22px;height:22px;display:block}.f-rot{background:rgba(185,58,51,.2)}.f-gelb{background:rgba(242,194,48,.35)}.f-gruen{background:rgba(46,125,80,.22)}.ku .bal{min-width:130px;padding:4px 8px!important}.bl{display:flex;height:22px;border-radius:3px;overflow:hidden}.bl i{font-style:normal;font-weight:700;font-size:13px;display:grid;place-items:center;color:#fff;min-width:16px}.b-rot{background:#B93A33}.b-gelb{background:#F2C230;color:#3A2C00!important}.b-gruen{background:#2E7D50}
 .ue{list-style:none;padding:0;margin:8px 0 0}.ue li{padding:8px 0;border-top:1px solid var(--line)}.ue li>span{display:block;color:var(--ink-2)}.ue i svg{width:18px;height:18px;vertical-align:-3px}
 dialog.breit{width:min(1180px,96vw)}.gross{height:240px;overflow:auto}.wahl{display:grid;gap:10px;margin:14px 0}.wahl button,.vl button{text-align:left;border:1px solid var(--line);border-radius:8px;background:none;padding:12px 14px}.wahl button:hover,.vl button:hover{border-color:var(--pass);background:var(--pass-wash)}.wahl b,.vl b,.vl span,.vl small{display:block}.wahl span,.vl span,.vl small{color:var(--ink-2);font-size:15px}.vl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:14px 0}
 .wl{max-height:50vh;overflow:auto;margin:12px 0;border:1px solid var(--line);border-radius:4px}.wl label{display:flex;gap:10px;padding:8px 12px;border-top:1px solid var(--line);font-size:16px;font-weight:400;color:var(--ink)}.wl label:first-child{border:0}.wl input{width:20px;height:20px;min-height:20px;flex:none;margin:3px 0 0!important}.wl small{display:block;color:var(--ink-2)}.et{max-height:55vh;margin-bottom:14px}.et td{white-space:pre-line;vertical-align:top;font-size:15px;min-width:90px}.et td:first-child{min-width:0}.et select{min-width:130px}
 .sp-w{margin-top:14px}.sp-w summary{font-weight:600;font-size:15px;color:var(--pass);cursor:pointer;min-height:32px}
+.kl2{margin:0}.kl2 .btn{flex:none}.karten{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}.karten li{background:var(--sheet);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}.bild{display:block;width:100%;height:160px;overflow:hidden;border:0;border-bottom:1px solid var(--line);padding:0;background:#fff;text-align:left;position:relative}.bild .blatt{position:absolute;left:0;top:0;padding-top:8mm}.karten li:hover{border-color:var(--pass)}.kt{padding:8px 12px 12px;display:flex;flex-direction:column;flex:1;gap:8px}.kt .open{flex:1}.kt .open span{display:block;font-size:14px}.kt .btn{font-size:14px;padding:3px 8px;min-height:34px}
+.ordner{margin:0 0 14px}.ordner summary{cursor:pointer;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px;font-size:18px}.ordner summary span{color:var(--ink-2);font-size:15px;margin-left:10px}.ordner h3{font-size:15px;margin:12px 0 8px;color:var(--ink-2)}
+.ang>summary{font-weight:700;cursor:pointer}.ang[open]>summary{margin-bottom:10px}#zuk{display:block;margin:0 0 10px;font-size:15px;min-height:32px}.ed.schmal-l{grid-template-columns:minmax(0,1fr)!important}.ed.schmal-l[data-m=form]{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important}.ed.schmal-l #auf{grid-column:1/-1;justify-self:start}
+::highlight(vage){text-decoration:underline wavy #C2500A 2px;text-underline-offset:3px}
+#tipp{position:absolute;z-index:45;width:min(360px,94vw);background:var(--sheet);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:12px 14px;font-size:15px}#tipp p{margin:0 0 4px}
+.fuehr-l{position:fixed;z-index:60;border-radius:8px;box-shadow:0 0 0 4px #fff,0 0 0 8px #1F3FA8,0 0 0 200vmax rgba(10,14,30,.55);pointer-events:none}.fuehr{position:fixed;z-index:61;width:min(400px,calc(100vw - 24px));background:var(--sheet);border-radius:8px;box-shadow:var(--shadow);padding:16px 18px}.fuehr p{margin:6px 0 14px}.fuehr small{color:var(--ink-2)}
+.rz .um{margin-bottom:12px}.rz .um .btn{padding:4px 4px;font-size:14px;white-space:nowrap}.tast{font-size:14px;margin:6px 0}kbd{font:600 13px var(--font);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px}.kr.akt{box-shadow:inset 4px 0 0 var(--pass);background:var(--pass-wash)}.kr{padding-left:12px;padding-right:8px}
+.kl-l{display:grid;gap:6px}.kl-l button{text-align:left;border:1px solid var(--line);border-radius:4px;background:none;padding:8px 10px;font-size:15px;line-height:1.3}.kl-l small{display:block;color:var(--ink-2)}.kl-l [aria-current]{border-color:var(--pass);background:var(--pass-wash);box-shadow:inset 4px 0 0 var(--pass)}
+.kk{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 20px;margin-top:10px}.def{list-style:none;padding:0;margin:8px 0;font-size:15px}.def li{display:flex;gap:8px;margin:3px 0}.def .sy{width:20px;height:20px;flex:none}
+.bs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.bs button{border:1px solid var(--line);background:none;border-radius:4px;padding:5px 10px;font-size:15px;text-align:left}.bs button:hover{border-color:var(--pass);color:var(--pass)}.bv{position:sticky;top:78px;max-height:calc(100vh - 90px);overflow:auto}.bv>p{margin:0 0 6px}.bv .rahmen{margin-bottom:12px}
 /* Blatt: immer hell */
 .blatt{background:#fff;color:#1A1F36;font-size:11pt;line-height:1.35;padding:13mm;width:210mm;height:297mm;transform-origin:0 0;position:relative;--line:#AEB4C6;--pass:#1F3FA8;--ink-3:#6E7491;--ink-2:#4A5170;--sheet:#fff;--ink:#1A1F36;--red:#B93A33;overflow:hidden}
 .blatt.quer{width:297mm;height:210mm}.blatt.mess{height:auto}#mess{position:absolute;left:-9999px;top:0;visibility:hidden}
@@ -86,14 +96,16 @@ dialog.breit{width:min(1180px,96vw)}.gross{height:240px;overflow:auto}.wahl{disp
 .edit tbody tr{position:relative}.edit td.rt{position:absolute;right:-11mm;top:0;width:9mm;z-index:3;border:0;padding:0;overflow:visible}.rt div{display:none;gap:.6mm;flex-direction:column}.edit tr:hover .rt div,.edit tr:focus-within .rt div{display:flex}.edit .rt .ic{width:7.5mm;height:7.5mm;background:#fff}.edit .rt .ic svg{width:4.4mm;height:4.4mm}
 .plus .btn{font-size:8.5pt;padding:0 2.4mm;min-height:5.6mm;height:5.6mm;color:#1F3FA8;border-color:transparent;background:none}.plus .btn:hover{border-color:#1F3FA8}
 #druck{display:none}
+.rz.komp{grid-template-columns:330px minmax(0,1fr)}
+@media(max-width:1300px){.rz{grid-template-columns:270px minmax(0,1fr)}.bv{grid-column:1/-1;position:static;max-height:none}}
 @media(max-width:1500px){.ed[data-m=form]{grid-template-columns:300px minmax(0,1fr)}.ed[data-m=form] .prev{grid-column:1/-1;position:static;max-height:none}}
-@media(max-width:1000px){.ed,.ed[data-m=form],.zwei,.rz{grid-template-columns:minmax(0,1fr)}.ed[data-m=blatt] .seite{position:static;max-height:none}.ed[data-m=blatt] .prev{overflow-x:auto}.pdf{position:static}.kg{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:1000px){.tast{display:none}.ed,.ed[data-m=form],.ed.schmal-l[data-m=form],.zwei,.rz,.rz.komp{grid-template-columns:minmax(0,1fr)}.ed[data-m=blatt] .seite{position:static;max-height:none}.ed[data-m=blatt] .prev{overflow-x:auto}.pdf{position:static}.kg{grid-template-columns:repeat(8,1fr)}}
 @media(max-width:640px){.top{position:static}.bar{padding:8px 14px}main{padding:18px 14px 90px}.filt{grid-template-columns:1fr 1fr}.filt>:first-child{grid-column:1/-1}.list li{flex-direction:column;align-items:stretch}.st{grid-template-columns:1fr}h1{font-size:25px}.kg{grid-template-columns:repeat(6,1fr)}.kr{flex-direction:column;align-items:flex-start}dialog{padding:16px}}
-@media print{html,body{background:#fff}.top,main,.toast,dialog,#mess{display:none!important}#druck{display:block}#druck .blatt{break-after:page;height:296.5mm}#druck .blatt.quer{height:209.5mm}#druck .blatt:last-child{break-after:auto}#druck .blatt.frei{width:auto;height:auto;padding:0;overflow:visible}.frei .ku{border:0;font-size:9pt;border-collapse:collapse;table-layout:auto}.frei .ku th,.frei .ku td{border:.25mm solid var(--line);padding:1mm}.frei .ku td:first-child{min-width:60mm}.frei .ku .sy{width:4mm;height:4mm;margin:auto}.frei .ku .bal{min-width:26mm;padding:1mm!important}.frei .ku .bl{height:4.5mm}.frei .ku .mt th{background:#E8ECFA!important}.frei .ku .kn{width:6mm;min-width:6mm;padding:1mm 0!important}.frei tr{break-inside:avoid}}
+@media print{html,body{background:#fff}.top,main,.toast,dialog,#mess,#tipp,.fuehr,.fuehr-l{display:none!important}#druck{display:block}#druck .blatt{break-after:page;height:296.5mm}#druck .blatt.quer{height:209.5mm}#druck .blatt:last-child{break-after:auto}#druck .blatt.frei{width:auto;height:auto;padding:0;overflow:visible}.frei .ku{border:0;font-size:9pt;border-collapse:collapse;table-layout:auto}.frei .ku th,.frei .ku td{border:.25mm solid var(--line);padding:1mm}.frei .ku td:first-child{min-width:60mm}.frei .ku .sy{width:4mm;height:4mm;margin:auto}.frei .ku .bal{min-width:26mm;padding:1mm!important}.frei .ku .bl{height:4.5mm}.frei .ku .mt th{background:#E8ECFA!important}.frei .ku .kn{width:6mm;min-width:6mm;padding:1mm 0!important}.frei tr{break-inside:avoid}}
 </style>
 </head>
 <body>
-<header class="top"><div class="bar"><button class="brand" id="home" title="Zur Übersicht"><span class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 215"><g class="sl-a"><path d="M8 101H46V123H10Z"/><path d="M210 103L160 161L170 167L211 120Z"/><path d="M98 166H152L162 180H78L90 172Z"/><path d="M107 182a13 13 0 0 1 26 0Z"/></g><g class="sl-l" fill="none" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M75 20V31M75 31L57 77M75 31L90 75"/><path d="M45 87Q46 77 75 76Q103 77 104 89"/><path d="M47 87V183M101 90V166"/><path d="M90 75L131 28L208 97"/><path d="M16 145H46"/><path d="M78 180V206M162 180V197"/><path d="M107 206V182a13 13 0 0 1 26 0V206"/></g><g class="sl-f"><rect x="52" y="85" width="6" height="12" rx="1"/><rect x="66" y="84" width="9" height="12" rx="1"/><rect x="88" y="85" width="6" height="12" rx="1"/><rect x="52" y="111" width="6" height="14" rx="1"/><rect x="66" y="110" width="9" height="14" rx="1"/><rect x="88" y="111" width="6" height="14" rx="1"/><rect x="52" y="143" width="6" height="15" rx="1"/><rect x="66" y="142" width="9" height="15" rx="1"/><rect x="88" y="143" width="6" height="15" rx="1"/><path d="M116 80v-6a3.5 3.5 0 0 1 7 0v6z"/><path d="M137 80v-6a3.5 3.5 0 0 1 7 0v6z"/><path d="M103 104v-7a5 5 0 0 1 10 0v7z"/><path d="M125 104v-7a5 5 0 0 1 10 0v7z"/><path d="M148 104v-7a5 5 0 0 1 10 0v7z"/><rect x="103" y="118" width="10" height="13" rx="1"/><rect x="125" y="118" width="10" height="13" rx="1"/><rect x="148" y="118" width="10" height="13" rx="1"/><rect x="103" y="148" width="10" height="13" rx="1"/><rect x="125" y="148" width="10" height="13" rx="1"/><rect x="148" y="148" width="10" height="13" rx="1"/><rect x="62" y="185" width="10" height="9" rx="1"/></g><path class="sl-w" stroke-width="1.2" d="M108 118v13M130 118v13M153 118v13M108 148v13M130 148v13M153 148v13M70.5 84v12M70.5 110v14M70.5 142v15M103 124.5h10M125 124.5h10M148 124.5h10M103 154.5h10M125 154.5h10M148 154.5h10"/></svg></span>AL-Raster</button><span class="muted" id="status" role="status"></span><span class="sp"></span><span id="tools" class="acts"></span><button class="btn s" id="mode"></button></div></header>
+<header class="top"><div class="bar"><button class="brand" id="home" title="Zur Übersicht"><span class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 215"><g class="sl-a"><path d="M8 101H46V123H10Z"/><path d="M210 103L160 161L170 167L211 120Z"/><path d="M98 166H152L162 180H78L90 172Z"/><path d="M107 182a13 13 0 0 1 26 0Z"/></g><g class="sl-l" fill="none" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M75 20V31M75 31L57 77M75 31L90 75"/><path d="M45 87Q46 77 75 76Q103 77 104 89"/><path d="M47 87V183M101 90V166"/><path d="M90 75L131 28L208 97"/><path d="M16 145H46"/><path d="M78 180V206M162 180V197"/><path d="M107 206V182a13 13 0 0 1 26 0V206"/></g><g class="sl-f"><rect x="52" y="85" width="6" height="12" rx="1"/><rect x="66" y="84" width="9" height="12" rx="1"/><rect x="88" y="85" width="6" height="12" rx="1"/><rect x="52" y="111" width="6" height="14" rx="1"/><rect x="66" y="110" width="9" height="14" rx="1"/><rect x="88" y="111" width="6" height="14" rx="1"/><rect x="52" y="143" width="6" height="15" rx="1"/><rect x="66" y="142" width="9" height="15" rx="1"/><rect x="88" y="143" width="6" height="15" rx="1"/><path d="M116 80v-6a3.5 3.5 0 0 1 7 0v6z"/><path d="M137 80v-6a3.5 3.5 0 0 1 7 0v6z"/><path d="M103 104v-7a5 5 0 0 1 10 0v7z"/><path d="M125 104v-7a5 5 0 0 1 10 0v7z"/><path d="M148 104v-7a5 5 0 0 1 10 0v7z"/><rect x="103" y="118" width="10" height="13" rx="1"/><rect x="125" y="118" width="10" height="13" rx="1"/><rect x="148" y="118" width="10" height="13" rx="1"/><rect x="103" y="148" width="10" height="13" rx="1"/><rect x="125" y="148" width="10" height="13" rx="1"/><rect x="148" y="148" width="10" height="13" rx="1"/><rect x="62" y="185" width="10" height="9" rx="1"/></g><path class="sl-w" stroke-width="1.2" d="M108 118v13M130 118v13M153 118v13M108 148v13M130 148v13M153 148v13M70.5 84v12M70.5 110v14M70.5 142v15M103 124.5h10M125 124.5h10M148 124.5h10M103 154.5h10M125 154.5h10M148 154.5h10"/></svg></span>AL-Raster</button><span class="muted" id="status" role="status"></span><span class="sp"></span><span id="tools" class="acts"></span><button class="btn s" id="hilf">Einführung</button><button class="btn s" id="mode"></button></div></header>
 <main id="app"></main>
 <div id="druck"></div>
 <div id="mess" aria-hidden="true"></div>
@@ -187,7 +199,7 @@ function clean(d,behalten){
     for(let i=1;i<=k.n;i++){const e=dk.e?.[i];if(!e||typeof e!=='object')continue;const w={};for(const id of ids)if(Object.hasOwn(FNAME,e.w?.[id]))w[id]=e.w[id];k.e[i]={w,bem:t(e.bem)}}}
   const p=d.pruef;
   return {id:behalten&&okId(d.id)?d.id:uid(),art:d.art==='ziele'?'ziele':'raster',titel:t(d.titel,200),fach:FAECHER.includes(d.fach)?d.fach:'',stufe:STUFEN.includes(d.stufe)?d.stufe:'',thema:t(d.thema,200),autor:t(d.autor,80),quer:!!d.quer,
-    opt:Object.fromEntries(Object.keys(OPT).map(k=>[k,!!o[k]])),geaendert:Number(d.geaendert)||Date.now(),zeilen:z,klasse:k,
+    opt:Object.fromEntries(Object.keys(OPT).map(k=>[k,!!o[k]])),geaendert:Number(d.geaendert)||Date.now(),pin:!!(behalten&&d.pin),weg:behalten?Number(d.weg)||0:0,zeilen:z,klasse:k,
     pruef:{n:Math.max(0,Math.min(30,Math.floor(Number(p?.n))||0)),pdf:okId(p?.pdf)?p.pdf:'',name:t(p?.name,200)}};
 }
 const zeile=(typ,text='')=>({id:uid(),typ,text,lp:'',aufg:'',rot:'',gelb:'',gruen:''});
@@ -394,12 +406,15 @@ const KEY='alraster.docs.v1',KS='alraster.sicherung';
 let docs=[],cur=null,view='blatt',modus=innerWidth>=1000?'blatt':'form',filt={q:'',art:'',fach:'',stufe:''},kind=1,fokus=null;
 const lesen=s=>{try{return JSON.parse(s||'[]').flatMap(d=>{try{return[clean(d,true)]}catch{return[]}})}catch{return[]}};
 try{docs=lesen(localStorage.getItem(KEY))}catch{}
+const da=()=>docs.filter(x=>!x.weg),PAPIER=30*864e5;docs=docs.filter(x=>!x.weg||Date.now()-x.weg<PAPIER);
+const merk=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('alraster.'+k));localStorage.setItem('alraster.'+k,JSON.stringify(v))}catch{return null}};
+let zu=new Set(merk('zu')||[]),ordnung=merk('ordnung')==='zeit'?'zeit':'ordner',leiste=merk('leiste')!==false,probe=null;
 const status=t=>$('#status').textContent=t;
 function store(){try{localStorage.setItem(KEY,JSON.stringify(docs));status(cur?'Gespeichert in diesem Browser':'');return true}catch{status('Nicht gespeichert: Bitte mit «Datei» sichern');return false}}
 // Zweites Fenster offen: Änderungen übernehmen, das eigene offene Blatt behalten
-addEventListener('storage',e=>{if(e.key!==KEY)return;const n=lesen(e.newValue);docs=cur?[cur,...n.filter(d=>d.id!==cur.id)]:n;if(!cur)home()});
-let st;const spaeter=()=>{status('Speichert …');clearTimeout(st);st=setTimeout(store,350)};
-addEventListener('pagehide',()=>{if(cur)store()});
+addEventListener('storage',e=>{if(e.key!==KEY)return;const n=lesen(e.newValue);docs=cur&&cur!==probe?[cur,...n.filter(d=>d.id!==cur.id)]:n;if(!cur)home()});
+let st;const spaeter=()=>{if(cur===probe)return;status('Speichert …');clearTimeout(st);st=setTimeout(store,350)};
+addEventListener('pagehide',()=>{if(cur&&cur!==probe)store()});
 
 /* ---------- Rückgängig ---------- */
 let zur=[],vorw=[],stand='',letzt=['',0];
@@ -421,30 +436,49 @@ const GRIP=`<button class="grip" title="Ziehen, oder mit den Pfeiltasten verschi
 
 /* ---------- Übersicht ---------- */
 function home(){
-  if(cur){store();cur=null}status('');$('#tools').innerHTML='';
-  const l=Number(localStorage.getItem(KS))||0,tage=l?Math.floor((Date.now()-l)/864e5):-1,neu=docs.filter(d=>d.geaendert>l).length,mahn=neu&&(l?tage>=7:docs.length>=3);
+  if(cur){if(cur!==probe)store();cur=null;probe=null}status('');$('#tools').innerHTML='';document.onkeydown=null;
+  const D=da(),l=Number(localStorage.getItem(KS))||0,tage=l?Math.floor((Date.now()-l)/864e5):-1,neu=D.filter(d=>d.geaendert>l).length,mahn=neu&&(l?tage>=7:D.length>=3),pk=docs.length-D.length;
   $('#app').innerHTML=`<h1>Kompetenzraster und Lernziele</h1><p class="muted">Erstellen, anpassen, drucken und für Rückmeldungen nutzen. Keine Kindernamen eintragen: Kinder haben hier nur Nummern.</p>
   <div class="new"><button class="btn p" data-new="raster">Neues Kompetenzraster</button><button class="btn p" data-new="ziele">Neue Lernziele</button><button class="btn" id="vorl">Aus Vorlage</button><button class="btn" id="imp">Datei öffnen (AL-Raster, Word, PDF)</button></div>
   ${mahn?`<div class="hin"><span>${l?`Die letzte Sicherung ist ${tage} Tage her.`:'Sie haben noch keine Sicherung.'} Wird der Browser geleert, sind Ihre Blätter weg.</span><button class="btn s p" data-sich>Jetzt alles sichern</button></div>`:''}
-  ${docs.length?`<h2>Meine Blätter</h2><div class="filt"><input id="q" type="search" placeholder="Suchen" aria-label="Suchen" value="${esc(filt.q)}"><select data-f="art" aria-label="Art"><option value="">Alle Arten</option>${Object.entries(ART).map(([k,v])=>`<option value="${k}" ${filt.art===k?'selected':''}>${v}</option>`).join('')}</select><select data-f="fach" aria-label="Fach">${opts(FAECHER,filt.fach,'Alle Fächer')}</select><select data-f="stufe" aria-label="Stufe">${opts(STUFEN,filt.stufe,'Alle Stufen')}</select></div><div id="liste"></div>
+  ${D.length?`<div class="kh"><h2>Meine Blätter</h2><span class="sp"></span><div class="um kl2" role="group" aria-label="Anordnung"><button class="btn s" data-ord="ordner" aria-pressed="${ordnung==='ordner'}">Nach Fach</button><button class="btn s" data-ord="zeit" aria-pressed="${ordnung==='zeit'}">Zuletzt bearbeitet</button></div></div><div class="filt"><input id="q" type="search" placeholder="Suchen" aria-label="Suchen" value="${esc(filt.q)}"><select data-f="art" aria-label="Art"><option value="">Alle Arten</option>${Object.entries(ART).map(([k,v])=>`<option value="${k}" ${filt.art===k?'selected':''}>${v}</option>`).join('')}</select><select data-f="fach" aria-label="Fach">${opts(FAECHER,filt.fach,'Alle Fächer')}</select><select data-f="stufe" aria-label="Stufe">${opts(STUFEN,filt.stufe,'Alle Stufen')}</select></div><div id="liste"></div>
    <p class="muted">Die Blätter liegen nur in diesem Browser. ${l?'Letzte Sicherung: '+new Date(l).toLocaleDateString('de-CH')+'. ':''}<button class="lk" data-sich>Alles sichern</button></p>`
-  :`<div class="empty"><p>Hier erscheinen Ihre Blätter. Beginnen Sie mit einer Vorlage oder öffnen Sie ein bestehendes Raster aus Word oder PDF.</p><button class="btn" id="vorl2">Vorlagen ansehen</button></div>`}`;
+  :`<div class="empty"><p>Hier erscheinen Ihre Blätter. Beginnen Sie mit einer Vorlage oder öffnen Sie ein bestehendes Raster aus Word oder PDF.</p><button class="btn" id="vorl2">Vorlagen ansehen</button></div>`}
+  ${pk?`<p><button class="lk" id="pkorb">Papierkorb (${pk})</button></p>`:''}`;
   $$('[data-new]').forEach(b=>b.onclick=()=>edit(neuDoc(b.dataset.new)));
-  $('#vorl').onclick=vorlagen;if($('#vorl2'))$('#vorl2').onclick=vorlagen;$('#imp').onclick=()=>$('#file').click();$$('[data-sich]').forEach(b=>b.onclick=allesSichern);
+  $('#vorl').onclick=vorlagen;if($('#vorl2'))$('#vorl2').onclick=vorlagen;$('#imp').onclick=()=>$('#file').click();$$('[data-sich]').forEach(b=>b.onclick=allesSichern);if($('#pkorb'))$('#pkorb').onclick=papierkorb;
   if($('#q'))$('#q').oninput=e=>{filt.q=e.target.value;liste()};
+  $$('[data-ord]').forEach(b=>b.onclick=()=>{ordnung=b.dataset.ord;merk('ordnung',ordnung);$$('[data-ord]').forEach(x=>x.setAttribute('aria-pressed',x===b));liste()});
   $$('[data-f]').forEach(s=>s.onchange=()=>{filt[s.dataset.f]=s.value;liste()});
-  if(docs.length)liste();scrollTo(0,0);
+  if(D.length)liste();scrollTo(0,0);
 }
-function neuDoc(art){const d=clean({art,quer:art==='raster',autor:docs[0]?.autor,opt:{selbst:art==='ziele',lehr:true},zeilen:[zeile('basis'),zeile('erweitert')]});docs.unshift(d);return d}
+const vorNach=(l,f)=>l.reduce((m,d)=>{const k=f(d);(m.get(k)||m.set(k,[]).get(k)).push(d);return m},new Map());
+let auge;
+function neuDoc(art){const d=clean({art,quer:art==='raster',autor:da()[0]?.autor,opt:{selbst:art==='ziele',lehr:true},zeilen:[zeile('basis'),zeile('erweitert')]});docs.unshift(d);return d}
+function karte(d){return `<li data-id="${d.id}"><button class="bild" tabindex="-1" aria-hidden="true"></button><div class="kt"><button class="open"><b>${esc(d.titel||'Ohne Titel')}</b><span>${[ART[d.art],d.fach,d.stufe,d.thema].filter(Boolean).map(esc).join(' · ')}</span><span>${[d.pruef.pdf?'mit Prüfung':'',d.klasse.n?d.klasse.n+' Kinder':'','geändert '+new Date(d.geaendert).toLocaleDateString('de-CH')].filter(Boolean).join(' · ')}</span></button><div class="acts"><button class="btn s" data-a="pin" aria-pressed="${d.pin}">${d.pin?'Lösen':'Anheften'}</button><button class="btn s" data-a="dup">Kopieren</button><button class="btn s" data-a="file">Datei</button><button class="btn s d" data-a="del">Löschen</button></div></div></li>`}
 function liste(){
-  const q=filt.q.toLowerCase().trim();
-  const l=docs.filter(d=>(!filt.art||d.art===filt.art)&&(!filt.fach||d.fach===filt.fach)&&(!filt.stufe||d.stufe===filt.stufe)&&(!q||[d.titel,d.thema,d.fach,d.autor,...d.zeilen.map(z=>z.text+' '+z.lp)].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.geaendert-a.geaendert);
-  $('#liste').innerHTML=l.length?`<ul class="list">${l.map(d=>`<li data-id="${d.id}"><button class="open"><b>${esc(d.titel||'Ohne Titel')}</b><span>${[ART[d.art],d.fach,d.stufe,d.thema,d.pruef.pdf?'mit Prüfung':'',d.klasse.n?d.klasse.n+' Kinder':'',new Date(d.geaendert).toLocaleDateString('de-CH')].filter(Boolean).map(esc).join(' · ')}</span></button><div class="acts"><button class="btn s" data-a="dup">Kopieren</button><button class="btn s" data-a="file">Datei</button><button class="btn s d" data-a="del">Löschen</button></div></li>`).join('')}</ul>`:'<div class="empty">Nichts gefunden. Ändern Sie die Suche oder die Filter.</div>';
-  $$('#liste li').forEach(li=>{const d=docs.find(x=>x.id===li.dataset.id);
-    $('.open',li).onclick=()=>edit(d);
+  const q=filt.q.toLowerCase().trim(),sucht=q||filt.art||filt.fach||filt.stufe;
+  const l=da().filter(d=>(!filt.art||d.art===filt.art)&&(!filt.fach||d.fach===filt.fach)&&(!filt.stufe||d.stufe===filt.stufe)&&(!q||[d.titel,d.thema,d.fach,d.autor,...d.zeilen.map(z=>z.text+' '+z.lp)].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.geaendert-a.geaendert);
+  const ul=x=>`<ul class="karten">${x.map(karte).join('')}</ul>`,ord=(k,n,x,inh)=>`<details class="ordner" data-zu="${esc(k)}" ${sucht||!zu.has(k)?'open':''}><summary><b>${esc(n)}</b><span>${x.length} ${x.length===1?'Blatt':'Blätter'}</span></summary>${inh}</details>`;
+  const pin=l.filter(d=>d.pin),rest=l.filter(d=>!d.pin);let h=pin.length?ord('*pin','Angeheftet',pin,ul(pin)):'';
+  if(ordnung==='zeit')h+=rest.length?(pin.length?ord('*rest','Weitere Blätter',rest,ul(rest)):ul(rest)):'';
+  else{const m=vorNach(rest,d=>d.fach);for(const f of [...FAECHER,''])if(m.has(f)){const x=m.get(f),s=vorNach(x,d=>d.stufe);h+=ord(f||'*ohne',f||'Ohne Fach',x,[...STUFEN,''].filter(t=>s.has(t)).map(t=>(s.size>1?`<h3>${t||'Ohne Stufe'}</h3>`:'')+ul(s.get(t))).join(''))}}
+  $('#liste').innerHTML=h||'<div class="empty">Nichts gefunden. Ändern Sie die Suche oder die Filter.</div>';
+  $$('.ordner').forEach(o=>o.ontoggle=()=>{if(sucht)return;o.open?zu.delete(o.dataset.zu):zu.add(o.dataset.zu);merk('zu',[...zu])});
+  // Vorschaubilder erst zeichnen, wenn sie sichtbar werden
+  auge?.disconnect();auge=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;auge.unobserve(e.target);const d=docs.find(x=>x.id===e.target.closest('li').dataset.id);if(!d)return;e.target.innerHTML=seiten(d)[0];const b=e.target.firstElementChild;b.inert=true;b.style.transform=`scale(${e.target.clientWidth/b.offsetWidth})`}),{rootMargin:'300px'});
+  $$('#liste li').forEach(li=>{const d=docs.find(x=>x.id===li.dataset.id);auge.observe($('.bild',li));
+    $('.open',li).onclick=$('.bild',li).onclick=()=>edit(d);
+    $('[data-a=pin]',li).onclick=()=>{d.pin=!d.pin;store();liste();$(`#liste [data-id="${d.id}"] [data-a=pin]`)?.focus()};
     $('[data-a=dup]',li).onclick=()=>{const c=clean({...d,klasse:null});c.titel=(d.titel||'Ohne Titel')+' (Kopie)';c.geaendert=Date.now();docs.unshift(c);store();liste();toast(d.klasse.n?'Kopie erstellt, ohne die Rückmeldungen':'Kopie erstellt')};
     $('[data-a=file]',li).onclick=()=>datei(d);
-    $('[data-a=del]',li).onclick=()=>{const i=docs.indexOf(d);docs.splice(i,1);store();home();toast('Gelöscht','Rückgängig',()=>{docs.splice(i,0,d);store();if(!cur)home()})}});
+    $('[data-a=del]',li).onclick=()=>{d.weg=Date.now();store();home();toast('In den Papierkorb gelegt','Rückgängig',()=>{d.weg=0;store();if(!cur)home()})}});
+}
+function papierkorb(){
+  const l=docs.filter(d=>d.weg).sort((a,b)=>b.weg-a.weg);if(!l.length){$('#dlg').close();return home()}
+  const g=dlg(`<h2>Papierkorb</h2><p class="muted">Gelöschte Blätter bleiben 30 Tage hier, danach verschwinden sie von selbst.</p><ul class="list">${l.map(d=>`<li data-id="${d.id}"><div class="open"><b>${esc(d.titel||'Ohne Titel')}</b><span>${[d.fach,d.stufe,'noch '+Math.max(1,Math.ceil((d.weg+PAPIER-Date.now())/864e5))+' Tage'].filter(Boolean).map(esc).join(' · ')}</span></div><div class="acts"><button class="btn s" data-zr>Zurückholen</button><button class="btn s d" data-end>Endgültig löschen</button></div></li>`).join('')}</ul><div class="acts" style="margin-top:14px"><button class="btn" data-zu>Schliessen</button></div>`);
+  $$('li',g).forEach(li=>{const d=docs.find(x=>x.id===li.dataset.id);$('[data-zr]',li).onclick=()=>{d.weg=0;store();home();papierkorb();toast('Zurückgeholt')};
+    $('[data-end]',li).onclick=e=>{const b=e.target;if(!b.dataset.ja){b.dataset.ja=1;b.textContent='Wirklich löschen?';return}docs.splice(docs.indexOf(d),1);store();home();papierkorb()}});
 }
 function vorlagen(){
   const g=dlg(`<h2>Aus Vorlage beginnen</h2><p class="muted">Vorschläge zum Anpassen, nicht aus dem Lehrplan übernommen.</p><select id="vf" aria-label="Fach">${opts([...new Set(VORLAGEN.map(v=>v[0]))],'','Alle Fächer')}</select><div class="vl" id="vl"></div><button class="btn" data-zu>Schliessen</button>`,1);
@@ -462,7 +496,7 @@ function datei(d){
   $('[data-w=al]',g).onclick=async()=>{const mk=!!$('#mk')?.checked,mp=!!$('#mp')?.checked;g.close();laden(new Blob([JSON.stringify({app:'AL-Raster',version:2,...await alsObjekt(d,mk,mp)})],{type:'application/json'}),dname(d)+'.alraster')};
   $('[data-w=word]',g).onclick=()=>{g.close();laden(word(d),dname(d)+'.docx')};
 }
-async function allesSichern(){const a=[];for(const d of docs)a.push(await alsObjekt(d,true,true));const h=new Date();laden(new Blob([JSON.stringify({app:'AL-Raster',version:2,sicherung:a})],{type:'application/json'}),`AL-Raster Sicherung ${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}.alraster`);try{localStorage.setItem(KS,Date.now())}catch{}if(!cur)home();toast('Sicherung erstellt. Legen Sie die Datei zum Beispiel in Ihr OneDrive.')}
+async function allesSichern(){const a=[];for(const d of da())a.push(await alsObjekt(d,true,true));const h=new Date();laden(new Blob([JSON.stringify({app:'AL-Raster',version:2,sicherung:a,bausteine:bausteine()})],{type:'application/json'}),`AL-Raster Sicherung ${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}.alraster`);try{localStorage.setItem(KS,Date.now())}catch{}if(!cur)home();toast('Sicherung erstellt. Legen Sie die Datei zum Beispiel in Ihr OneDrive.')}
 async function aufnehmen(o,behalten){const d=clean(o,behalten);d.pruef.pdf='';if(typeof o.pdfDaten==='string'){try{const u=vonB64(o.pdfDaten);if(istPdf(u)){const id=uid();await pdfLegen(id,new Blob([u],{type:'application/pdf'}));d.pruef.pdf=id}}catch{}}if(!d.pruef.pdf)d.pruef.name='';return d}
 $('#file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let letzter,n=0;const fehl=[];
   for(const f of fs){try{
@@ -470,7 +504,7 @@ $('#file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let
     if(istPdf(u)||(u[0]===80&&u[1]===75)){if(fs.length>1){fehl.push(f.name+': Word und PDF bitte einzeln öffnen');continue}status('Liest …');const r=istPdf(u)?await pdfLesen(u):await wordLesen(u.buffer);status('');if(!r.zeilen.length)throw Error('leer');return einlesen(r,f.name)}
     if(/\.docx?$/i.test(f.name))throw Error('doc');
     const o=JSON.parse(new TextDecoder().decode(u));
-    if(Array.isArray(o.sicherung)){let neu=0,akt=0;for(const s of o.sicherung){const alt=docs.findIndex(d=>d.id===s?.id);if(alt>=0&&docs[alt].geaendert>=(Number(s.geaendert)||0))continue;try{const d=await aufnehmen(s,true);if(alt>=0){docs[alt]=d;akt++}else{docs.push(d);neu++}}catch{}}store();home();toast(neu||akt?`Sicherung geöffnet: ${neu} neu, ${akt} aktualisiert`:'Sicherung geöffnet: Alles war schon aktuell');return}
+    if(Array.isArray(o.sicherung)){let neu=0,akt=0;for(const s of o.sicherung){const alt=docs.findIndex(d=>d.id===s?.id);if(alt>=0&&!docs[alt].weg&&docs[alt].geaendert>=(Number(s.geaendert)||0))continue;try{const d=await aufnehmen(s,true);d.weg=0;if(alt>=0){docs[alt]=d;akt++}else{docs.push(d);neu++}}catch{}}if(Array.isArray(o.bausteine))merk('bausteine',[...new Set([...bausteine(),...o.bausteine.filter(x=>typeof x==='string').map(x=>x.slice(0,500))])].slice(0,60));store();home();toast(neu||akt?`Sicherung geöffnet: ${neu} neu, ${akt} aktualisiert`:'Sicherung geöffnet: Alles war schon aktuell');return}
     letzter=await aufnehmen(o);docs.unshift(letzter);n++}
    catch(x){fehl.push({scan:'Das PDF enthält nur Bilder (Scan), keinen Text zum Übernehmen.',leer:'In der Datei habe ich keine Kompetenzen gefunden.',gross:'Die Datei ist zu gross.',doc:'Alte Word-Dateien (.doc) bitte in Word als .docx speichern.'}[x.message]||`«${f.name}» liess sich nicht lesen.`)}}
   status('');if(n)store();if(n===1&&!fehl.length)edit(letzter);else home();if(fehl.length)toast(fehl.join(' '))};
@@ -480,35 +514,36 @@ function einlesen(r,name){
   $('#eok').onclick=()=>{const sp=$$('[data-sp]',g).map(s=>s.value);if(!sp.includes('text'))return toast('Wählen Sie eine Spalte mit der Kompetenz.');
     const z=[];r.zeilen.forEach((q,i)=>{if(!$(`[data-an="${i}"]`,g).checked)return;const n=zeile($(`[data-ty="${i}"]`,g).value);sp.forEach((k,j)=>{if(k!=='-'&&q.c[j])n[k]=n[k]?n[k]+'\n'+q.c[j]:q.c[j]});if(!leer(n))z.push(n)});
     if(!z.length)return toast('Keine Zeile gewählt.');const farb=z.some(q=>q.rot||q.gelb||q.gruen);g.close();
-    const d=clean({art:farb?'raster':'ziele',quer:farb,titel:$('#et').value,autor:docs[0]?.autor,opt:{lehr:true,selbst:!farb,aufg:sp.includes('aufg'),lp:sp.includes('lp')},zeilen:z});docs.unshift(d);edit(d);toast(z.length+(z.length===1?' Zeile':' Zeilen')+' übernommen')};
+    const d=clean({art:farb?'raster':'ziele',quer:farb,titel:$('#et').value,autor:da()[0]?.autor,opt:{lehr:true,selbst:!farb,aufg:sp.includes('aufg'),lp:sp.includes('lp')},zeilen:z});docs.unshift(d);edit(d);toast(z.length+(z.length===1?' Zeile':' Zeilen')+' übernommen')};
 }
 
 /* ---------- Rahmen des Editors ---------- */
 const REITER={blatt:'Blatt',pruef:'Prüfung',rueck:'Rückmeldungen',klasse:'Klassenübersicht'};
 function edit(d){
-  cur=d;view='blatt';kind=1;fokus=null;zur=[];vorw=[];stand=nurInhalt();letzt=['',0];
+  cur=d;view='blatt';kind=1;fokus=null;zAkt=0;kAkt=0;zur=[];vorw=[];stand=nurInhalt();letzt=['',0];
   $('#tools').innerHTML=`<button class="ic" id="undo" title="Rückgängig (Ctrl+Z)" aria-label="Rückgängig">${svg('undo')}</button><button class="ic" id="redo" title="Wiederholen (Ctrl+Y)" aria-label="Wiederholen">${svg('redo')}</button><button class="btn s" id="alle">Alle Blätter</button><button class="btn s" id="sich">Datei</button><button class="btn s p" id="pdf">Drucken / PDF</button>`;
   $('#alle').onclick=home;$('#sich').onclick=()=>datei(cur);$('#pdf').onclick=()=>druck();$('#undo').onclick=()=>schritt(zur,vorw);$('#redo').onclick=()=>schritt(vorw,zur);
-  store();knopf();ansicht();scrollTo(0,0);
+  if(cur!==probe)store();knopf();ansicht();scrollTo(0,0);
 }
 function ansicht(){
-  clearTimeout(ut);
+  clearTimeout(ut);document.onkeydown=null;tippZu();
   $('#app').innerHTML=`<nav class="reiter" aria-label="Ansicht">${Object.entries(REITER).map(([k,v])=>`<button data-v="${k}" ${k===view?'aria-current="page"':''}>${v}</button>`).join('')}</nav><div id="inh"></div>`;
   $$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;ansicht()});
   ({blatt:vBlatt,pruef:vPruef,rueck:vRueck,klasse:vKlasse})[view]();
 }
 
 /* ---------- Blatt bearbeiten ---------- */
-let spOffen=false;
+let spOffen=false,angOffen=true;
 function vBlatt(){const d=cur;
-  $('#inh').innerHTML=`<div class="ed" data-m="${modus}"><div class="seite"><div class="um"><button class="btn s" data-m="blatt" aria-pressed="${modus==='blatt'}">Im Blatt schreiben</button><button class="btn s" data-m="form" aria-pressed="${modus==='form'}">Formular</button></div>
-   <div class="box"><div class="g"><label class="w">Titel<input data-k="titel" value="${esc(d.titel)}" placeholder="z. B. Brüche verstehen"></label>
+  $('#inh').innerHTML=`<div class="ed ${leiste?'':'schmal-l'}" data-m="${modus}"><button class="btn s" id="auf" ${leiste?'hidden':''}>Angaben und Hilfe zeigen</button><div class="seite" ${leiste?'':'hidden'}><button class="lk" id="zuk">Leiste zuklappen</button><div class="um"><button class="btn s" data-m="blatt" aria-pressed="${modus==='blatt'}">Im Blatt schreiben</button><button class="btn s" data-m="form" aria-pressed="${modus==='form'}">Formular</button></div>
+   <details class="box ang" ${angOffen?'open':''}><summary>Angaben zum Blatt</summary><div class="g"><label class="w">Titel<input data-k="titel" value="${esc(d.titel)}" placeholder="z. B. Brüche verstehen"></label>
    <label class="w">Fach<select data-k="fach">${opts(FAECHER,d.fach,'Fach wählen')}</select></label><label>Stufe<select data-k="stufe">${opts(STUFEN,d.stufe,'Stufe wählen')}</select></label><label>Kürzel<input data-k="autor" value="${esc(d.autor)}"></label>
    <label class="w">Thema<input data-k="thema" value="${esc(d.thema)}"></label>
    <label>Art<select id="art">${[['raster','Raster'],['ziele','Lernziele']].map(([k,v])=>`<option value="${k}" ${d.art===k?'selected':''}>${v}</option>`).join('')}</select></label><label>Papier<select id="quer"><option value="">A4 hoch</option><option value="1" ${d.quer?'selected':''}>A4 quer</option></select></label></div>
-   <details class="sp-w" ${spOffen?'open':''}><summary>Spalten und Zusätze</summary><div class="checks">${Object.entries(OPT).map(([k,v])=>`<label><input type="checkbox" data-o="${k}" ${d.opt[k]?'checked':''}>${v}</label>`).join('')}</div></details></div><div id="hilfe"></div></div>
+   <details class="sp-w" ${spOffen?'open':''}><summary>Spalten und Zusätze</summary><div class="checks">${Object.entries(OPT).map(([k,v])=>`<label><input type="checkbox" data-o="${k}" ${d.opt[k]?'checked':''}>${v}</label>`).join('')}</div></details></details><div id="hilfe"></div></div>
    <div class="form" id="rows"></div><div class="prev" id="prev"></div></div>`;
-  $('.sp-w').ontoggle=e=>spOffen=e.target.open;
+  $('.sp-w').ontoggle=e=>{e.stopPropagation();spOffen=e.target.open};$('.ang').ontoggle=e=>{if(e.target.classList.contains('ang'))angOffen=e.target.open};
+  const kl=v=>{leiste=v;merk('leiste',v);vBlatt();$(v?'#zuk':'#auf').focus()};$('#zuk').onclick=()=>kl(false);$('#auf').onclick=()=>kl(true);
   $$('.um [data-m]').forEach(b=>b.onclick=()=>{modus=b.dataset.m;vBlatt()});
   $$('[data-k]').forEach(i=>i.oninput=()=>{cur[i.dataset.k]=i.value;touch('k'+i.dataset.k);bald()});
   $$('[data-o]').forEach(i=>i.onchange=()=>{cur.opt[i.dataset.o]=i.checked;touch();rows();blatt()});
@@ -547,7 +582,7 @@ function viele(typ){
   $('#ok').onclick=()=>{const l=$('textarea',g).value.split(/\r?\n/).map(ohnePunkt).filter(Boolean).slice(0,100);g.close();if(l.length)einfuegen(typ,l.map(t=>zeile(typ,t)))};
 }
 function waehlen(typ){ // aus allen eigenen Blättern
-  const alle=docs.filter(d=>d!==cur).flatMap(d=>d.zeilen.filter(z=>z.text.trim()).map(z=>({z,d})));
+  const alle=da().filter(d=>d!==cur).flatMap(d=>d.zeilen.filter(z=>z.text.trim()).map(z=>({z,d})));
   if(!alle.length)return toast('In Ihren anderen Blättern gibt es noch keine Kompetenzen.');
   const g=dlg(`<h2>Kompetenzen wählen: ${TYP[typ]}</h2><input type="search" id="wq" placeholder="Suchen nach Text, Titel oder Fach" aria-label="Suchen"><div class="wl" id="wl"></div><div class="acts"><button class="btn p" id="wok">Einfügen</button><button class="btn" data-zu>Abbrechen</button></div>`,1),an=new Set();
   const z=()=>{const q=$('#wq').value.toLowerCase(),l=alle.map((a,i)=>[a,i]).filter(([a])=>[a.z.text,a.d.titel,a.d.fach].join(' ').toLowerCase().includes(q)).slice(0,200);$('#wl').innerHTML=l.map(([a,i])=>`<label><input type="checkbox" value="${i}" ${an.has(i)?'checked':''}><span>${esc(a.z.text)}<small>${[a.d.titel||'Ohne Titel',a.d.fach,a.d.stufe].filter(Boolean).map(esc).join(' · ')}</small></span></label>`).join('')||'<p class="muted">Nichts gefunden.</p>';$$('#wl input').forEach(c=>c.onchange=()=>c.checked?an.add(+c.value):an.delete(+c.value))};
@@ -600,20 +635,58 @@ function setzen(m){if(!m)return;const a=$(m.id?`#prev [data-id="${m.id}"] [data-
 function blatt(){
   const p=$('#prev');if(!p||!cur)return;const m=marke(),E=modus==='blatt',S=seiten(cur,{edit:E});
   p.innerHTML=S.map((s,i)=>`<div class="rahmen">${s}</div>${i<S.length-1?`<div class="um-l">Seitenumbruch</div>`:''}`).join('')+`<p class="muted sn">${S.length===1?'Passt auf eine Seite':S.length+' Seiten'}</p>`;
-  fit();if(!E)return;addBinden(p);setzen(m);
+  fit();if(!E)return;addBinden(p);setzen(m);wellen();
 }
-function fit(){$$('.rahmen').forEach(r=>{const b=r.firstElementChild,s=Math.min(1.3,(r.clientWidth||1)/b.offsetWidth);b.style.transform=`scale(${s})`;r.style.height=b.offsetHeight*s+'px'})}
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{fit();$$('#rows textarea').forEach(grow)},60)});
+function fit(){$$('.rahmen').forEach(r=>{const b=r.firstElementChild,s=Math.min(b.classList.contains('quer')?1.6:1.4,(r.clientWidth||1)/b.offsetWidth);b.style.transform=`scale(${s})`;r.style.height=b.offsetHeight*s+'px'})}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#bv')&&!$('#bv').innerHTML)bv();fit();$$('#rows textarea').forEach(grow)},60)});
 const inBlatt=e=>e.target.closest?.('#prev [data-e]');
 document.addEventListener('compositionstart',()=>kompo=true);document.addEventListener('compositionend',e=>{kompo=false;if(inBlatt(e))bald()});
 document.addEventListener('input',e=>{const a=inBlatt(e);if(!a)return;let v=a.innerText.replace(/\r/g,'').replace(/\n$/,'');if(!v.trim()){v='';if(a.childNodes.length&&!kompo)a.textContent=''}
   const id=a.closest('[data-id]')?.dataset.id,k=a.dataset.e;if(id){const r=cur.zeilen.find(z=>z.id===id);if(!r)return;r[k]=v;hilfeBald()}else{cur.titel=v.replace(/\n/g,' ');const i=$('.seite [data-k=titel]');if(i)i.value=cur.titel}
-  touch((id||'')+k);bald()});
+  touch((id||'')+k);wellen();tippZu();bald()});
 document.addEventListener('focusin',e=>{const a=inBlatt(e),id=a?.closest('[data-id]')?.dataset.id;if(id&&id!==fokus){fokus=id;hilfe()}});
 document.addEventListener('keydown',e=>{const a=inBlatt(e);if(a&&e.key==='Enter'&&(a.dataset.e==='titel'||a.dataset.e==='aufg'||a.dataset.e==='lp')){e.preventDefault();a.blur()}
   const g=e.target.closest?.('.grip');if(g&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const id=g.closest('[data-id]').dataset.id;zeileTun(e.key==='ArrowUp'?'up':'down',cur.zeilen.find(z=>z.id===id));$(`${modus==='form'?'#rows':'#prev'} [data-id="${id}"] .grip`)?.focus()}});
 document.addEventListener('paste',e=>{const a=inBlatt(e);if(!a)return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\r/g,'').trim())});
 document.addEventListener('click',e=>{const b=e.target.closest?.('#prev [data-r]');if(b)zeileTun(b.dataset.r,cur.zeilen.find(z=>z.id===b.closest('[data-id]').dataset.id))});
+
+/* ---------- Unterstrichene Wörter: verändern den Text nicht, darum auch beim Tippen ruhig ---------- */
+const GEHT=!!(window.CSS&&CSS.highlights&&window.Highlight);let funde=[];
+function wellen(){
+  funde=[];if(!GEHT)return;
+  if(modus==='blatt')for(const e of $$('#prev [data-e=text],#prev [data-e=gruen]')){const w=document.createTreeWalker(e,4);let n;while(n=w.nextNode())for(const [re,art] of e.dataset.e==='text'?[[VAGE,'verb'],[WERT,'wert']]:[[WERT,'wert']])for(const m of n.data.matchAll(new RegExp(re.source,'giu'))){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);funde.push({r,art,wort:m[0],e})}}
+  CSS.highlights.set('vage',new Highlight(...funde.map(f=>f.r)));
+}
+const tippZu=()=>$('#tipp')?.remove();
+document.addEventListener('click',e=>{
+  if(e.target.closest?.('#tipp'))return;tippZu();if(!cur||!e.target.closest?.('#prev [data-e]'))return;
+  const f=funde.find(f=>[...f.r.getClientRects()].some(b=>e.clientX>=b.left-2&&e.clientX<=b.right+2&&e.clientY>=b.top-2&&e.clientY<=b.bottom+4));if(!f)return;
+  const r=cur.zeilen.find(z=>z.id===f.e.closest('[data-id]').dataset.id),k=f.e.dataset.e,b=f.r.getBoundingClientRect(),t=document.createElement('div'),vor=document.createRange();vor.selectNodeContents(f.e);vor.setEnd(f.r.startContainer,f.r.startOffset);const ab=vor.toString().length;
+  t.id='tipp';t.setAttribute('role','dialog');t.setAttribute('aria-label','Hinweis zur Formulierung');
+  t.innerHTML=f.art==='verb'?`<p><b>«${esc(f.wort)}» sieht man nicht.</b> Was tut das Kind, wenn es das kann?</p>${Object.entries(VERBEN).map(([n,v])=>`<div class="vb"><b>${n}</b>${v.map(x=>`<button data-er="${x}">${x}</button>`).join('')}</div>`).join('')}`:`<p><b>Woran erkennt man «${esc(f.wort)}»?</b> Schreiben Sie besser, was man sieht oder hört.</p>`;
+  document.body.append(t);const x=Math.max(8,Math.min(b.left,innerWidth-t.offsetWidth-8)),y=b.bottom+8+t.offsetHeight>innerHeight?Math.max(8,b.top-t.offsetHeight-8):b.bottom+8;t.style.left=x+scrollX+'px';t.style.top=y+scrollY+'px';
+  $$('[data-er]',t).forEach(q=>q.onclick=()=>{if(r[k].slice(ab,ab+f.wort.length)===f.wort){r[k]=r[k].slice(0,ab)+q.dataset.er+r[k].slice(ab+f.wort.length);touch();blatt();hilfe()}tippZu()});
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')tippZu()});
+
+/* ---------- Einführung: vier Schritte an einem Beispiel, das nicht gespeichert wird ---------- */
+let zurueck=null;
+function einfuehrung(){
+  zurueck=cur&&cur!==probe?cur:null;const S=[
+   ['Beginnen','Starten Sie leer, mit einer Vorlage oder mit einem Raster aus Word oder PDF.',()=>{if(cur)home();return '.new'}],
+   ['Schreiben','Klicken Sie ins Blatt und schreiben Sie direkt hinein. Am Griff links ziehen Sie eine Zeile an einen anderen Ort. Unterstrichene Wörter sind unklar, ein Klick zeigt bessere.',()=>{bsp();return modus==='form'?'#rows .row':'#prev table'}],
+   ['Drucken','Das Blatt sieht gedruckt genau so aus wie hier. Für ein PDF wählen Sie im Druckfenster «Als PDF speichern».',()=>{bsp();return '#pdf'}],
+   ['Rückmelden','Klicken Sie für jedes Kind die Farben an und drucken Sie alle Blätter auf einmal. Kinder haben nur Nummern, den Namen schreiben Sie von Hand aufs Blatt.',()=>{bsp();view='rueck';ansicht();return '.kr'}]];
+  const bsp=()=>{if(!probe){const v=VORLAGEN[0];probe=clean({titel:'Beispiel: '+v[1],fach:v[0],quer:true,opt:{lehr:true},klasse:{n:20},zeilen:v[2].map(([typ,text,rot,gelb,gruen])=>({typ,text,rot,gelb,gruen}))});edit(probe)}else if(view!=='blatt'){view='blatt';ansicht()}};
+  const H=document.createElement('div'),P=document.createElement('div');H.className='fuehr-l';P.className='fuehr';P.setAttribute('role','dialog');P.setAttribute('aria-modal','true');P.setAttribute('aria-label','Einführung');document.body.append(H,P);let i=0,ziel='';
+  const ort=()=>{const e=$(ziel);if(!e)return;const b=e.getBoundingClientRect(),h=Math.min(b.height,innerHeight*.55);H.style.cssText=`left:${b.left-6}px;top:${b.top-6}px;width:${b.width+12}px;height:${h+12}px`;const u=b.top+h+18,y=u+P.offsetHeight<innerHeight?u:b.top-P.offsetHeight-18>0?b.top-P.offsetHeight-18:innerHeight-P.offsetHeight-14;P.style.top=y+'px';P.style.left=Math.max(12,Math.min(b.left,innerWidth-P.offsetWidth-12))+'px'};
+  const ende=()=>{H.remove();P.remove();removeEventListener('resize',ort);removeEventListener('scroll',ort);removeEventListener('keydown',tast,true);$$('main,.top').forEach(x=>x.inert=false);merk('gesehen',true);const z=zurueck;home();if(z)edit(z)};
+  const tast=e=>{if(e.key==='Escape'){e.preventDefault();ende()}else if(e.ctrlKey||e.metaKey||/^[0-9]$|^Arrow/.test(e.key)){e.preventDefault();e.stopPropagation()}};
+  const zeig=()=>{ziel=S[i][2]();document.onkeydown=null;P.innerHTML=`<small>Schritt ${i+1} von ${S.length}</small><h2>${S[i][0]}</h2><p>${S[i][1]}</p><div class="acts"><button class="btn s" data-x>${i===S.length-1?'Schliessen':'Beenden'}</button><span class="sp"></span>${i?'<button class="btn s" data-v2>Zurück</button>':''}${i<S.length-1?'<button class="btn s p" data-w2>Weiter</button>':''}</div>`;
+    $('[data-x]',P).onclick=ende;if($('[data-v2]',P))$('[data-v2]',P).onclick=()=>{i--;zeig()};if($('[data-w2]',P))$('[data-w2]',P).onclick=()=>{i++;zeig()};
+    $(ziel)?.scrollIntoView({block:'nearest'});if(innerWidth<1000)$(ziel)?.scrollIntoView({block:'start'});$$('main,.top').forEach(x=>x.inert=true);ort();requestAnimationFrame(ort);(i<S.length-1?$('[data-w2]',P):$('[data-x]',P)).focus()};
+  addEventListener('resize',ort);addEventListener('scroll',ort,{passive:true});addEventListener('keydown',tast,true);zeig();
+}
 
 /* ---------- Zeilen ziehen (Maus, Stift, Finger) ---------- */
 document.addEventListener('pointerdown',e=>{
@@ -655,23 +728,50 @@ $('#pfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 const gueltig=()=>cur.zeilen.filter(x=>x.text.trim()),ein=k=>cur.klasse.e[k]||(cur.klasse.e[k]={w:{},bem:''}),zahl=k=>gueltig().filter(x=>cur.klasse.e[k]?.w[x.id]).length;
 const nZahl=()=>`<label class="kurz">Anzahl Kinder<input type="number" id="kn" min="0" max="${MAXK}" value="${cur.klasse.n||''}"></label>`;
 function nBind(f){$('#kn').onchange=e=>{const n=Math.max(0,Math.min(MAXK,Math.floor(+e.target.value)||0)),weg=Object.entries(cur.klasse.e).filter(([k,v])=>+k>n&&(v.bem.trim()||Object.keys(v.w).length));if(weg.length){weg.length&&toast(`Rückmeldungen ab Nummer ${n+1} entfernt`,'Rückgängig',()=>schritt(zur,vorw))}for(const k of Object.keys(cur.klasse.e))if(+k>n)delete cur.klasse.e[k];cur.klasse.n=n;touch();f()}}
+const bausteine=()=>{const l=merk('bausteine');return Array.isArray(l)?l.filter(x=>typeof x==='string'&&x.trim()):[]};
+let nach='kind',zAkt=0,kAkt=0,bt; // nach: 'kind' = Kind für Kind, 'komp' = Kompetenz für Kompetenz
+const ampel=w=>`<div class="ampel" role="group" aria-label="Beurteilung">${FARBE.map(([f,l],i)=>`<button data-w="${f}" aria-pressed="${w===f}" title="${l} (Taste ${i+1})" aria-label="${l}">${sym(f)}</button>`).join('')}</div>`;
 function vRueck(){
   const d=cur,z=gueltig();
   if(!z.length||!d.klasse.n){$('#inh').innerHTML=`<div class="box schmal"><h2>Rückmeldungen</h2>${z.length?`<p>Wie viele Kinder hat die Klasse? Jedes Kind bekommt eine Nummer. Die Liste, welches Kind welche Nummer hat, führen Sie ausserhalb der App.</p>${nZahl()}`:'<p class="muted">Schreiben Sie zuerst Kompetenzen ins Blatt.</p>'}</div>`;if($('#kn')){nBind(vRueck);$('#kn').focus()}return}
-  kind=Math.min(kind,d.klasse.n);const e=d.klasse.e[kind]||{w:{},bem:''};
-  $('#inh').innerHTML=`<div class="rz"><div class="box"><div class="kg" role="group" aria-label="Kinder">${[...Array(d.klasse.n)].map((_,i)=>{const k=i+1,c=zahl(k);return `<button data-kind="${k}" class="${c===z.length?'voll':c?'teil':''}" ${k===kind?'aria-current="true"':''} aria-label="Kind ${k}, ${c} von ${z.length} beurteilt">${k}</button>`}).join('')}</div>${nZahl()}<div class="acts" style="margin-top:12px"><button class="btn s" id="d1">Dieses Blatt drucken</button><button class="btn s" id="da">Alle ausgefüllten drucken</button></div><p class="muted kl">Keine Namen in die Rückmeldung schreiben. Die Einträge liegen unverschlüsselt in diesem Browser.</p></div>
-  <div class="box"><div class="kh"><h2>Kind ${kind}</h2><span class="muted" id="kz">${zahl(kind)} von ${z.length} beurteilt</span><span class="sp"></span><button class="btn s" id="rg">Rest auf Grün</button></div>
-  ${Object.keys(TYP).map(t=>{const q=z.filter(x=>x.typ===t);return q.length?`<h3>${TYP[t]}</h3>${q.map(x=>`<div class="kr" data-id="${x.id}"><div><b>${esc(x.text)}</b>${x.aufg?`<span class="muted"> Aufgabe ${esc(x.aufg)}</span>`:''}<p class="muted" data-tx>${esc(x[e.w[x.id]]||'')}</p></div><div class="ampel" role="group" aria-label="Beurteilung">${FARBE.map(([f,l])=>`<button data-w="${f}" aria-pressed="${e.w[x.id]===f}" title="${l}" aria-label="${l}">${sym(f)}</button>`).join('')}</div></div>`).join('')}`:''}).join('')}
-  <label style="margin-top:16px">Rückmeldung an das Kind<textarea id="bem" rows="3">${esc(e.bem)}</textarea></label>
-  <div class="acts" style="margin-top:14px"><button class="btn" id="kv" ${kind<2?'disabled':''}>Vorheriges Kind</button><button class="btn p" id="kw" ${kind>=d.klasse.n?'disabled':''}>Nächstes Kind</button></div></div></div>`;
-  nBind(vRueck);grow($('#bem'));
-  $$('[data-kind]').forEach(b=>b.onclick=()=>{kind=+b.dataset.kind;vRueck()});
-  $$('.kr').forEach(r=>$$('[data-w]',r).forEach(b=>b.onclick=()=>{const w=ein(kind).w,id=r.dataset.id,f=b.dataset.w;w[id]===f?delete w[id]:w[id]=f;touch();$$('[data-w]',r).forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===w[id]));$('[data-tx]',r).textContent=cur.zeilen.find(x=>x.id===id)[w[id]]||'';const c=zahl(kind);$('#kz').textContent=`${c} von ${z.length} beurteilt`;$(`[data-kind="${kind}"]`).className=c===z.length?'voll':c?'teil':''}));
-  $('#rg').onclick=()=>{const w=ein(kind).w;z.forEach(x=>w[x.id]||(w[x.id]='gruen'));touch();vRueck()};
-  $('#bem').oninput=e=>{ein(kind).bem=e.target.value;grow(e.target);touch('bem'+kind)};
-  $('#kv').onclick=()=>{kind--;vRueck()};$('#kw').onclick=()=>{kind++;vRueck();$('.kh').scrollIntoView({block:'center'})};
-  $('#d1').onclick=()=>druck([kind]);$('#da').onclick=()=>{const l=fertige();l.length?druck(l):toast('Noch kein Kind hat eine Rückmeldung.')};
+  const N=d.klasse.n,K=nach==='komp',nr=[...Array(N)].map((_,i)=>i+1);kind=Math.min(kind,N);zAkt=Math.min(zAkt,z.length-1);kAkt=Math.min(kAkt,N-1);
+  const e=d.klasse.e[kind]||{w:{},bem:''},x0=z[zAkt],kz=x=>nr.filter(k=>d.klasse.e[k]?.w[x.id]).length;
+  const wahl=K?`<div class="kl-l" role="group" aria-label="Kompetenzen">${z.map((x,i)=>`<button data-ko="${i}" ${i===zAkt?'aria-current="true"':''}><span>${esc(x.text)}</span><small>${kz(x)} von ${N}${x.aufg?' · Aufgabe '+esc(x.aufg):''}</small></button>`).join('')}</div>`
+   :`<div class="kg" role="group" aria-label="Kinder">${nr.map(k=>{const c=zahl(k);return `<button data-kind="${k}" class="${c===z.length?'voll':c?'teil':''}" ${k===kind?'aria-current="true"':''} aria-label="Kind ${k}, ${c} von ${z.length} beurteilt">${k}</button>`}).join('')}</div>`;
+  const tasten=`<p class="muted tast">Tasten: <kbd>1</kbd> Rot, <kbd>2</kbd> Gelb, <kbd>3</kbd> Grün, <kbd>0</kbd> leer, <kbd>↑</kbd> <kbd>↓</kbd> wechseln, <kbd>←</kbd> <kbd>→</kbd> ${K?'andere Kompetenz':'anderes Kind'}</p>`;
+  $('#inh').innerHTML=`<div class="rz ${K?'komp':''}"><div class="box"><div class="um" role="group" aria-label="Reihenfolge"><button class="btn s" data-nach="kind" aria-pressed="${!K}">Kind für Kind</button><button class="btn s" data-nach="komp" aria-pressed="${K}">Nach Kompetenz</button></div>${wahl}${nZahl()}<div class="acts" style="margin-top:12px">${K?'':'<button class="btn s" id="d1">Dieses Blatt drucken</button>'}<button class="btn s" id="da">Alle ausgefüllten drucken</button></div><p class="muted kl">Keine Namen in die Rückmeldung schreiben. Die Einträge liegen unverschlüsselt in diesem Browser.</p></div>
+  <div class="box">${K?`<div class="kh"><h2>${esc(x0.text)}</h2></div><p class="muted" id="kz">${kz(x0)} von ${N} Kindern beurteilt${x0.aufg?', Aufgabe '+esc(x0.aufg):''}</p>${tasten}${d.art==='raster'?`<ul class="def">${FARBE.filter(([f])=>x0[f].trim()).map(([f])=>`<li>${sym(f)}<span>${esc(x0[f])}</span></li>`).join('')}</ul>`:''}<div class="kk">${nr.map(k=>`<div class="kr" data-kd="${k}" data-id="${x0.id}"><b>Kind ${k}</b>${ampel(d.klasse.e[k]?.w[x0.id])}</div>`).join('')}</div><div class="acts" style="margin-top:14px"><button class="btn" id="kv" ${zAkt<1?'disabled':''}>Vorherige Kompetenz</button><button class="btn p" id="kw" ${zAkt>=z.length-1?'disabled':''}>Nächste Kompetenz</button><button class="btn" id="rg">Rest auf Grün</button></div>`
+  :`<div class="kh"><h2>Kind ${kind}</h2><span class="muted" id="kz">${zahl(kind)} von ${z.length} beurteilt</span><span class="sp"></span><button class="btn s" id="rg">Rest auf Grün</button></div>${tasten}
+  ${Object.keys(TYP).map(t=>{const q=z.filter(x=>x.typ===t);return q.length?`<h3>${TYP[t]}</h3>${q.map(x=>`<div class="kr" data-kd="${kind}" data-id="${x.id}"><div><b>${esc(x.text)}</b>${x.aufg?`<span class="muted"> Aufgabe ${esc(x.aufg)}</span>`:''}<p class="muted" data-tx>${esc(x[e.w[x.id]]||'')}</p></div>${ampel(e.w[x.id])}</div>`).join('')}`:''}).join('')}
+  <label style="margin-top:16px">Rückmeldung an das Kind<textarea id="bem" rows="3">${esc(e.bem)}</textarea></label><div id="bst"></div>
+  <div class="acts" style="margin-top:14px"><button class="btn" id="kv" ${kind<2?'disabled':''}>Vorheriges Kind</button><button class="btn p" id="kw" ${kind>=N?'disabled':''}>Nächstes Kind</button></div>`}</div>${K?'':'<div class="bv"><p class="muted">So wird das Blatt gedruckt</p><div id="bv"></div></div>'}</div>`;
+  nBind(vRueck);
+  $$('[data-nach]').forEach(b=>b.onclick=()=>{nach=b.dataset.nach;zAkt=kAkt=0;vRueck()});
+  $$('[data-kind]').forEach(b=>b.onclick=()=>{kind=+b.dataset.kind;zAkt=0;vRueck()});$$('[data-ko]').forEach(b=>b.onclick=()=>{zAkt=+b.dataset.ko;kAkt=0;vRueck()});
+  const R=$$('.kr'),reihe=z.length&&!K?R.map(r=>r.dataset.id):null;
+  const akt=(i,roll)=>{i=Math.max(0,Math.min(R.length-1,i));K?kAkt=i:zAkt=i;R.forEach((r,j)=>r.classList.toggle('akt',j===i));if(roll)R[i].scrollIntoView({block:'nearest'})};
+  const setz=(r,f)=>{const k=+r.dataset.kd,id=r.dataset.id,w=ein(k).w;f?w[id]=f:delete w[id];touch();$$('[data-w]',r).forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===w[id]));
+    if(K){const c=kz(x0);$('#kz').textContent=`${c} von ${N} Kindern beurteilt${x0.aufg?', Aufgabe '+x0.aufg:''}`;$('[data-ko][aria-current] small').textContent=`${c} von ${N}${x0.aufg?' · Aufgabe '+x0.aufg:''}`}
+    else{$('[data-tx]',r).textContent=d.zeilen.find(x=>x.id===id)[w[id]]||'';const c=zahl(kind);$('#kz').textContent=`${c} von ${z.length} beurteilt`;$(`[data-kind="${kind}"]`).className=c===z.length?'voll':c?'teil':'';bvBald()}};
+  R.forEach((r,i)=>$$('[data-w]',r).forEach(b=>b.onclick=()=>{akt(i);setz(r,b.getAttribute('aria-pressed')==='true'?'':b.dataset.w)}));akt(K?kAkt:zAkt);
+  const weiter=s=>{if(K){const n=zAkt+s;if(n<0||n>=z.length)return;zAkt=n;kAkt=0}else{const n=kind+s;if(n<1||n>N)return;kind=n;zAkt=0}vRueck();$('.kh').scrollIntoView({block:'center'})};
+  $('#kv').onclick=()=>weiter(-1);$('#kw').onclick=()=>weiter(1);
+  document.onkeydown=v=>{if(v.ctrlKey||v.metaKey||v.altKey||$('dialog[open]')||v.target.closest?.('input,textarea,select'))return;const i=K?kAkt:zAkt,f={1:'rot',2:'gelb',3:'gruen',0:'',Backspace:''}[v.key];
+    if(f!==undefined){v.preventDefault();document.activeElement?.blur?.();setz(R[i],f);if(f){if(i<R.length-1)akt(i+1,1);else toast(K?(zAkt<z.length-1?'Alle Kinder durch. Mit der Pfeiltaste nach rechts zur nächsten Kompetenz.':'Alle Kinder durch.'):(kind<N?'Alles beurteilt. Mit der Pfeiltaste nach rechts zum nächsten Kind.':'Das war das letzte Kind.'))}}
+    else if(v.key==='ArrowDown'||v.key==='ArrowUp'){v.preventDefault();akt(i+(v.key==='ArrowDown'?1:-1),1)}else if(v.key==='ArrowRight'||v.key==='ArrowLeft'){v.preventDefault();weiter(v.key==='ArrowRight'?1:-1)}};
+  $('#rg').onclick=()=>{if(K)nr.forEach(k=>{const w=ein(k).w;w[x0.id]||(w[x0.id]='gruen')});else{const w=ein(kind).w;z.forEach(x=>w[x.id]||(w[x.id]='gruen'))}touch();vRueck()};
+  $('#da').onclick=()=>{const l=fertige();l.length?druck(l):toast('Noch kein Kind hat eine Rückmeldung.')};
+  if(K)return;
+  grow($('#bem'));$('#d1').onclick=()=>druck([kind]);$('#bem').oninput=v=>{ein(kind).bem=v.target.value;grow(v.target);touch('bem'+kind);bvBald();stand2()};
+  const stand2=()=>{const s=$('#bn');if(s)s.disabled=!$('#bem').value.trim()||bausteine().includes($('#bem').value.trim())};
+  const bsZeig=()=>{const l=bausteine();$('#bst').innerHTML=`<div class="bs">${l.map((t,i)=>`<button data-bs="${i}" title="${esc(t)}">${esc(t.length>60?t.slice(0,58)+' …':t)}</button>`).join('')}</div><div class="acts"><button class="btn s" id="bn">Text als Baustein speichern</button>${l.length?'<button class="btn s" id="bb">Bausteine bearbeiten</button>':''}</div>`;stand2();
+    $$('[data-bs]').forEach(b=>b.onclick=()=>{const t=$('#bem'),v=t.value.replace(/\s+$/,'');t.value=(v?v+' ':'')+l[b.dataset.bs];ein(kind).bem=t.value;grow(t);touch();bvBald();stand2()});
+    $('#bn').onclick=()=>{merk('bausteine',[...bausteine(),$('#bem').value.trim().slice(0,500)].slice(-60));bsZeig();toast('Baustein gespeichert')};
+    if($('#bb'))$('#bb').onclick=()=>{const g=dlg(`<h2>Textbausteine</h2><p class="muted">Ein Baustein pro Zeile. Keine Namen verwenden.</p><textarea class="gross" aria-label="Textbausteine">${esc(bausteine().map(t=>t.replace(/\s*\n\s*/g,' ')).join('\n'))}</textarea><div class="acts" style="margin-top:14px"><button class="btn p" id="bok">Speichern</button><button class="btn" data-zu>Abbrechen</button></div>`);$('#bok').onclick=()=>{merk('bausteine',[...new Set($('textarea',g).value.split('\n').map(t=>t.trim().slice(0,500)).filter(Boolean))].slice(0,60));g.close();bsZeig()}}};
+  bsZeig();bv();
 }
+const bvBald=()=>{clearTimeout(bt);bt=setTimeout(bv,200)};
+function bv(){const p=$('#bv');if(!p||!cur||!p.offsetParent)return;p.innerHTML=seiten(cur,{kind}).map(s=>`<div class="rahmen">${s}</div>`).join('');fit()}
 const fertige=()=>[...Array(cur.klasse.n)].map((_,i)=>i+1).filter(k=>zahl(k)||cur.klasse.e[k]?.bem.trim());
 
 /* ---------- Klassenübersicht ---------- */
@@ -706,7 +806,7 @@ $('#home').onclick=home;
 function mode(m){document.documentElement.dataset.mode=m;$('#mode').textContent=m==='dark'?'Hell':'Dunkel';try{localStorage.setItem('alraster.mode',m)}catch{}}
 let m0='light';try{m0=localStorage.getItem('alraster.mode')||m0}catch{}mode(m0==='dark'?'dark':'light');
 $('#mode').onclick=()=>mode(document.documentElement.dataset.mode==='dark'?'light':'dark');
-home();document.fonts?.ready.then(()=>{if(cur&&view==='blatt')blatt()});
+$('#hilf').onclick=einfuehrung;home();document.fonts?.ready.then(()=>{if(cur&&view==='blatt')blatt();else if(!cur&&da().length)liste();if(!cur&&!docs.length&&!merk('gesehen'))einfuehrung()});
 // PDFs, die zu keinem Blatt mehr gehören, beim Start aufräumen (nur wenn kein zweites Fenster stört)
 (async()=>{try{const alt=await pdfIds();if(!alt.length)return;const da=new Set(lesen(localStorage.getItem(KEY)).map(d=>d.pruef.pdf)),grenze=Date.now()-6048e5;for(const id of alt)if(!da.has(id)&&parseInt(id.slice(0,8),36)<grenze)await pdfWeg(id)}catch{}})();
 
