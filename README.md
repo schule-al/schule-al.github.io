@@ -10,17 +10,17 @@
 | Deutsch | AL-Zeitung | https://schule-al.github.io/AL-Zeitung/ |
 | Medien und Informatik | AL-Mindmap | https://schule-al.github.io/AL-Mindmap/ |
 | Medien und Informatik | AL3Dprint | https://schule-al.github.io/AL3Dprint/ |
-| Medien und Informatik (Lehrpersonen) | KPAL | https://schule-al.github.io/KPAL/ |
+| Für Lehrpersonen | KPAL | https://schule-al.github.io/KPAL/ |
 | Medien und Informatik | AL-PDF | https://schule-al.github.io/AL-PDF/ |
 | Musik | AL-DAW | https://schule-al.github.io/AL-DAW/ |
 | Bildnerisches Gestalten | DrAwL | https://schule-al.github.io/DrAwL/ |
 | Bildnerisches Gestalten | AnimAL | https://schule-al.github.io/AnimAL/ |
-| Alle Fächer (Lehrpersonen) | AL-Raster | https://schule-al.github.io/AL-Raster/ |
-| Alle Fächer (Lehrpersonen) | Sitzplan-Generator | https://schule-al.github.io/Sitzplan-Generator/ |
-| Alle Fächer (Lehrpersonen mit Klasse) | AL-Planer | https://schule-al.github.io/AL-Planer/ |
+| Für Lehrpersonen | AL-Raster | https://schule-al.github.io/AL-Raster/ |
+| Für Lehrpersonen | Sitzplan-Generator | https://schule-al.github.io/Sitzplan-Generator/ |
+| Für Lehrpersonen | AL-Planer | https://schule-al.github.io/AL-Planer/ |
 
 - `index.html`: die Seite. Die Versionsnummern liest sie selbst aus dem Changelog jeder App, sie muss bei neuen Versionen nicht angepasst werden.
-- `status.js`: der Stand jeder App (Alpha, Beta, Veröffentlicht). **Nur hier ändern**, Übersichtsseite und Infoseiten lesen ihn von dort.
+- `status.js`: der Stand jeder App (Alpha, Beta, Veröffentlicht). **Nur hier ändern**, Übersichtsseite und Infoseiten lesen ihn von dort. Auch der Stempel auf den Bildern der Übersicht (Alpha, Beta) kommt von dort.
 - `bilder/`: Bildschirmfotos der Apps.
 - `DrAwL/`: das Zeichenprogramm DrAwL. Es liegt direkt in diesem Repository (nicht in einem eigenen).
 - `AnimAL/`: das Animationsprogramm AnimAL. Es liegt ebenfalls direkt in diesem Repository.
