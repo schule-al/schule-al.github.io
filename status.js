@@ -4,7 +4,7 @@
   'use strict';
   var APPS = {
     'AL-Writer': 'alpha',
-    'AL-Podcast-Studio': 'alpha',
+    'AL-Podcast-Studio': 'beta',
     'ALComic': 'alpha',
     'AL3Dprint': 'alpha',
     'KPAL': 'alpha',
