@@ -1,0 +1,6 @@
+node_modules/
+package-lock.json
+tests/*.png
+tests/exp.*
+tests/druck_*
+__pycache__/

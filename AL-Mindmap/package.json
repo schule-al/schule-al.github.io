@@ -1,0 +1,1 @@
+{ "name": "al-mindmap", "version": "0.2.0", "private": true, "dependencies": { "@fontsource/fredoka": "*", "@fontsource/playwrite-de-grund": "*", "lucide-static": "1.96.0" }, "devDependencies": { "ws": "*" } }

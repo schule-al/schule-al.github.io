@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-Mindmap</title>
+<style>/*FONTS*/</style>
+<style>/*CSS*/</style>
+</head>
+<body class="home">
+<header class="top">
+  <button class="brand" id="bHeim" data-h="AL-Mindmap|Zurück zur Startseite. Dein Projekt ist gespeichert und bleibt dort liegen.">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="#1f4fa6"/><path d="M32 32C22 32 24 17 15 17M32 32c10 0 8-15 17-15M32 32c-10 0-8 15-17 15M32 32c10 0 8 15 17 15" fill="none" stroke="#fff" stroke-width="4"/><circle cx="15" cy="17" r="6" fill="#ffd23f"/><circle cx="49" cy="17" r="6" fill="#7ee0b5"/><circle cx="15" cy="47" r="6" fill="#ff9dbb"/><circle cx="49" cy="47" r="6" fill="#ffb95e"/><circle cx="32" cy="32" r="9" fill="#fff"/></svg>
+    <b>AL-Mindmap</b>
+  </button>
+  <div class="werk" id="kopfWerk">
+    <input class="title-in" id="titel" maxlength="60" aria-label="Titel" data-h="Titel|Der Name deines Projekts. Er steht auf der Startseite und im Dateinamen.">
+    <div class="grp">
+      <button class="ib" id="bUndo" aria-label="Rückgängig" data-h="Rückgängig|Macht deinen letzten Schritt rückgängig. Was andere gemacht haben, bleibt. Taste: Strg + Z">[[undo-2]]</button>
+      <button class="ib" id="bRedo" aria-label="Wiederholen" data-h="Wiederholen|Holt einen rückgängig gemachten Schritt zurück. Taste: Strg + Y">[[redo-2]]</button>
+    </div>
+    <div class="grp">
+      <button class="ib" id="bMinus" aria-label="Verkleinern" data-h="Verkleinern|Zeigt alles kleiner an. Mit zwei Fingern oder dem Mausrad geht es auch.">[[zoom-out]]</button>
+      <button class="ib" id="bPlus" aria-label="Vergrössern" data-h="Vergrössern|Zeigt alles grösser an.">[[zoom-in]]</button>
+      <button class="ib" id="bAlles" aria-label="Alles zeigen" data-h="Alles zeigen|Passt die Ansicht so an, dass du alles siehst.">[[maximize]]</button>
+    </div>
+    <span class="save" id="stand" data-h="Automatisch gespeichert|Dein Projekt wird laufend in diesem Browser gespeichert. In einem Raum hat jedes Gerät eine eigene, vollständige Fassung."></span>
+    <span class="sp"></span>
+    <div id="leute" class="leute"></div>
+    <button class="kb" id="bRaum" data-h="Zusammen arbeiten|Öffnet einen gemeinsamen Raum. Andere geben den Code ein und arbeiten gleichzeitig mit.">[[users]]<span>Zusammen</span></button>
+    <button class="kb" id="bPraes" data-h="Zeigen|Zeigt alles gross für den Beamer. Eine Mindmap wird Ast für Ast gezeigt.">[[presentation]]<span>Zeigen</span></button>
+    <button class="kb nurprofi" id="bMehr" data-h="Mehr|Abstimmen, stille Ideenphase, Kommentare, wer hat was gemacht, Verlauf, Farbthema und eigene Vorlagen.">[[ellipsis]]<span>Mehr</span></button>
+    <button class="kb gelb" id="bSichern" data-h="Sichern|Als Datei speichern oder als Bild und PDF ausgeben.">[[save]]<span>Sichern</span></button>
+  </div>
+  <div class="werk0"><span class="sp"></span><button class="kb" id="bLehr" data-h="Für Lehrpersonen|Räume für alle Gruppen auf einmal öffnen und allen beim Arbeiten zuschauen.">[[layout-grid]]<span>Für Lehrpersonen</span></button><button class="kb" id="bEinst" data-h="Einstellungen|Hier kann die Lehrperson die Basisschrift laden.">[[settings]]<span>Einstellungen</span></button></div>
+</header>
+
+<main id="heim">
+  <div class="wrap">
+    <section class="wie">
+      <h1>Wie möchtest du arbeiten?</h1>
+      <div class="arten" role="group" aria-label="Arbeitsweise">
+        <button class="art" data-art="allein" data-h="Allein|Du arbeitest für dich. Einen Raum kannst du später immer noch öffnen.">[[user]]<b>Allein</b><span>Nur auf diesem Gerät</span></button>
+        <button class="art" data-art="neu" data-h="Raum öffnen|Du beginnst ein Projekt und bekommst einen Code. Damit kommen die anderen zu dir in den Raum.">[[users]]<b>Zusammen: Raum öffnen</b><span>Du bekommst einen Code zum Einladen</span></button>
+        <button class="art" data-art="rein" data-h="Raum betreten|Jemand hat dir einen Code gegeben? Dann kommst du hier in den Raum.">[[log-in]]<b>Zusammen: Raum betreten</b><span>Du hast einen Code bekommen</span></button>
+      </div>
+      <form id="fName" class="zeile hidden" autocomplete="off">
+        <label>Dein Vorname<input id="iName" maxlength="16" placeholder="Nur der Vorname"></label>
+        <label id="lCode">Code<input id="iCode" maxlength="7" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7M3PX"></label>
+        <button class="gross" id="bRein">Raum betreten</button>
+        <p id="reinMsg" role="status"></p>
+      </form>
+    </section>
+    <section id="wasSec"><div class="mkopf"><h2>Was möchtest du machen?</h2><button class="kn" id="bTut" data-h="Kurz lernen|In fünf kleinen Schritten baust du deine erste Mindmap.">[[graduation-cap]] Neu hier? In 5 Schritten lernen</button></div><div class="karten" id="karten"></div></section>
+    <section id="meineSec"><div class="mkopf"><h2>Meine Projekte</h2><button class="kn" id="bDatei" data-h="Datei öffnen|Öffnet ein Projekt, das als Datei gespeichert wurde (.almap).">[[folder-open]] Datei öffnen</button></div><div class="projekte" id="projekte"></div></section>
+  </div>
+</main>
+
+<main id="klasse"><div class="wrap breit" id="klasseIn"></div></main>
+
+<main id="werk">
+  <nav id="tools" aria-label="Werkzeuge"></nav>
+  <div id="stage">
+    <svg id="sv" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="muPunkte" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.3" fill="#cfc6b6"/></pattern><pattern id="muKaro" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#dbe3ee" stroke-width="1"/></pattern><pattern id="muLinien" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 39.5H40" stroke="#cbd8ea" stroke-width="1"/></pattern></defs><g id="welt"><rect id="muster"/><g id="blatt"></g><g id="items"></g><g id="over"></g></g></svg>
+    <div id="zeiger"></div>
+    <textarea id="ed" class="hidden" spellcheck="true" lang="de-CH"></textarea>
+    <div id="ctx" class="hidden" role="toolbar" aria-label="Auswahl bearbeiten"></div>
+    <div id="voteBar" class="hidden"></div>
+    <div id="stillBar" class="hidden"></div>
+    <div id="werBar" class="hidden"></div>
+    <div id="zeitBar" class="hidden"></div>
+    <div id="tut" class="hidden"></div>
+    <div id="hand" class="hidden"><svg id="handSv" viewBox="0 0 1000 200" preserveAspectRatio="none"></svg><div class="hk" id="handK"></div></div>
+    <div id="tipp"></div>
+  </div>
+  <aside id="liste"><div class="lkopf"><h3>Als Liste schreiben</h3><button class="ib d" id="bListeZu" aria-label="Liste schliessen">[[x]]</button></div><p>Enter: neue Zeile. Tab: einrücken. Umschalt + Tab: zurück.</p><div id="zeilen"></div></aside>
+</main>
+<div id="presNav" class="hidden"><button id="pZur" aria-label="Zurück">[[chevron-left]]</button><span id="pStand"></span><button id="pVor" aria-label="Weiter">[[chevron-right]]</button><button id="pZu" aria-label="Beenden">[[x]]</button></div>
+<div id="ring" class="hidden"></div>
+<div id="pop" class="hidden"></div>
+<div id="modal" class="modal hidden"><div class="dlg" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<button id="helpBtn"><span class="qm">?</span><span id="helpTxt">Hilfe</span></button>
+<div id="helpBar" class="hidden">Hilfe ist an: Fahre über einen Knopf oder tippe ihn an.</div>
+<div id="helpTip" class="hidden"></div><div id="helpBox" class="hidden"></div>
+<input type="file" id="fDatei" accept=".almap,application/json" hidden><input type="file" id="fBild" accept="image/*" hidden><input type="file" id="fSchrift" accept=".ttf,.otf,.woff,.woff2" hidden>
+<script>/*JS*/</script>
+</body>
+</html>

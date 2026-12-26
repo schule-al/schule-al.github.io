@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-Mindmap – Ideen sammeln und ordnen, allein oder gemeinsam</title>
+<meta name="description" content="Mindmaps, Diagramme, Whiteboards und Infografiken für den Unterricht. Läuft im Browser, ohne Installation und ohne Konto.">
+<meta property="og:title" content="AL-Mindmap">
+<meta property="og:description" content="Ideen sammeln und ordnen, allein oder gemeinsam im selben Raum.">
+<meta property="og:image" content="https://schule-al.github.io/AL-Mindmap/docs/bilder/titelbild.jpg">
+<link rel="icon" href="docs/bilder/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--ink:#231c33;--soft:#6b6380;--line:#ece3d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.hero img{width:130px;height:130px}
+h1{font-size:clamp(38px,6vw,58px);font-weight:600;margin:0;line-height:1.05}
+.lead{font-size:20px;color:var(--soft);margin:6px 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;border-radius:14px;padding:12px 22px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+a.btn.pri{background:#ffd23f;border-color:#ffd23f}
+.ver{font-size:14px;color:var(--soft);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 26px}
+.steps div{border-radius:16px;padding:14px 16px;font-weight:500}
+.steps span{display:block;font-size:14px;font-weight:400;opacity:.85}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 6px 20px rgba(35,28,51,.06)}
+figure img{width:100%;border-radius:10px;display:block}
+figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-top:22px}
+.card h2{font-size:21px;font-weight:600;margin:0 0 6px}
+.card ul,.card ol{margin:6px 0;padding-left:22px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+</style>
+<script src="https://schule-al.github.io/status.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="docs/bilder/logo.svg" alt="AL-Mindmap-Logo">
+    <div>
+      <h1>AL-Mindmap</h1>
+      <p class="lead">Die Kinder sammeln und ordnen ihre Ideen: als Mindmap, Diagramm, Whiteboard oder Infografik. Sie arbeiten allein oder in Gruppen gleichzeitig am selben Projekt. Am Schluss haben sie ein Bild oder ein PDF zum Drucken.</p>
+      <div class="al-status-box" data-app="AL-Mindmap"><span class="al-status">Alpha · in Entwicklung</span><span>Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.</span></div>
+      <div class="btns">
+        <a class="btn pri" href="dist/AL-Mindmap.html">App öffnen</a>
+        <a class="btn" href="dist/AL-Mindmap.html" download>Herunterladen</a>
+      </div>
+      <div class="ver" id="ver">Version wird geladen …</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div style="background:#e3edff">1 · Wählen<span>allein oder zusammen, dann eine Vorlage</span></div>
+    <div style="background:#efe7ff">2 · Sammeln<span>tippen, von Hand schreiben, Bilder einfügen</span></div>
+    <div style="background:#dcf5ea">3 · Ordnen<span>verschieben, färben, verbinden, abstimmen</span></div>
+    <div style="background:#fff1d6">4 · Zeigen<span>am Beamer, als Bild oder als Poster</span></div>
+  </div>
+  <div class="shots">
+    <figure><img src="docs/bilder/mindmap.png" alt="Mindmap: Ein Tippen auf das grüne Plus macht einen neuen Ast" loading="lazy"><figcaption>Mindmap: Ein Tippen auf das grüne Plus macht einen neuen Ast</figcaption></figure>
+    <figure><img src="docs/bilder/liste.png" alt="Auch als Liste: Beim Schreiben entsteht die Mindmap von selbst" loading="lazy"><figcaption>Auch als Liste: Beim Schreiben entsteht die Mindmap von selbst</figcaption></figure>
+    <figure><img src="docs/bilder/zusammen.png" alt="Gemeinsam: Alle schreiben gleichzeitig und sehen, wo die anderen sind" loading="lazy"><figcaption>Gemeinsam: Alle schreiben gleichzeitig und sehen, wo die anderen sind</figcaption></figure>
+    <figure><img src="docs/bilder/gruppen.png" alt="Für Lehrpersonen: alle Gruppen auf einen Blick" loading="lazy"><figcaption>Für Lehrpersonen: alle Gruppen auf einen Blick</figcaption></figure>
+    <figure><img src="docs/bilder/infografik.png" alt="Infografik: ein Plakat mit Zahlen und Bildern" loading="lazy"><figcaption>Infografik: ein Plakat mit Zahlen und Bildern</figcaption></figure>
+    <figure><img src="docs/bilder/start.png" alt="Startseite: zuerst wählen, wie man arbeiten möchte" loading="lazy"><figcaption>Startseite: zuerst wählen, wie man arbeiten möchte</figcaption></figure>
+  </div>
+  <div class="card">
+    <h2>So arbeiten Gruppen zusammen</h2>
+    <ol>
+      <li>Öffnen Sie auf der Startseite oben rechts <b>Für Lehrpersonen</b>. Wählen Sie die Anzahl Gruppen und eine Vorlage.</li>
+      <li>Jede Gruppe bekommt einen Code. Mit <b>Codes zeigen</b> erscheinen alle gross für den Beamer.</li>
+      <li>Die Kinder wählen <b>Raum betreten</b> und geben Vorname und Code ein.</li>
+      <li>Sie sehen alle Gruppen beim Arbeiten. Tippen Sie eine an, um hineinzuschauen oder einen Kommentar zu geben.</li>
+    </ol>
+    <p>Die Kinder können auch selbst einen Raum öffnen und andere einladen.</p>
+  </div>
+  <div class="card">
+    <h2>Gut zu wissen</h2>
+    <ul>
+      <li>Am besten in <b>Chrome oder Edge</b> auf einem Laptop oder Tablet öffnen.</li>
+      <li>Allein geht es ohne Internet. <b>Gemeinsam braucht es Internet.</b> Probieren Sie es vor der Lektion mit zwei Geräten aus: Manche Schulnetze sperren solche Verbindungen.</li>
+      <li>In einem gemeinsamen Raum gehen Vornamen und Inhalte geschützt über öffentliche Server im Internet. Lesen kann sie nur, wer den Code hat. Die Kinder sollen darum nur den Vornamen und nichts Privates eingeben.</li>
+      <li>Das Projekt wird laufend auf jedem beteiligten Gerät gespeichert. Am Ende der Lektion trotzdem mit <b>Sichern</b> als Datei ablegen, zum Beispiel in OneDrive.</li>
+      <li>Am Anfang sind nur die wichtigsten Werkzeuge sichtbar. Mit <b>Profi</b> unten links kommen alle dazu, zum Beispiel Abstimmen, Kommentare und der Verlauf.</li>
+      <li>Frei nutzbar für Schulen (CC BY-NC 4.0).</li>
+    </ul>
+  </div>
+  <footer>Entwickelt am Schulhaus Altstetterstrasse, Zürich · <a href="../">Alle Apps</a></footer>
+</main>
+<script>
+fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?m[1].replace(/^(Alpha|Beta)\s+/,'Version '):'';}).catch(()=>{document.getElementById('ver').textContent='';});
+</script>
+</body>
+</html>

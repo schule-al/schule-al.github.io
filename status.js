@@ -7,6 +7,7 @@
     'AL-Podcast-Studio': 'beta',
     'ALComic': 'alpha',
     'AL-Zeitung': 'alpha',
+    'AL-Mindmap': 'alpha',
     'AL3Dprint': 'alpha',
     'KPAL': 'alpha',
     'AL-PDF': 'alpha',

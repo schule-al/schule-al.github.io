@@ -8,6 +8,7 @@
 | Deutsch | AL-Podcast-Studio | https://schule-al.github.io/AL-Podcast-Studio/ |
 | Deutsch | ALComic | https://schule-al.github.io/ALComic/ |
 | Deutsch | AL-Zeitung | https://schule-al.github.io/AL-Zeitung/ |
+| Medien und Informatik | AL-Mindmap | https://schule-al.github.io/AL-Mindmap/ |
 | Medien und Informatik | AL3Dprint | https://schule-al.github.io/AL3Dprint/ |
 | Medien und Informatik (Lehrpersonen) | KPAL | https://schule-al.github.io/KPAL/ |
 | Medien und Informatik | AL-PDF | https://schule-al.github.io/AL-PDF/ |
@@ -23,6 +24,7 @@
 - `AnimAL/`: das Animationsprogramm AnimAL. Es liegt ebenfalls direkt in diesem Repository.
 - `AL-Writer/`: die Schreib-App AL-Writer mit Lehrer-App. Sie liegt ebenfalls direkt in diesem Repository.
 - `AL-Zeitung/`: die Zeitungs-App AL-Zeitung. Sie liegt ebenfalls direkt in diesem Repository.
+- `AL-Mindmap/`: die Mindmap- und Whiteboard-App AL-Mindmap. Sie liegt ebenfalls direkt in diesem Repository.
 - `KPAL/`: die KITS-Pass-App KPAL für Lehrpersonen, nur die fertige App (`dist/KPAL.html`), Infoseite und Changelog. Der Quellcode liegt im privaten Repository `schule-al/KPAL`; neue Versionen werden von dort hierher kopiert.
 - `AL-PDF/`: das PDF-Programm AL-PDF. Es liegt ebenfalls direkt in diesem Repository, ohne die Deutschschweizer Basisschrift.
 - `AL-Raster/`: die App für Kompetenzraster und Lernziele (Lehrpersonen). Sie liegt ebenfalls direkt in diesem Repository.
