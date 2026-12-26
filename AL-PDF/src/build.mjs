@@ -15,7 +15,7 @@ execSync(`python3 fonts.py`,{stdio:'inherit'});
 const std={};for(const f of fs.readdirSync(N+'pdfjs-dist/standard_fonts'))if(/pfb|ttf/.test(f))std[f]=R(N+'pdfjs-dist/standard_fonts/'+f).toString('base64');
 const fonts={};for(const f of fs.readdirSync('f'))fonts[f.replace('.ttf','')]=R('f/'+f).toString('base64');
 if(mitBasis)fonts.Basis=fs.readFileSync('../schrift/DCH-Basisschrift.ttf').toString('base64');
-const app=['app','foto','seitenschnitt','korrektur','klasse','scan','beamer','befehle','hilfe','tour','start'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n');
+const app=['app','foto','seitenschnitt','korrektur','klasse','scan','beamer','komfort','befehle','hilfe','tour','start'].map(n=>fs.readFileSync(n+'.js','utf8')).join('\n');
 const icons={};for(const m of new Set([...app.matchAll(/ic\('([a-z0-9-]+)'/g),...app.matchAll(/i:'([a-z0-9-]+)'/g)].map(m=>m[1]))){const s=R(N+`lucide-static/icons/${m}.svg`).toString();icons[m]=s.slice(s.indexOf('>',s.indexOf('<svg'))+1,s.lastIndexOf('</svg>')).replace(/\s+/g,' ').trim()}
 const L=(n,p)=>`\n===== ${n} =====\n`+R(p).toString();
 let lic=['pdfjs-dist','@cantoo/pdf-lib','@pdf-lib/fontkit','tesseract.js','lucide-static','@fontsource/andika','@fontsource/fredoka','@fontsource/playwrite-de-grund'].map(n=>{const f=fs.readdirSync(N+n).find(x=>/^licen[sc]e/i.test(x));if(!f)console.log('keine Lizenzdatei',n);return f?L(n,N+n+'/'+f):`\n===== ${n} =====\nMIT-Lizenz`}).join('')+L('Foxit-Schriften',N+'pdfjs-dist/standard_fonts/LICENSE_FOXIT')+L('Liberation-Schriften',N+'pdfjs-dist/standard_fonts/LICENSE_LIBERATION')+'\n===== tesseract.js-core und Sprachdaten Deutsch =====\nApache License 2.0, Text siehe tesseract.js\n';

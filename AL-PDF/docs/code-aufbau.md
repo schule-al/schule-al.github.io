@@ -9,6 +9,7 @@
 | `src/klasse.js` | Klassensatz mit Namen, PDF aufteilen, leere Seiten erkennen |
 | `src/scan.js` | Scan verbessern: Blatt finden (`papierEcken`), entzerren, Schiefe messen, Papier weiss machen |
 | `src/beamer.js` | Beamer-Ansicht und Kamera |
+| `src/komfort.js` | Menü am Ort (`menue`), Rechtsklick auf Seiten, Leiste am Objekt, Anzeige «Gespeichert» (`D.datei`), «Fertig», einfache Ansicht per Link, Regal und Papierkorb (`weg` im Dokument) |
 | `src/tour.js` | Tour beim ersten Mal, Merker `alpdf-tour` im localStorage |
 | `src/befehle.js` | Alle Knöpfe (`T`), Tasten, Seiten ziehen |
 | `src/hilfe.js` | Hilfe-Modus |
@@ -31,6 +32,9 @@ Am 26.12.2026 mit `docx-preview` geprüft: Textfelder, Formen, Seitenumbrüche u
 
 ## Scan verbessern
 `hellste` sucht die grösste helle Fläche bei mehreren Schwellen, damit auch ein Blatt mit Schlagschatten ganz gefunden wird. `weissMachen` schätzt die Papierfarbe je Rasterzelle (hellster, dann dunkelster Nachbar) und teilt das Bild dadurch. Grosse dunkle Flächen, etwa Fotos auf dem Blatt, werden dabei heller; dafür lässt sich das Weissmachen abschalten.
+
+## Blatt bleibt stehen
+Lesen hat eine Leiste weniger als Malen. `tischRand` misst sie (`--opts`), und der Tisch bekommt beim Lesen oben so viel Rand dazu. Der Bereich steht in `body[data-bereich]`, nicht `data-modus`: Dieses Attribut gehört den Knöpfen und steuert den Hilfe-Modus.
 
 ## Hilfe-Modus
 Jeder neue Knopf braucht einen Eintrag in `HELP` (`src/hilfe.js`). `tests/test_hilfe.py` öffnet alle Bereiche und Fenster und prüft, dass keiner fehlt.

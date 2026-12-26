@@ -22,6 +22,9 @@ Aktuelle Version: siehe [CHANGELOG.md](CHANGELOG.md)
 - **Seiten:** ziehen, tauschen, drehen, zuschneiden, verdoppeln, löschen, Dateien dazulegen, nur einzelne Seiten sichern.
 - **Extras:** Seitenzahlen, Name und Datum, Papierfarbe, Wasserzeichen, Text erkennen (Deutsch), Privates zudecken, zwei PDFs vergleichen, Klassensatz mit Namen, Scans gerade und hell machen, PDF aufteilen.
 - **Sichern:** PDF (auch mit Passwort), jede Seite als eigenes PDF, 2 oder 4 Seiten pro Blatt, Büchlein, kleine Datei, Bilder, Word (nur Text), Text. Eine Vorschau zeigt vorher, was herauskommt.
+- **Bedienung:** Leiste direkt am ausgewählten Objekt, Rechtsklick-Menü auf Seiten, «Rückgängig» gleich im Hinweis, Anzeige «Gespeichert», grössere Knöpfe zum Einschalten.
+- **Startseite:** Arbeiten suchen, ordnen, umbenennen, Papierkorb für 7 Tage.
+- **Einfache Ansicht** für jüngere Kinder mit Knopf «Fertig». Sie startet per Link mit `?einfach` am Ende oder wenn «einfach» im Dateinamen steht.
 - **Vier Themes** und der Hilfe-Modus wie in den anderen AL-Apps, auch in Fenstern.
 
 ## Die Deutschschweizer Basisschrift
@@ -38,6 +41,7 @@ npm run build            # dist/AL-PDF.html (öffentlich, ohne Basisschrift)
 npm run build:schule     # privat/ mit Basisschrift, braucht schrift/DCH-Basisschrift.ttf, nie hochladen
 python3 tests/test_bilder.py <Ordner mit 10 «Foto*.jpg» und einer kaputten kaputt.jpg>
 python3 tests/test_neu03.py <Fotoordner> <Ordner für Bilder>
+python3 tests/test_neu04.py <Ordner für Bilder>
 python3 tests/test_scan.py <Ordner für Bilder>
 cd tests && python3 test_gesamt.py
 ```

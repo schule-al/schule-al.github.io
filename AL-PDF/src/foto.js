@@ -175,11 +175,11 @@ const FOTO_TUN={
  fneu:()=>{const P=jetztSeite();if(!P)return;aendern(()=>{const n=P.fotos.felder.length;P.fotos.felder.push({x:r1(P.w*.3+n%5*14),y:r1(P.h*.35+n%5*14),w:r1(60*MM),h:r1(40*MM),b:null});fw={P:P.id,i:n}})},
  fteill:()=>teile(false),fteilq:()=>teile(true),
  fkopie:()=>{const P=fSeite(),f=fFeld();aendern(()=>{P.fotos.felder.push({...structuredClone(f),b:null,x:klemm(f.x+16,0,P.w-f.w),y:klemm(f.y+16,0,P.h-f.h)});fw.i=P.fotos.felder.length-1})},
- fweg:()=>{const P=fSeite();if(!P||!fFeld())return;aendern(()=>{P.fotos.felder.splice(fw.i,1);fw=null})},
+ fweg:()=>{const P=fSeite();if(!P||!fFeld())return;aendern(()=>{P.fotos.felder.splice(fw.i,1);fw=null});toastUndo('Feld gelöscht.')},
  fvorlage:async()=>{const P=jetztSeite();if(!P?.fotos.felder.length)return toast('Zeichne zuerst mindestens ein Feld.');const r=await fenster('Als Vorlage sichern','<label class="z">Wie heisst die Vorlage?<input name="n" maxlength="24" value="Meine Aufteilung" autocomplete="off"></label><p>Du findest sie danach bei jeder Aufteilung wieder. Sie bleibt in diesem Browser.</p>',{ja:'Sichern'});if(!r)return;ls.set('vorlagen',[...vorlagenEigen(),{id:'v'+uid(),name:r.n.trim()||'Meine Aufteilung',quer:P.w>P.h,felder:P.fotos.felder.map(f=>[f.x/P.w,f.y/P.h,f.w/P.w,f.h/P.h])}]);toast('Die Vorlage ist gesichert.')},
  czu:()=>schnittEnde(),cvor:()=>reiheWeiter(-1),cnach:()=>reiheWeiter(1),
  cfuell:imSchnitt(f=>einpassen(f)),cganz:imSchnitt(f=>einpassen(f,'ganz')),cdreh:imSchnitt(f=>{const g=f.b.z<.999;f.b.r=(f.b.r+90)%360;einpassen(f,g?'ganz':'fuell')}),
  crast:()=>{einrasten=!einrasten;ls.set('rasten',einrasten);leiste()},
  canders:async()=>{const{P,i}=fw,re=reihe,fs=await waehleDateien('image/*',false);if(!fs.length)return;await fotoInsFeld(P,i,fs);reihe=re;leiste()},
- cweg:()=>{const f=fFeld(),re=reihe,i=re?.n;if(!f)return;schnittEnde(true);aendern(()=>f.b=null);if(re){re.l.splice(i,1);if(re.l.length){reihe={l:re.l,n:Math.min(i,re.l.length-1)};return schnittStart(...reihe.l[reihe.n])}}toast('Foto entfernt. Mit dem Pfeil oben kommt es zurück.')}
+ cweg:()=>{const f=fFeld(),re=reihe,i=re?.n;if(!f)return;schnittEnde(true);aendern(()=>f.b=null);if(re){re.l.splice(i,1);if(re.l.length){reihe={l:re.l,n:Math.min(i,re.l.length-1)};return schnittStart(...reihe.l[reihe.n])}}toastUndo('Foto entfernt.')}
 };

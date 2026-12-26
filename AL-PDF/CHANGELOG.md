@@ -2,6 +2,19 @@
 
 Kurz und für Nutzer: was neu ist, was sich geändert hat, welche bemerkten Fehler behoben wurden. Dieselbe Liste steht in der App unter «Einstellungen».
 
+## Alpha 0.4 – 26.12.2026
+- Neu: Tippst du mit «Auswählen» etwas an, erscheint gleich daneben eine kleine Leiste: Farbe, kleiner, grösser, verdoppeln, löschen.
+- Neu: Rechtsklick auf eine Seite zeigt ein Menü zum Drehen, Verdoppeln, Zuschneiden und Löschen. Mit dem Finger: kurz gedrückt halten und loslassen.
+- Neu: Nach dem Löschen steht unten gleich ein Knopf «Rückgängig».
+- Neu: Oben steht, ob deine Arbeit gespeichert ist und ob es schon eine Datei davon gibt.
+- Neu: Auf der Startseite direkt mit Klassensatz, Korrigieren, Scan verbessern oder PDF aufteilen beginnen.
+- Neu: Arbeiten suchen, ordnen und umbenennen. Gelöschte Arbeiten bleiben 7 Tage im Papierkorb.
+- Neu: Einfache Ansicht per Link, dazu der Knopf «Fertig»: Name eingeben, das PDF wird gesichert.
+- Neu: Grössere Knöpfe für Finger und Stift, in den Einstellungen.
+- Geändert: Die Extras sind in Gruppen geordnet. Seltene Werkzeuge beim Malen liegen unter «Mehr».
+- Geändert: Bei «Seiten» erscheinen die Knöpfe erst, wenn eine Seite gewählt ist.
+- Behoben: Das Blatt springt beim Wechsel zwischen Lesen, Malen und Bilder anordnen nicht mehr.
+
 ## Alpha 0.3 – 26.12.2026
 - Neu: Klassensatz: Klassenliste einfügen, jedes Kind bekommt das Blatt mit seinem Namen, als ein PDF zum Drucken oder als einzelne Dateien.
 - Neu: Korrigieren: Häkchen, Kreuz, Punkte pro Aufgabe, Rotstift und Bemerkungen. Das Total rechnet sich selber aus.

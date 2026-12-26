@@ -13,6 +13,7 @@ async def main():
     await g.fill('.ff >> nth=0','Nic Müller'); await g.fill('textarea.ff','Der Fuchs kommt am Dienstag wieder und bringt seine ganze Familie mit in den Garten.'); await g.check('.ff[type=checkbox] >> nth=0')
     await g.wait_for_timeout(900); await g.screenshot(path=O+'2lesen.png')
     await g.click('[data-modus=malen]'); await g.wait_for_timeout(300)
+    await g.evaluate('stage.scrollTop=0')
     bl=lambda i:g.locator('.blatt').nth(i)
     async def zieh(i,pts):
       bb=await bl(i).bounding_box(); x0,y0=bb['x'],bb['y']
@@ -27,10 +28,10 @@ async def main():
     await g.click('[data-wz=text]'); await g.click('[data-farbe="#2b7de0"]'); await tipp(0,330*z,300*z); await g.keyboard.type('Ein schöner Tag, fand ich!'); await g.click('[data-farbe="#e8384f"]'); await g.keyboard.type(' Ja'); await g.keyboard.press('Escape')
     await g.click('[data-wz=zettel]'); await tipp(0,440*z,180*z); await g.keyboard.type('Bitte nochmals lesen'); await g.keyboard.press('Escape')
     await g.click('[data-wz=stempel]'); await g.wait_for_timeout(200); await g.screenshot(path=O+'3stempel.png'); await g.click('dialog .haupt'); await tipp(0,80*z,300*z)
-    await g.click('[data-wz=aendern]'); await tipp(0,100*z,141*z); await g.wait_for_timeout(500); print('edit',await g.input_value('#edit')); await g.keyboard.type('Es ist ein kleiner Dachs!'); await g.keyboard.press('Escape'); await g.wait_for_timeout(500)
+    await g.click('[data-do=mehr]'); await g.click('#menue [data-wz=aendern]'); await tipp(0,100*z,141*z); await g.wait_for_timeout(500); print('edit',await g.input_value('#edit')); await g.keyboard.type('Es ist ein kleiner Dachs!'); await g.keyboard.press('Escape'); await g.wait_for_timeout(500)
     await g.screenshot(path=O+'4malen.png')
     await g.evaluate('geheZu(1)'); await g.wait_for_timeout(700)
-    await g.click('[data-wz=messen]'); await zieh(1,[(56*z,152*z),(198*z,152*z)])
+    await g.click('[data-do=mehr]'); await g.click('#menue [data-wz=messen]'); await zieh(1,[(56*z,152*z),(198*z,152*z)])
     await g.click('[data-wz=eimer]'); await g.click('[data-farbe="#e8384f"]')
     await g.evaluate('document.querySelector("#stage").scrollTop+=200'); await tipp(1,(56+220)*z,(312+140)*z); await g.wait_for_timeout(1500)
     await g.screenshot(path=O+'5eimer.png')
