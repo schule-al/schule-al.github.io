@@ -1,5 +1,18 @@
 # Änderungen
 
+## Alpha 0.2 – 26.12.2026
+Schutz der Namen, nach dem Vorbild von KPAL.
+
+**Neu**
+- **Passwort:** Bevor echte Namen gespeichert werden, braucht es ein Passwort (mindestens 12 Zeichen, mit Anzeige der Stärke). Klassen, Pläne und Ämtli sind danach verschlüsselt, im Browser und in gespeicherten Dateien. Die Merkhilfe ist freiwillig und ohne Passwort lesbar.
+- **Notfallschlüssel** als PDF zum Ausdrucken, falls das Passwort vergessen geht. Unter «Mehr» lässt sich ein neuer erstellen.
+- **Sperren** mit dem Schloss oben rechts oder von selbst nach 15 Minuten ohne Eingabe (einstellbar, nicht in der Beamer-Ansicht).
+- Ist die App in zwei Fenstern offen, speichert nur noch das zuletzt benutzte.
+
+**Geändert**
+- Daten aus Version 0.1 bleiben erhalten. Die App bittet beim Öffnen um ein Passwort. Früher gespeicherte Dateien lassen sich weiter öffnen, sind selbst aber nicht geschützt: am besten neu speichern und die alten löschen.
+- Kann der Browser nicht speichern, erscheint ein Hinweis.
+
 ## Alpha 0.1 – 26.12.2026
 Erste Fassung.
 

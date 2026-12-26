@@ -44,6 +44,7 @@ header .ic{padding:6px 9px}header .ic svg{width:20px;height:20px;display:block;f
 <span id="logo"><!--LOGO--></span><h1>Sitzplan-Generator</h1>
 <select id="selc" aria-label="Klasse wählen"></select><select id="selr" aria-label="Zimmer wählen"></select>
 <span class="sp"></span>
+<button class="ic" id="lockb" hidden aria-label="Jetzt sperren" title="Jetzt sperren"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
 <button class="ic" id="undo" aria-label="Rückgängig" title="Rückgängig (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button>
 <button class="ic" id="redo" aria-label="Wiederholen" title="Wiederholen (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 6 5 5-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg></button>
 <button id="more" class="t">Mehr</button>
@@ -89,7 +90,8 @@ body.helpon,body.helpon *{cursor:help!important}.helpt{outline:3px dashed var(--
 <div class="row"><button class="main g" id="imp">Liste importieren</button><button class="g" id="addkid">Kind hinzufügen</button></div>
 <label class="opt" style="margin-top:8px"><input type="checkbox" id="ol"><span>Mit Nachnamen</span></label>
 <div id="kids"></div>
-<p class="soft" style="margin-top:10px">«Wunsch»: vorne, hinten, am Fenster, nahe der Tür oder allein. Die Namen bleiben in diesem Browser.</p>
+<p class="soft" style="margin-top:10px">«Wunsch»: vorne, hinten, am Fenster, nahe der Tür oder allein. Die Namen bleiben auf Ihrem Gerät.</p>
+<div id="prot" hidden><p>Die Namen sind noch nicht geschützt.</p><button class="main" id="protb">Passwort setzen</button></div>
 </div>
 <div>
 <h2>Wer sitzt bei wem?</h2>
@@ -232,15 +234,25 @@ dialog::backdrop{background:#0008}dialog form{display:grid;gap:14px}dialog h2{ma
 <button>Schliessen</button>
 </form></dialog>
 <dialog id="dmore"><form method="dialog">
-<h2>Mehr</h2><p class="soft">Sitzplan-Generator, Version 0.1</p>
+<h2>Mehr</h2><p class="soft">Sitzplan-Generator, Version 0.2</p>
 <div><h3>Datei</h3><p class="soft" style="margin-bottom:8px">Enthält alle Klassen, Zimmer, Pläne und Ämtli. Für einen anderen Computer oder als Sicherungskopie.</p>
 <div class="row"><button type="button" class="g" id="fsave">Als Datei speichern</button><button type="button" class="g" id="fopen">Datei öffnen</button></div>
 <div id="fask" hidden style="margin-top:10px"><p id="fmsg" style="margin-bottom:8px"></p><div class="row"><button type="button" class="g" id="fadd">Dazunehmen</button><button type="button" class="g" id="frep">Alles hier ersetzen</button></div></div>
 <input type="file" id="ffile" accept=".json" hidden></div>
+<div><h3>Schutz der Namen</h3><p class="soft" id="mst" style="margin-bottom:8px"></p><div class="row"><button type="button" class="g" id="mpw">Passwort ändern</button><button type="button" class="g" id="mnf">Neuer Notfallschlüssel</button><button type="button" class="g" id="mlock">Jetzt sperren</button></div><label class="f" id="vlockl" style="margin-top:8px">Automatisch sperren nach<select id="vlock"><option value="5">5 Minuten ohne Eingabe</option><option value="10">10 Minuten ohne Eingabe</option><option value="15">15 Minuten ohne Eingabe</option><option value="30">30 Minuten ohne Eingabe</option><option value="60">60 Minuten ohne Eingabe</option></select></label></div>
 <div><h3>Ansicht</h3><div class="row"><select id="vmode" class="g" aria-label="Hell oder dunkel"><option value="auto">Wie das Gerät</option><option value="light">Hell</option><option value="dark">Dunkel</option></select><label class="opt g"><input type="checkbox" id="vcon"><span>Hoher Kontrast</span></label></div></div>
 <div class="row"><button type="button" class="g" id="mman">Klassen und Zimmer verwalten</button><button type="button" class="g" id="mwiz">Start-Assistent</button></div>
 <button>Schliessen</button>
 </form></dialog>
+<style>
+#prot{background:var(--redw);border-radius:8px;padding:12px;margin-top:10px;display:grid;gap:8px}
+.err{color:var(--red);font-weight:600}.lk{border:0;background:none;color:var(--pass);text-decoration:underline;text-align:left;padding:4px 0;min-height:32px}
+#ubody,#pbody{display:grid;gap:12px}#dun,#dpw,#dnf{width:min(520px,calc(100vw - 24px))}#dun.full::backdrop{background:var(--paper)}
+#ncode{font-size:clamp(14px,4vw,23px);font-weight:700;background:var(--wash);border-radius:8px;padding:16px;text-align:center;letter-spacing:.03em;user-select:all}
+</style>
+<dialog id="dun"><form id="uform"><div id="ubody"></div></form></dialog>
+<dialog id="dpw"><form id="pform"><div id="pbody"></div></form></dialog>
+<dialog id="dnf"><div style="display:grid;gap:14px"><h2>Ihr Notfallschlüssel</h2><p>Haben Sie das Passwort vergessen, öffnen Sie Ihre Sitzpläne nur noch damit. Er wird <b>nur jetzt</b> angezeigt. Bewahren Sie das Blatt getrennt vom Computer auf.</p><div id="ncode"></div><button type="button" class="main" id="npdf">Notfallblatt als PDF speichern</button><label class="opt"><input type="checkbox" id="nok"><span>Ich habe das Notfallblatt gespeichert oder den Schlüssel aufgeschrieben.</span></label><p class="err" id="nerr" role="alert" hidden></p><button type="button" id="ndone">Fertig</button></div></dialog>
 <dialog id="dman"><form method="dialog">
 <h2>Klassen und Zimmer</h2>
 <div><h3>Klassen</h3><div id="mc"></div><button type="button" id="mcadd">Neue Klasse</button></div>

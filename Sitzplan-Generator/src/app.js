@@ -149,7 +149,7 @@ function world(P,o){const b=box(),pts=S.room.map(p=>p.map(v=>num(v)).join()).joi
   return`<clipPath id="cp"><polygon points="${pts}"/></clipPath><polygon points="${pts}" fill="${P.floor}"/><path d="${g}" stroke="${P.grid}" clip-path="url(#cp)"/><polygon points="${pts}" fill="none" stroke="${P.wall}" stroke-width="14" stroke-linejoin="miter"/>`+ordered().map(i=>draw(i,P,o)).join('')}
 const flipT=()=>{const b=box();return flip?`rotate(180 ${b.x+b.w/2} ${b.y+b.h/2})`:''};
 let handles=[];
-function render(){
+function render(){if(!S)return;
   const P=pal(),k=1/V.z;let o='';handles=[];
   const picks=[...sel].map(byId).filter(Boolean);
   if(tab=='zi'&&!showing){
@@ -174,7 +174,6 @@ function zoom(f,cx,cy){const r=svg.getBoundingClientRect();cx??=r.width/2;cy??=r
 
 /* ---------- Speichern, Rückgängig ---------- */
 function commit(){const j=JSON.stringify(S);if(j!=last){undo.push(last);if(undo.length>120)undo.shift();redo=[];last=j;store()}ui();render()}
-function store(){fold();try{localStorage.setItem(KEY,JSON.stringify(W))}catch{}$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
 function step(a,b){if(!a.length)return;b.push(last);last=a.pop();S=JSON.parse(last);sel=new Set([...sel].filter(byId));closeMenu();store();ui();render()}
 $('undo').onclick=()=>step(undo,redo);$('redo').onclick=()=>step(redo,undo);
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)}
@@ -230,7 +229,7 @@ $('plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=S
 
 /* ---------- Oberfläche ---------- */
 const dots=(cur)=>COL.map((c,i)=>`<button type="button" data-col="${c}" aria-label="Farbe ${i+1}" style="background:${c};${c==cur?'outline:3px solid var(--ink);outline-offset:1px':''}"></button>`).join('');
-function ui(){
+function ui(){if(!S)return;uiLock();
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tab));
   heads();for(const t of['kl','zi','pl','am'])$(t).hidden=t!=tab;
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
@@ -243,12 +242,12 @@ function uiClass(){
   if($('ra').value==$('rb').value&&S.kids[1])$('rb').value=S.kids[$('ra').value==S.kids[1].id?0:1].id;
   $('rules').innerHTML=S.rules.map((r,i)=>`<div class="rule"><span>${esc(nameOf(kid(r.a)))} und ${esc(nameOf(kid(r.b)))} ${r.k=='near'?'nebeneinander':'nicht nebeneinander'}</span><button class="x" data-r="${i}" aria-label="Regel entfernen">×</button></div>`).join('')||'<p class="soft">Noch keine Regeln. Der Zufallsgenerator hält sie beim Verteilen ein, soweit es geht.</p>';
 }
-$('kids').onchange=e=>{const f=e.target.dataset.f;if(f){kid(e.target.parentNode.dataset.k)[f]=e.target.value.trim();commit()}};
+$('kids').onchange=async e=>{const f=e.target.dataset.f;if(f){const id=e.target.parentNode.dataset.k,v=e.target.value.trim();if(!keys&&!plainOk&&v){if(!await ensure([v])){ui();return}S.sample=false;if(kid(id)){kid(id)[f]=v;commit()}return}kid(e.target.parentNode.dataset.k)[f]=e.target.value.trim();commit()}};
 $('kids').onkeydown=e=>{if(e.key=='Enter'&&e.target.dataset.f==(S.opt.last?'last':'first')&&!e.target.parentNode.nextSibling){e.target.dispatchEvent(new Event('change',{bubbles:true}));$('addkid').click()}};
 $('kids').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.parentNode.dataset.k,k=kid(id),a=b.dataset.a;
   if(a=='g')k.g=k.g=='w'?'m':k.g=='m'?'':'w';if(a=='wish')return wishes(k);if(a=='out'){k.out=!k.out;if(k.out)seats().forEach(s=>{if(s.kid==id)s.kid=null})}
   if(a=='x'){S.kids=S.kids.filter(x=>x!=k);S.rules=S.rules.filter(r=>r.a!=id&&r.b!=id);S.jobs.forEach(j=>j.who=j.who.map(w=>w==id?'':w));seats().forEach(s=>{if(s.kid==id){s.kid=null;s.lock=false}})}commit()};
-$('addkid').onclick=()=>{S.sample=false;S.kids.push({id:uid(),first:'',last:'',g:'',wish:[],out:false});commit();$('kids').lastElementChild.querySelector('input').focus()};
+$('addkid').onclick=async()=>{if(!keys&&!plainOk&&!await ensure())return;S.sample=false;S.kids.push({id:uid(),first:'',last:'',g:'',wish:[],out:false});commit();$('kids').lastElementChild.querySelector('input').focus()};
 const rule=k=>()=>{const a=$('ra').value,b=$('rb').value;if(!a||a==b)return toast('Zwei verschiedene Kinder wählen.');S.rules=S.rules.filter(r=>!(r.a==a&&r.b==b||r.a==b&&r.b==a));S.rules.push({a,b,k});commit()};
 $('rapart').onclick=rule('apart');$('rnear').onclick=rule('near');
 $('rules').onclick=e=>{const b=e.target.closest('button');if(b){S.rules.splice(+b.dataset.r,1);commit()}};
@@ -397,7 +396,7 @@ svg.oncontextmenu=e=>e.preventDefault();
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(Math.exp(-e.deltaY*(e.deltaMode?.04:.0015)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 $('zin').onclick=()=>zoom(1.25);$('zout').onclick=()=>zoom(.8);$('fit').onclick=()=>{closeMenu();fit()};$('flip').onclick=()=>{flip=!flip;closeMenu();fit();toast(flip?'Sicht gedreht: die Vorderseite ist unten.':'Normale Sicht.')};
 let space=false;addEventListener('keyup',e=>{if(e.key==' ')space=false});
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{if(!S)return;
   if(e.key=='Escape'){if(helpOn)setHelp(false);if(showing&&!document.querySelector('dialog[open]'))show.end();setArm(null);pick=null;closeMenu();sel.clear();ui();render();return}
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
   const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
@@ -459,8 +458,9 @@ $('imp').onclick=()=>{$('ill').hidden=true;$('il').checked=false;$('itext').valu
 $('itext').oninput=()=>{rows=parseText($('itext').value);guess()};
 $('ifile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await f.arrayBuffer(),u=new Uint8Array(b);if(u[0]==0x50&&u[1]==0x4b)rows=await parseXlsx(b);else if(u[0]==0xd0&&u[1]==0xcf)throw 1;else{let t;if(u[0]==0xff&&u[1]==0xfe)t=new TextDecoder('utf-16le').decode(b);else try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}$('itext').value=t.replace(/^\uFEFF/,'').trim();rows=parseText(t)}guess();if(!rows.length)throw 0}catch(x){rows=[];preview();$('dimp').close();toast(x===1?'Altes Excel-Format (.xls). Bitte in Excel als .xlsx speichern oder die Namen kopieren und einfügen.':'Diese Datei konnte nicht gelesen werden. Bitte die Namen kopieren und einfügen.')}};
 $('ihead').onchange=preview;$('prev').onchange=e=>{const c=e.target.dataset.c;if(c!=null){map=map.map((m,i)=>i!=c&&m==e.target.value?'':m);map[c]=e.target.value;preview()}};
-$('irep').onclick=()=>{if(S.sample){const c=curC();if(c.name=='Beispielklasse')c.name='Meine Klasse'}S.kids=build();S.jobLog=[];S.opt.last=$('il').checked;S.rules=[];S.plans=S.sample?[]:S.plans;S.sample=false;seats().forEach(s=>{s.kid=null;s.lock=false});done()};
-$('iadd').onclick=()=>{S.kids.push(...build());if($('il').checked)S.opt.last=true;S.sample=false;done()};
+const okNames=()=>ensure(build().flatMap(k=>[k.first,k.last]));
+$('irep').onclick=async()=>{if(!await okNames())return;if(S.sample){const c=curC();if(c.name=='Beispielklasse')c.name='Meine Klasse'}S.kids=build();S.jobLog=[];S.opt.last=$('il').checked;S.rules=[];S.plans=S.sample?[]:S.plans;S.sample=false;seats().forEach(s=>{s.kid=null;s.lock=false});done()};
+$('iadd').onclick=async()=>{if(!await okNames())return;S.kids.push(...build());if($('il').checked)S.opt.last=true;S.sample=false;done()};
 function done(){$('dimp').close();S.jobs.forEach(j=>j.who=j.who.filter(w=>kid(w)));commit();if($('dwiz').open){wiz(1);return}const f=seats().filter(s=>!s.off).length,n=S.kids.length;toast(`${n} Kinder in der Klasse.${n>f?` Im Zimmer hat es erst ${f} Plätze.`:''}`)}
 
 /* ---------- Klassen und Zimmer ---------- */
@@ -555,16 +555,16 @@ function flyRun(){const me=fly;let t0=null;const f=now=>{if(fly!=me)return;t0??=
 function flyEnd(){fly=null;setTimeout(()=>{if(!fly&&showing){glow=null;hint('');render()}},1600);render()}
 
 /* ---------- Ansicht ---------- */
-const VK='sitzplan-ansicht';let view={mode:'auto',con:false};try{view={...view,...JSON.parse(localStorage.getItem(VK)||'{}')}}catch{}
+const VK='sitzplan-ansicht';let view={mode:'auto',con:false,lock:15};try{view={...view,...JSON.parse(localStorage.getItem(VK)||'{}')}}catch{}
 function applyView(){const h=document.documentElement,t=h.dataset.theme,d=view.mode=='auto'?(t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches):view.mode=='dark';h.dataset.mode=d?'dark':'light';h.dataset.contrast=view.con?'high':'normal';if(S){thumbs();render()}}
 $('vmode').onchange=e=>{view.mode=e.target.value;saveView()};$('vcon').onchange=e=>{view.con=e.target.checked;saveView()};
 function saveView(){try{localStorage.setItem(VK,JSON.stringify(view))}catch{}applyView()}
 new MutationObserver(applyView).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyView);
-$('more').onclick=()=>{$('vmode').value=view.mode;$('vcon').checked=view.con;$('fask').hidden=true;$('dmore').showModal()};
+$('more').onclick=()=>{$('vmode').value=view.mode;$('vcon').checked=view.con;$('vlock').value=view.lock;$('fask').hidden=true;$('dmore').showModal()};
 
 /* ---------- Hilfe ---------- */
-const HELP={selc:'Zwischen Ihren Klassen wechseln oder eine neue anlegen.',selr:'Zwischen Zimmern wechseln. Jede Klasse hat in jedem Zimmer ihren eigenen Plan.',undo:'Macht den letzten Schritt rückgängig.',redo:'Holt den rückgängig gemachten Schritt zurück.',more:'Datei speichern und öffnen, Hell oder Dunkel, Start-Assistent.',show:'Zeigt nur den Plan, gross für den Beamer. Dort gibt es die Auslosung und das Zufallskind.',export:'Sitzplan, Stellvertretungsplan und Tischkärtchen als PDF, oder der Plan als Bild.',
+const HELP={lockb:'Sperrt die Sitzpläne. Zum Weiterarbeiten braucht es wieder das Passwort.',selc:'Zwischen Ihren Klassen wechseln oder eine neue anlegen.',selr:'Zwischen Zimmern wechseln. Jede Klasse hat in jedem Zimmer ihren eigenen Plan.',undo:'Macht den letzten Schritt rückgängig.',redo:'Holt den rückgängig gemachten Schritt zurück.',more:'Datei speichern und öffnen, Hell oder Dunkel, Start-Assistent.',show:'Zeigt nur den Plan, gross für den Beamer. Dort gibt es die Auslosung und das Zufallskind.',export:'Sitzplan, Stellvertretungsplan und Tischkärtchen als PDF, oder der Plan als Bild.',
 imp:'Liest Textdatei, Excel oder CSV. Sie sehen vorher, was übernommen wird.',addkid:'Fügt unten in der Liste ein Kind an.',rapart:'Die zwei gewählten Kinder werden beim Verteilen getrennt.',rnear:'Die zwei gewählten Kinder sitzen beim Verteilen zusammen.',kids:'Name, Geschlecht (–, w, m), Wunsch-Platz und «fehlt». Wer fehlt, wird beim Verteilen ausgelassen.',
 fillseats:'Zeichnet auf jeden Tisch die passenden farbigen Plätze.',pen:'Farbe für neue Plätze. Antippen eines Platzes mit dem Werkzeug färbt ihn um.',dolay:'Stellt Tische und Plätze in der gewählten Anordnung auf und behält die Reihenfolge der Kinder.',shape:'Verschieben Sie die Zimmerecken. An den runden Punkten entstehen neue Ecken.',clear:'Entfernt alles aus dem Zimmer. Mit «Rückgängig» kommt es zurück.',
 mix:'Verteilt alle Kinder neu. Regeln, Wünsche und fixierte Plätze werden beachtet.',three:'Zeigt drei verschiedene Pläne nebeneinander. Sie wählen den besten.',ogl:'Setzt nach Möglichkeit Mädchen neben Knaben.',oh:'Vermeidet Paare, die in gespeicherten Plänen schon nebeneinander sassen.',of:'Wer in gespeicherten Plänen oft vorne oder allein sass, ist diesmal eher nicht dran.',oe:'Wer schon sitzt, bleibt sitzen.',abc:'Setzt die Kinder nach Vornamen, von vorne links nach hinten rechts.',shift:'Jedes Kind rückt einen Platz weiter.',empty:'Nimmt alle Namen von den Plätzen, ausser den fixierten.',chips:'Name antippen und dann den Platz, oder direkt in den Plan ziehen.',psave:'Speichert den Plan samt Tischen. Gespeicherte Pläne sind die Grundlage für neue Nachbarn und faires Abwechseln.',nsize:'Wie gross die Namen auf dem Plan, am Beamer und im Druck sind.',coltable:'Jede Tischgruppe bekommt eine eigene Farbe.',colone:'Alle Plätze bekommen die gleiche Farbe.',
@@ -635,7 +635,7 @@ const fCards=async f=>{const o=[];for(const g of cardPages(+$('ecard').value,f))
 $('epdf').onclick=out(fPdf);$('epng').onclick=out(fPng);$('esub').onclick=out(fSub);$('ecards').onclick=out(fCards);
 
 /* ---------- Datei ---------- */
-$('fsave').onclick=()=>{$('dmore').close();fold();save('Sitzpläne '+new Date().toLocaleDateString('de-CH').replace(/\//g,'.')+'.json',new Blob([JSON.stringify(W)],{type:'application/json'}))};
+$('fsave').onclick=async()=>{$('dmore').close();fold();const j=JSON.stringify(W);save('Sitzpläne '+today()+'.json',new Blob([keys?await sealW(j,keys):j],{type:'application/json'}))};
 $('fopen').onclick=()=>$('ffile').click();
 const cItems=l=>(Array.isArray(l)?l:[]).filter(i=>C[i?.type]).map(i=>({...i,id:String(i.id),x:num(i.x),y:num(i.y),w:i.type=='seat'&&i.w==58&&i.h==44?62:num(i.w,50),h:i.type=='seat'&&i.w==58&&i.h==44?52:num(i.h,50),r:num(i.r)})),cRoom=r=>Array.isArray(r)&&r.length>2?r.map(p=>[num(p[0]),num(p[1])]):null;
 function cClass(d){if(!Array.isArray(d?.kids))return null;const kids=d.kids.map(k=>({id:String(k.id),first:String(k.first??''),last:String(k.last??''),g:k.g=='w'||k.g=='m'?k.g:'',wish:Array.isArray(k.wish)?k.wish.filter(w=>WISH[w]):k.front?['front']:[],out:!!k.out})),ok=i=>kids.some(k=>k.id==i),b=newClass(String(d.name||'Klasse'));
@@ -647,14 +647,153 @@ function validW(d){if(!d)return null;if(Array.isArray(d.items)&&cRoom(d.room)){ 
   if(!Array.isArray(d.classes)||!Array.isArray(d.rooms))return null;const classes=d.classes.map(cClass).filter(Boolean),rooms=d.rooms.filter(r=>cRoom(r?.room)).map(r=>({id:String(r.id),name:String(r.name||'Zimmer'),room:cRoom(r.room),items:cItems(r.items)}));if(!classes.length||!rooms.length)return null;
   const at={};for(const[k,v]of Object.entries(d.at||{}))if(v&&typeof v=='object')at[k]=Object.fromEntries(Object.entries(v).filter(([,a])=>Array.isArray(a)));
   return{v:2,cur:{c:classes.some(c=>c.id==d.cur?.c)?d.cur.c:classes[0].id,r:rooms.some(r=>r.id==d.cur?.r)?d.cur.r:rooms[0].id},classes,rooms,at}}
-let inW=null;
-$('ffile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;inW=null;try{inW=validW(JSON.parse(await f.text()))}catch{}if(!inW){$('dmore').close();return toast('Das ist keine Sitzplan-Datei.')}$('fmsg').textContent=`In der Datei: ${inW.classes.map(c=>c.name).join(', ')}. Zu Ihren Klassen dazunehmen oder alles hier ersetzen?`;$('fask').hidden=false;$('fask').scrollIntoView({block:'nearest'})};
-$('frep').onclick=()=>{W=inW;$('dmore').close();openW(W.cur.c,W.cur.r);toast('Datei geöffnet.')};
-$('fadd').onclick=()=>{fold();const m=new Map,re=(l,mine)=>l.forEach(x=>{const n=uid();m.set(x.id,n);x.id=n;if(mine.some(y=>y.name==x.name))x.name+=' (2)'});re(inW.classes,W.classes);re(inW.rooms,W.rooms);for(const[k,v]of Object.entries(inW.at)){const[a,b]=k.split('|');if(m.has(a)&&m.has(b))W.at[m.get(a)+'|'+m.get(b)]=v}W.classes.push(...inW.classes);W.rooms.push(...inW.rooms);$('dmore').close();openW(m.get(inW.cur.c),m.get(inW.cur.r));toast('Klassen und Zimmer dazugenommen.')};
+let inW=null,inK=null,inNf=false;
+$('ffile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;inW=inK=null;inNf=false;let d=null;try{d=JSON.parse(await f.text())}catch{}
+  if(isEnv(d)){if(keys&&keys.kid==d.kid)try{inW=await openEnv(d,keys.key);inK=keys}catch{}if(!inW){const r=await unlockUI(d,false);if(!r)return;inW=r.w;inK=r.keys;inNf=r.viaNf}}else try{inW=validW(d)}catch{}
+  if(!inW){$('dmore').close();return toast('Das ist keine Sitzplan-Datei.')}$('fmsg').textContent=`In der Datei: ${inW.classes.map(c=>c.name).join(', ')}. Zu Ihren Klassen dazunehmen oder alles hier ersetzen?`;$('fask').hidden=false;$('fask').scrollIntoView({block:'nearest'})};
+const inNames=()=>inW.classes.flatMap(c=>c.sample?[]:c.kids.flatMap(k=>[k.first,k.last]));
+$('frep').onclick=async()=>{const n=inK&&inK!=keys;if(!inK&&real(inW)&&!await ensure(inNames()))return;if(inK)keys=inK;W=inW;$('dmore').close();openW(W.cur.c,W.cur.r);toast(n?'Datei geöffnet. Ab jetzt gilt das Passwort dieser Datei.':'Datei geöffnet.');if(n&&inNf)askPw('reset')};
+$('fadd').onclick=async()=>{if(!keys&&real(inW)){if(inK)keys=inK;else if(!await ensure(inNames()))return}fold();const m=new Map,re=(l,mine)=>l.forEach(x=>{const n=uid();m.set(x.id,n);x.id=n;if(mine.some(y=>y.name==x.name))x.name+=' (2)'});re(inW.classes,W.classes);re(inW.rooms,W.rooms);for(const[k,v]of Object.entries(inW.at)){const[a,b]=k.split('|');if(m.has(a)&&m.has(b))W.at[m.get(a)+'|'+m.get(b)]=v}W.classes.push(...inW.classes);W.rooms.push(...inW.rooms);$('dmore').close();openW(m.get(inW.cur.c),m.get(inW.cur.r));toast('Klassen und Zimmer dazugenommen.')};
+
+/* ---------- Passwortschutz ----------
+   Aufbau wie bei KPAL: Alles ist mit einem zufälligen Schlüssel verschlüsselt (AES-GCM 256). Dieser liegt
+   zweimal eingepackt daneben: mit dem Passwort (pw) und mit dem Notfallschlüssel (nf), je über PBKDF2-SHA256. */
+const PW_MIN = 12, PW_BITS_OK = 40, PW_BITS_STARK = 60;
+const PW_HAEUFIG = ['passwort', 'password', 'kennwort', 'hallo', 'schule', 'schulhaus', 'klasse', 'lehrer', 'lehrerin', 'lehrperson',
+  'kpal', 'kits', 'sitzplan', 'pass', 'zuerich', 'zurich', 'zürich', 'schweiz', 'altstetten', 'altstetterstrasse', 'sommer', 'winter', 'herbst',
+  'fruehling', 'frühling', 'sonne', 'katze', 'hund', 'fussball', 'admin', 'test', 'geheim', 'qwertz', 'qwerty', 'asdf', 'willkommen',
+  'januar', 'februar', 'maerz', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
+const PW_FOLGEN = ['abcdefghijklmnopqrstuvwxyz', '01234567890', 'qwertzuiopü', 'asdfghjklöä', 'yxcvbnm', 'qwertyuiop', 'zxcvbnm'];
+function passwortStaerke(pw, kontext) {
+  pw = String(pw || '');
+  const r = { ok: false, stufe: 0, bits: 0, grund: '' };
+  if (!pw) { r.grund = 'leer'; return r; }
+  let rest = pw.toLowerCase(), woerter = 0;
+  const gefunden = [];
+  const liste = (kontext || []).map(function (w) { return String(w || '').toLowerCase().trim(); })
+    .reduce(function (a, w) { return a.concat([w], w.split(/[\s\/,.\-_]+/)); }, [])
+    .filter(function (w) { return w.length >= 2; })
+    .concat(PW_HAEUFIG)
+    .sort(function (a, b) { return b.length - a.length; });
+  liste.forEach(function (w) {
+    if (rest.indexOf(w) < 0) return;
+    rest = rest.split(w).join('\u0001');
+    woerter++;
+    if ((kontext || []).some(function (k) { return String(k || '').toLowerCase().indexOf(w) >= 0; })) gefunden.push(w);
+  });
+  /* Wiederholungen (aaaa, 1212) und Folgen (abcd, 4321, qwertz) */
+  rest = rest.replace(/(.+?)\1+/g, '$1');
+  PW_FOLGEN.forEach(function (f) {
+    const rf = f.split('').reverse().join('');
+    for (let n = f.length; n >= 3; n--) {
+      for (let i = 0; i + n <= f.length; i++) {
+        [f.slice(i, i + n), rf.slice(i, i + n)].forEach(function (t) { if (rest.indexOf(t) >= 0) rest = rest.split(t).join(t[0]); });
+      }
+    }
+  });
+  rest = rest.replace(/\u0001/g, '');
+  let set = 0;
+  if (/[a-z]/.test(pw)) set += 26;
+  if (/[A-Z]/.test(pw)) set += 26;
+  if (/[0-9]/.test(pw)) set += 10;
+  if (/[^A-Za-z0-9]/.test(pw)) set += 33;
+  r.bits = Math.round(Array.from(rest).length * Math.log2(Math.max(set, 10)) + woerter * 5);
+  if (Array.from(pw).length < PW_MIN) { r.grund = 'kurz'; r.stufe = r.bits >= PW_BITS_OK ? 1 : 0; return r; }
+  if (r.bits < PW_BITS_OK) { r.grund = gefunden.length ? 'kontext' : 'einfach'; r.stufe = 1; return r; }
+  r.ok = true;
+  r.stufe = r.bits >= PW_BITS_STARK ? 3 : 2;
+  return r;
+}
+const ITER=600000,sub=()=>{const s=globalThis.crypto?.subtle;if(!s)throw Error('Dieser Browser kann nicht verschlüsseln. Bitte Edge oder Chrome verwenden.');return s},enc8=t=>new TextEncoder().encode(t),rb=n=>crypto.getRandomValues(new Uint8Array(n));
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const aes=(iv,a)=>({name:'AES-GCM',iv,additionalData:enc8('sitzplan-'+a)}),impKey=d=>sub().importKey('raw',d,'AES-GCM',false,['encrypt','decrypt']);
+async function kek(secret,salt,iterations){return sub().deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},await sub().importKey('raw',enc8(secret),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function pack(dek,secret,a){const salt=rb(16),iv=rb(12),ct=new Uint8Array(await sub().encrypt(aes(iv,a),await kek(secret,salt,ITER),dek));return{iter:ITER,salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
+async function unpack(w,secret,a){return new Uint8Array(await sub().decrypt(aes(ub64(w.iv),a),await kek(secret,ub64(w.salt),Math.max(1,Math.min(5e6,num(w.iter,ITER)))),ub64(w.ct)))}
+const NFZ='0123456789ABCDEFGHJKMNPQRSTVWXYZ',newCode=()=>[...rb(24)].map(b=>NFZ[b&31]).join('').match(/.{4}/g).join('-');
+const normCode=c=>{const s=String(c||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V');return s.length==24?s:''};
+const isEnv=d=>!!(d&&d.app=='sitzplan'&&d.ct&&d.pw?.ct);
+/* Ohne Passwort lesbar sind nur Merkhilfe und Schlüsselnummer, keine Namen von Klassen oder Kindern */
+async function sealW(json,k){const iv=rb(12);return JSON.stringify({app:'sitzplan',v:3,kid:k.kid,hint:k.hint,pw:k.pw,nf:k.nf,iv:b64(iv),ct:b64(new Uint8Array(await sub().encrypt(aes(iv,'daten:'+k.kid),k.key,enc8(json))))})}
+async function openEnv(d,key){return validW(JSON.parse(new TextDecoder().decode(await sub().decrypt(aes(ub64(d.iv),'daten:'+d.kid),key,ub64(d.ct)))))}
+async function unlockEnv(d,secret,art){let dek;try{dek=await unpack(d[art],secret,art+':'+d.kid)}catch(e){if(!globalThis.crypto?.subtle)sub();throw Error(art=='nf'?'Dieser Notfallschlüssel passt nicht.':'Das Passwort stimmt nicht.')}
+  const key=await impKey(dek);let w=null;try{w=await openEnv(d,key)}catch{}if(!w)throw Error('Die gespeicherten Daten sind beschädigt.');return{w,keys:{kid:d.kid,dek,key,pw:d.pw,nf:d.nf,hint:String(d.hint||'').slice(0,80)},viaNf:art=='nf'}}
+
+let keys=null,plainOk=false,frozen=false,saving=Promise.resolve(),seq=0,saveOk=true;
+const real=w=>w.classes.some(c=>!c.sample&&c.kids.some(k=>k.first||k.last));
+const failed=()=>{if(saveOk)toast('Achtung: Der Browser konnte nicht speichern. Bitte unter «Mehr» als Datei speichern.');saveOk=false};
+function store(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;if(frozen||!S)return;fold();const j=JSON.stringify(W);
+  if(!keys){if(real(W)&&!plainOk)return;try{localStorage.setItem(KEY,j);saveOk=true}catch{failed()}return}
+  const me=++seq,k=keys;saving=saving.then(async()=>{if(me!=seq||frozen)return;const t=await sealW(j,k);if(me!=seq||frozen)return;localStorage.setItem(KEY,t);localStorage.removeItem('sitzplan-v1');saveOk=true}).catch(failed)}
+/* Zweites Fenster: nur das zuletzt benutzte speichert weiter */
+addEventListener('storage',e=>{if(e.key!=KEY||!S||frozen)return;frozen=true;closeAll();$('ubody').innerHTML='<h2>In einem anderen Fenster offen</h2><p>Der Sitzplan-Generator wurde in einem zweiten Fenster geöffnet. Damit nichts verloren geht, speichert nur eines davon.</p><button type="button" class="main" data-u="reload">Hier weiterarbeiten</button>';$('dun').className='full';$('dun').showModal()});
+const closeAll=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+
+/* Entsperren: beim Start (voll) oder für eine geöffnete Datei */
+let un=null;
+function unlockUI(env,full,msg){return new Promise(res=>{un={env,full,art:'pw',res};$('dun').className=full?'full':'';drawUn(msg);if(!$('dun').open)$('dun').showModal();$('uin')?.focus()})}
+function drawUn(msg){const{env,full,art}=un,nf=art=='nf';$('ubody').innerHTML=`<h2>${full?'Sitzpläne gesperrt':'Geschützte Datei öffnen'}</h2>${msg?`<p>${esc(msg)}</p>`:''}${!nf&&env.hint?`<p><b>Merkhilfe:</b> ${esc(env.hint)}</p>`:''}<label class="f">${nf?'Notfallschlüssel vom Notfallblatt':'Passwort'}<input id="uin" type="${nf?'text':'password'}" autocomplete="off" spellcheck="false"${nf?' placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"':''}></label><p class="err" id="uerr" role="alert" hidden></p><div class="row"><button class="main g" id="ugo">Öffnen</button>${full?'':'<button type="button" class="g" data-u="cancel">Abbrechen</button>'}</div>${env.nf?`<button type="button" class="lk" data-u="swap">${nf?'Zurück zum Passwort':'Passwort vergessen? Mit dem Notfallschlüssel öffnen'}</button>`:''}${full?'<button type="button" class="lk" data-u="reset">Ohne diese Daten neu beginnen</button>':''}`}
+$('dun').addEventListener('cancel',e=>{if($('dun').className=='full')e.preventDefault()});
+$('dun').addEventListener('close',()=>{if($('dun').open)return;const u=un;un=null;u?.res(null)});
+$('uform').onsubmit=async e=>{e.preventDefault();const u=un,b=$('ugo');if(!u||b.disabled)return;const v=$('uin').value,err=m=>{$('uerr').textContent=m;$('uerr').hidden=false;b.disabled=false;b.textContent='Öffnen';$('uin').select()};
+  const s=u.art=='nf'?normCode(v):v;if(!s)return err(u.art=='nf'?'Der Notfallschlüssel hat 24 Zeichen.':'Bitte das Passwort eingeben.');b.disabled=true;b.textContent='Wird geöffnet …';
+  try{const r=await unlockEnv(u.env,s,u.art);if(un!=u)return;un=null;$('uin').value='';$('dun').close();$('ubody').innerHTML='';u.res(r)}catch(x){if(un==u)err(x.message)}};
+$('ubody').onclick=e=>{const b=e.target.closest('[data-u]'),a=b?.dataset.u;if(a=='cancel')$('dun').close();if(a=='reload')location.reload();if(a=='swap'){un.art=un.art=='nf'?'pw':'nf';drawUn();$('uin').focus()}
+  if(a=='reset'){if(b.dataset.s){try{localStorage.removeItem(KEY);localStorage.removeItem('sitzplan-v1')}catch{}un=null;$('dun').close();start({})}else{b.dataset.s=1;b.style.color='var(--red)';b.textContent='Wirklich? Alle Klassen auf diesem Gerät werden gelöscht. Nochmals drücken zum Löschen.'}}};
+
+/* Passwort setzen oder ändern */
+let pn=null;
+const PWT={leer:'Mindestens 12 Zeichen. Gut sind vier Wörter, die nichts miteinander zu tun haben, mit Zeichen dazwischen.',kontext:'Zu leicht zu erraten: Es enthält einen Namen aus der Klasse oder den Klassennamen.',einfach:'Zu leicht zu erraten: häufige Wörter, Wiederholungen oder Folgen wie 123.'};
+const words=()=>[...W.classes.flatMap(c=>[c.name,...c.kids.flatMap(k=>[k.first,k.last])]),...(pn?.names||[])].filter(Boolean);
+const pwMsg=(r,n)=>r.grund=='kurz'?`Noch zu kurz: mindestens 12 Zeichen (jetzt ${n}).`:r.ok?r.stufe>2?'Stark.':'Mittel. Noch besser mit einem weiteren Wort.':PWT[r.grund]||PWT.einfach;
+function askPw(mode,names){return new Promise(res=>{pn={mode,names,res};const neu=mode=='new';$('pbody').innerHTML=`<h2>${neu?'Namen der Kinder schützen':'Neues Passwort setzen'}</h2><p>${neu?'Bevor echte Namen gespeichert werden, braucht es ein Passwort. Es schützt alle Klassen in diesem Browser und in den Dateien, die Sie speichern.':mode=='reset'?'Sie haben mit dem Notfallschlüssel geöffnet. Setzen Sie jetzt ein neues Passwort. Der Notfallschlüssel gilt weiterhin.':'Der Notfallschlüssel gilt weiterhin. Früher gespeicherte Dateien öffnen sich mit dem alten Passwort.'}</p><label class="f">Passwort<input id="p1" type="password" autocomplete="new-password"></label><p class="soft" id="pinfo" aria-live="polite">${PWT.leer}</p><label class="f">Passwort wiederholen<input id="p2" type="password" autocomplete="new-password"></label><label class="f">Merkhilfe (freiwillig, ohne Passwort lesbar)<input id="ph" maxlength="80" autocomplete="off" placeholder="z. B. Name meines ersten Velos" value="${esc(keys?.hint||'')}"></label>${neu?'<label class="opt"><input type="checkbox" id="pok"><span>Ich habe verstanden: Ohne Passwort und ohne Notfallschlüssel lassen sich die Daten nicht mehr öffnen, auch von der Schule nicht.</span></label>':''}<p class="err" id="perr" role="alert" hidden></p><div class="row"><button class="main g" id="pgo">Passwort setzen</button><button type="button" class="g" id="pno">Abbrechen</button></div>`;$('dpw').showModal();$('p1').focus()})}
+$('pform').oninput=e=>{if(e.target.id=='p1')$('pinfo').textContent=pwMsg(passwortStaerke(e.target.value,words()),[...e.target.value].length)};
+$('pbody').onclick=e=>{if(e.target.id=='pno')$('dpw').close()};
+$('dpw').addEventListener('close',()=>{if($('dpw').open)return;const p=pn;pn=null;$('pbody').innerHTML='';p?.res(false)});
+$('pform').onsubmit=async e=>{e.preventDefault();const p=pn,b=$('pgo');if(!p||b.disabled)return;const v=$('p1').value,h=$('ph').value.replace(/\s+/g,' ').trim(),r=passwortStaerke(v,words()),err=m=>{$('perr').textContent=m;$('perr').hidden=false;b.disabled=false;b.textContent='Passwort setzen'},hl=h.toLowerCase().split(/[^\p{L}\p{N}]+/u);
+  if(!r.ok)return err(pwMsg(r,[...v].length));if(v!=$('p2').value)return err('Die zwei Passwörter sind nicht gleich.');if(h.toLowerCase().includes(v.toLowerCase()))return err('Die Merkhilfe darf das Passwort nicht enthalten.');
+  if([...W.classes.flatMap(c=>c.sample?[]:c.kids.flatMap(k=>[k.first,k.last])),...(p.names||[])].some(n=>n?.length>1&&hl.includes(n.toLowerCase())))return err('In der Merkhilfe steht ein Name aus der Klasse. Sie ist ohne Passwort lesbar.');
+  if($('pok')&&!$('pok').checked)return err('Bitte den Hinweis bestätigen.');b.disabled=true;b.textContent='Wird geschützt …';
+  try{let code='',k;if(p.mode=='new'){const dek=rb(32),kid=b64(rb(12));code=newCode();k={kid,dek,key:await impKey(dek),hint:h,pw:await pack(dek,v,'pw:'+kid),nf:await pack(dek,normCode(code),'nf:'+kid)}}else k={...keys,hint:h,pw:await pack(keys.dek,v,'pw:'+keys.kid)};
+    if(pn!=p)return;keys=k;pn=null;$('dpw').close();store();ui();if(code)await showCode(code);else toast('Neues Passwort gesetzt.');p.res(true)}catch(x){if(pn==p)err(x.message);else throw x}};
+/* true, wenn (jetzt) geschützt */
+const ensure=async names=>keys?true:askPw('new',names);
+
+/* Notfallblatt: der Schlüssel erscheint nur einmal */
+let nc=null;
+function showCode(code){return new Promise(res=>{nc={code,res};$('ncode').textContent=code;$('nok').checked=false;$('nerr').hidden=true;$('dnf').showModal()})}
+$('dnf').addEventListener('cancel',e=>e.preventDefault());
+$('npdf').onclick=async()=>{const W0=2100,m=190,c=nc.code,p=(y,t,s=46)=>wrap(t,s,W0-2*m).map((l,i)=>T(m,y+i*s*1.45,s,l)).join('');
+  const g=T(m,300,110,'Notfallschlüssel','font-weight="700"')+T(m,385,46,'Sitzplan-Generator, '+today())+`<rect x="${m}" y="480" width="${W0-2*m}" height="330" rx="24" fill="#e8ecfa"/>`+T(W0/2,680,92,c,'text-anchor="middle" font-weight="700"')+p(940,'Mit diesem Schlüssel öffnen Sie Ihre Sitzpläne, wenn Sie das Passwort vergessen haben. Er gilt für alle Klassen in diesem Browser und für die Dateien, die Sie damit speichern.')
+    +T(m,1290,58,'So geht es','font-weight="700"')+p(1380,'1. Den Sitzplan-Generator öffnen, am gleichen Gerät oder mit der gespeicherten Datei.')+p(1530,'2. «Passwort vergessen?» anklicken und den Schlüssel eingeben. Gross- und Kleinschreibung und die Striche sind egal.')+p(1680,'3. Ein neues Passwort setzen.')
+    +T(m,1880,58,'Aufbewahren','font-weight="700"')+p(1970,'Bewahren Sie dieses Blatt getrennt vom Computer auf, zum Beispiel in einem abgeschlossenen Schrank. Wer das Blatt und Ihr Gerät oder Ihre Datei hat, kann die Namen lesen. Erstellen Sie in der App einen neuen Notfallschlüssel, gilt dieser für neu gespeicherte Daten nicht mehr.');
+  $('npdf').disabled=true;try{await document.fonts.ready;await save('Notfallschlüssel Sitzplan-Generator.pdf',await pdf([await raster(g,W0,2970,'image/jpeg')]))}catch(e){console.error(e);$('nerr').textContent='Das Blatt konnte nicht erstellt werden. Bitte den Schlüssel von Hand abschreiben.';$('nerr').hidden=false}$('npdf').disabled=false};
+$('ndone').onclick=()=>{if(!$('nok').checked){$('nerr').textContent='Bitte zuerst das Notfallblatt speichern oder den Schlüssel aufschreiben und das Häkchen setzen.';$('nerr').hidden=false;return}const n=nc;nc=null;$('ncode').textContent='';$('dnf').close();n.res()};
+
+/* Sperren */
+async function lockNow(auto){if(!keys||!S||frozen)return;store();await saving;if(!saveOk)return toast('Sperren ist nicht möglich, weil der Browser nicht speichern kann.');
+  let env=null;try{env=JSON.parse(localStorage.getItem(KEY))}catch{}if(!isEnv(env))return toast('Sperren ist nicht möglich, weil der Browser nicht speichern kann.');
+  if(showing)show.end();closeAll();closeMenu();setHelp(false);fly=null;run++;S=null;keys=null;W={v:2,cur:{},classes:[],rooms:[],at:{}};undo=[];redo=[];last='';clip=null;props3=[];pool=[];inW=null;inK=null;sel.clear();pick=null;hint('');rows=[];$('toast').hidden=true;$('toast').textContent='';
+  svg.innerHTML='';for(const i of['kids','rules','ra','rb','chips','plans','fair','jobs','props','props3','mc','mr','selc','selr','kwish','prev','warn','fmsg'])$(i).innerHTML='';for(const i of['itext','etitle','enote','pname'])$(i).value='';$('kname').textContent='';
+  await resume(env,auto?`Nach ${view.lock} Minuten ohne Eingabe automatisch gesperrt.`:'')}
+async function resume(env,msg){const r=await unlockUI(env,true,msg);if(!r)return;keys=r.keys;begin(r.w);if(r.viaNf)askPw('reset')}
+$('lockb').onclick=$('mlock').onclick=()=>lockNow();
+let lastAct=Date.now();for(const n of['pointerdown','keydown','wheel','touchstart'])addEventListener(n,()=>lastAct=Date.now(),{capture:true,passive:true});
+const autoLock=()=>{if(!keys||!S||showing||$('dnf').open||Date.now()-lastAct<view.lock*6e4)return;lastAct=Date.now();lockNow(true)};
+setInterval(autoLock,15000);document.addEventListener('visibilitychange',()=>document.hidden||autoLock());
+$('vlock').onchange=e=>{view.lock=+e.target.value;saveView()};
+$('mpw').onclick=()=>keys?askPw('change'):ensure();$('protb').onclick=()=>ensure();
+$('mnf').onclick=async()=>{const c=newCode(),b=$('mnf');b.disabled=true;try{const nf=await pack(keys.dek,normCode(c),'nf:'+keys.kid);keys={...keys,nf};store();await showCode(c)}finally{b.disabled=false}};
+function uiLock(){$('lockb').hidden=!keys;$('prot').hidden=!!keys||!real(W);$('mpw').textContent=keys?'Passwort ändern':'Passwort setzen';for(const i of['mnf','mlock','vlockl'])$(i).hidden=!keys;$('mst').textContent=keys?'Mit Passwort geschützt, in diesem Browser und in gespeicherten Dateien.':'Noch ohne Passwort.'}
 
 /* ---------- Start ---------- */
 const ro=new ResizeObserver(()=>{closeMenu();S&&fit()});
-function start(d){let x=null,first=false;for(const g of[()=>d?.W,()=>JSON.parse(localStorage.getItem(KEY)),()=>JSON.parse(localStorage.getItem('sitzplan-v1'))]){try{x=validW(g())}catch{}if(x)break}
+function begin(w){W=w;openW(W.cur.c,W.cur.r);thumbs();ro.observe(svg);document.fonts.ready.then(render)}
+function start(d){let x=null,first=false,raw=[];if(['kl','zi','pl','am'].includes(d?.tab))tab=d.tab;applyView();
+  try{raw=[KEY,'sitzplan-v1'].map(k=>localStorage.getItem(k))}catch{}
+  raw=raw.map(t=>{try{return JSON.parse(t)}catch{return null}});if(isEnv(raw[0])){resume(raw[0]);return}
+  for(const g of[d?.W,...raw]){try{x=validW(g)}catch{}if(x)break}
   if(!x){first=true;sample();const c=newClass('Beispielklasse',{sample:true,kids:S.kids,rules:S.rules}),r={id:uid(),name:'Klassenzimmer',room:S.room,items:[]};for(const f of CF)S[f]??=c[f];S.jobs=c.jobs;W={v:2,cur:{c:c.id,r:r.id},classes:[c],rooms:[r],at:{}};dealJobs();fold();x=W}
-  W=x;if(['kl','zi','pl','am'].includes(d?.tab))tab=d.tab;applyView();openW(W.cur.c,W.cur.r);thumbs();ro.observe(svg);document.fonts.ready.then(render);if(first&&!d?.W)wiz(0)}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>{fold();return{W,tab}});hot?.ready?hot.ready(start):start(hot?.data??{});
+  /* Daten aus der Version ohne Schutz: weiter speichern und um ein Passwort bitten */
+  plainOk=real(x);begin(x);if(first&&!d?.W)wiz(0);else if(plainOk)ensure()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(!S||keys)return{tab};fold();return{W,tab}});hot?.ready?hot.ready(start):start(hot?.data??{});
