@@ -17,6 +17,7 @@
 | Bildnerisches Gestalten | AnimAL | https://schule-al.github.io/AnimAL/ |
 | Alle Fächer (Lehrpersonen) | AL-Raster | https://schule-al.github.io/AL-Raster/ |
 | Alle Fächer (Lehrpersonen) | Sitzplan-Generator | https://schule-al.github.io/Sitzplan-Generator/ |
+| Alle Fächer (Lehrpersonen mit Klasse) | AL-Planer | https://schule-al.github.io/AL-Planer/ |
 
 - `index.html`: die Seite. Die Versionsnummern liest sie selbst aus dem Changelog jeder App, sie muss bei neuen Versionen nicht angepasst werden.
 - `status.js`: der Stand jeder App (Alpha, Beta, Veröffentlicht). **Nur hier ändern**, Übersichtsseite und Infoseiten lesen ihn von dort.
@@ -30,6 +31,7 @@
 - `AL-PDF/`: das PDF-Programm AL-PDF. Es liegt ebenfalls direkt in diesem Repository, ohne die Deutschschweizer Basisschrift.
 - `AL-Raster/`: die App für Kompetenzraster und Lernziele (Lehrpersonen). Sie liegt ebenfalls direkt in diesem Repository.
 - `Sitzplan-Generator/`: Sitzpläne für Lehrpersonen. Liegt direkt in diesem Repository; `python3 build.py` baut aus `src/` die fertige Datei.
+- `AL-Planer/`: der Unterrichtsplaner AL-Planer für Lehrperson, Kinder und Beamer. Er liegt ebenfalls direkt in diesem Repository.
 - Neue App dazu: siehe [CLAUDE.md](CLAUDE.md).
 
 ## Was der Stand bedeutet

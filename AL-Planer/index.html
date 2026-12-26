@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-Planer – Die Kinder planen ihre Arbeit selber</title>
+<meta name="description" content="Sie geben Zeitplan und Aufträge vor, die Kinder teilen sich die Arbeit selber ein. Läuft im Browser, ohne Installation. Entwickelt am Schulhaus Altstetterstrasse, Zürich.">
+<meta property="og:title" content="AL-Planer">
+<meta property="og:description" content="Zeitplan und Aufträge vorgeben, die Kinder planen selber. Mit Timer, Ansicht für den Beamer und Rückmeldungen.">
+<meta property="og:image" content="https://schule-al.github.io/AL-Planer/docs/bilder/titelbild.jpg">
+<link rel="icon" href="docs/bilder/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--ink:#231c33;--soft:#6b6380;--line:#ece3d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.hero img{width:130px;height:130px}
+h1{font-size:clamp(38px,6vw,58px);font-weight:600;margin:0;line-height:1.05}
+.lead{font-size:20px;color:var(--soft);margin:6px 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;border-radius:14px;padding:12px 22px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+a.btn.pri{background:#ffd23f;border-color:#ffd23f}
+.ver{font-size:14px;color:var(--soft);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 26px}
+.steps div{border-radius:16px;padding:14px 16px;font-weight:500}
+.steps span{display:block;font-size:14px;font-weight:400;opacity:.85}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 6px 20px rgba(35,28,51,.06)}
+figure img{width:100%;border-radius:10px;display:block}
+figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-top:22px}
+.card h2{font-size:21px;font-weight:600;margin:0 0 6px}
+.card ul,.card ol{margin:6px 0;padding-left:22px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+</style>
+<script src="https://schule-al.github.io/status.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="docs/bilder/logo.svg" alt="AL-Planer-Logo">
+    <div>
+      <h1>AL-Planer</h1>
+      <p class="lead">Sie geben Zeitplan und Aufträge vor, die Kinder teilen sich die Arbeit selber ein. Am Schluss jeder Einheit schreiben sie Ihnen eine kurze Rückmeldung.</p>
+      <div class="al-status-box" data-app="AL-Planer"><span class="al-status">Alpha · in Entwicklung</span><span>Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.</span></div>
+      <div class="btns">
+        <a class="btn pri" href="dist/AL-Planer.html">App öffnen</a>
+        <a class="btn" href="dist/AL-Planer.html" download>Herunterladen</a>
+      </div>
+      <div class="ver" id="ver">Version wird geladen …</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div style="background:#e3edff">1 · Planen<span>Einheiten, Pausen und Aufträge festlegen</span></div>
+    <div style="background:#efe7ff">2 · Code zeigen<span>die Kinder treten mit Code und Vornamen bei</span></div>
+    <div style="background:#dcf5ea">3 · Arbeiten<span>Sie starten die Zeit, sie läuft bei allen</span></div>
+    <div style="background:#fff1d6">4 · Rückmeldungen lesen<span>nach Auftrag oder nach Kind sortiert</span></div>
+  </div>
+  <div class="shots">
+    <figure><img src="docs/bilder/kind.png" alt="Ansicht der Kinder"><figcaption>So sehen es die Kinder: Timer, eigener Plan und Aufträge</figcaption></figure>
+    <figure><img src="docs/bilder/beamer.png" alt="Ansicht für den Beamer"><figcaption>Für den Beamer: Ablauf, Zeit und wer woran arbeitet</figcaption></figure>
+    <figure><img src="docs/bilder/planen.png" alt="Tag planen"><figcaption>Sie planen den Tag und schreiben die Aufträge, auch mit Links</figcaption></figure>
+    <figure><img src="docs/bilder/unterricht.png" alt="Während des Unterrichts"><figcaption>Im Unterricht: Zeit steuern und sehen, wer Hilfe braucht</figcaption></figure>
+    <figure><img src="docs/bilder/rueckmeldung.png" alt="Rückmeldung eines Kindes"><figcaption>Kurz vor Schluss schreiben die Kinder, wie sie gearbeitet haben</figcaption></figure>
+    <figure><img src="docs/bilder/auswertung.png" alt="Rückmeldungen lesen"><figcaption>Alle Rückmeldungen, und wer einen Auftrag noch nicht bearbeitet hat</figcaption></figure>
+  </div>
+  <div class="card">
+    <h2>Das kann der AL-Planer</h2>
+    <ul>
+      <li><b>Selber einteilen:</b> Die Kinder ziehen die Aufträge in ihren Plan und können umstellen, bis eine Einheit vorbei ist.</li>
+      <li><b>Zeit im Blick:</b> Ein Timer wie in der Küche zeigt, wie viel Zeit bleibt. Ein Gong meldet die Rückmeldung an, am Ende läutet eine Glocke.</li>
+      <li><b>Plätze begrenzen:</b> zum Beispiel höchstens vier Kinder gleichzeitig beim Podcast.</li>
+      <li><b>Hilfe holen:</b> Die Kinder melden sich still, Sie sehen eine Warteliste.</li>
+      <li><b>Ziel setzen und abhaken:</b> Die Kinder schreiben ein kurzes Ziel und haken fertige Aufträge ab.</li>
+      <li><b>Vorbereiten:</b> Tage als Vorlage speichern, frühere Aufträge wiederverwenden, den nächsten Tag schon planen.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Gut zu wissen</h2>
+    <ul>
+      <li>Alle brauchen <b>Internet</b> und einen Laptop, am besten mit <b>Chrome oder Edge</b>. Keine Installation, kein Konto.</li>
+      <li><b>Probieren Sie es zuerst mit zwei Geräten im Schulnetz aus.</b> Oben muss der Punkt grün sein. Manche Schulnetze sperren die Verbindung.</li>
+      <li><b>Daten der Kinder:</b> Vornamen, Pläne und Rückmeldungen gehen verschlüsselt über fremde Server im Internet zu Ihrem Computer. Lassen Sie die Kinder nur den Vornamen eingeben. Gespeichert werden die Rückmeldungen in Ihrem Browser.</li>
+      <li><b>Jeden Tag speichern:</b> «Tag speichern» macht eine Datei, die mit Ihrem Passwort geschützt ist. Schreiben Sie das Passwort auf, ohne Passwort ist die Datei verloren. Die Liste für Excel hat keinen Schutz.</li>
+      <li>Die Namen auf den Bildern sind erfunden.</li>
+      <li>Frei nutzbar für Schulen (CC BY-NC 4.0).</li>
+    </ul>
+  </div>
+  <footer>Entwickelt am Schulhaus Altstetterstrasse, Zürich · <a href="../">Alle Apps</a></footer>
+</main>
+<script>
+fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?m[1].replace(/^(Alpha|Beta)\s+/,'Version '):'';}).catch(()=>{document.getElementById('ver').textContent='';});
+</script>
+</body>
+</html>
