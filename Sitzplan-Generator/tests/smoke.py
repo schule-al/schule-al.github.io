@@ -68,12 +68,95 @@ async def bedienung(s, w):
     assert not raum(await w())["items"]
     await s.click("#undo")
     await s.click("#undo")
+    # Festmachen: bleibt beim Ziehen, Löschen und Leeren stehen
+    await s.click("#tpl")
+    await s.click("#tpls button >> nth=0")
+    await s.click("#fixall")
+    r = raum(await w())
+    assert all(bool(x.get("fix")) == (x["type"] not in ("seat", "t1", "t2")) for x in r["items"])
+    d0 = next(x for x in r["items"] if x["type"] == "desk")
+    a = await pos(d0["x"], d0["y"])
+    await s.mouse.click(*a)
+    assert await s.inner_text("#bar") and await s.is_visible("#bar [data-b=fix]")
+    await s.keyboard.press("Delete")
+    await s.mouse.move(*a)
+    await s.mouse.down()
+    await s.mouse.move(a[0] + 80, a[1] + 60, steps=4)
+    await s.mouse.up()
+    d1 = next(x for x in raum(await w())["items"] if x["type"] == "desk")
+    assert (d0["x"], d0["y"]) == (d1["x"], d1["y"])
+    await s.keyboard.press("Escape")
+    # Möbel suchen
+    await s.fill("#msuch", "waschb")
+    assert (await s.inner_text("#fres")).strip() == "Lavabo"
+    await s.fill("#msuch", "")
+    # Zimmer kopieren: eigener Plan, Original unverändert
+    v = await w()
+    await s.click("#copyroom")
+    n = await w()
+    assert len(n["rooms"]) == len(v["rooms"]) + 1 and raum(n)["name"].endswith("(Kopie)")
+    alt = v["cur"]["c"] + "|" + v["cur"]["r"]
+    assert n["at"][n["cur"]["c"] + "|" + n["cur"]["r"]] == v["at"][alt] == n["at"][alt]
+    # Verteilungen durchblättern
+    sitz = lambda d: d["at"][d["cur"]["c"] + "|" + d["cur"]["r"]]
+    await s.click("[data-t=pl]")
+    staende = []
+    for _ in range(3):
+        await s.click("#mix")
+        staende.append(sitz(await w()))
+    await s.click("#mixb")
+    assert sitz(await w()) == staende[1]
+    await s.keyboard.press("ArrowLeft")
+    assert sitz(await w()) == staende[0]
+    await s.click("#mixf")
+    await s.click("#mixf")
+    assert sitz(await w()) == staende[2] and await s.is_disabled("#mixf")
+    # Rechtsklick fixiert, fixiertes Kind bleibt sitzen
+    d = await w()
+    pid, (kind, _) = next(iter(sitz(d).items()))
+    p = next(x for x in raum(d)["items"] if x["id"] == pid)
+    await s.mouse.click(*await pos(p["x"], p["y"]), button="right")
+    assert sitz(await w())[pid] == [kind, 1]
+    await s.click("#mix")
+    assert sitz(await w())[pid] == [kind, 1]
+    # Kind finden, Leiste, Führung, Tastenkürzel
+    await s.keyboard.press("Control+f")
+    await s.keyboard.type("Kind3")
+    assert await s.locator("#svg .fnd").count() == 1
+    await s.fill("#find", "")
+    await s.click("#side")
+    assert await s.is_hidden("#mix")
+    await s.click("#side")
+    await s.click("#more")
+    await s.click("#mtour")
+    for _ in range(9):
+        assert await s.is_visible("#tour")
+        await s.click("#tour .main")
+    assert await s.is_hidden("#tour")
+    await s.keyboard.press("?")
+    assert await s.is_visible("#klist")
+    await s.keyboard.press("Escape")
+    # Ämtli am Beamer
+    await s.click("[data-t=am]")
+    await s.click("#jmix")
+    await s.click("#jbeam")
+    assert await s.locator("#jgrid h3").count() == 6
+    assert await s.evaluate("document.querySelector('#jshow').scrollHeight <= innerHeight + 1")
+    await s.click("#jend")
     # Beamer: Knöpfe blenden sich aus
     await s.click("#show")
+    await s.click("[data-s=set]")
+    await s.click("[data-s=vivid]")
+    await s.click("[data-s=tempo]")
     await s.click("[data-s=lean]")
     await s.wait_for_selector("body.idle", timeout=5000, state="attached")
     await s.mouse.move(300, 300)
     assert await s.locator("body.idle").count() == 0
+    await s.click("[data-s=set]")
+    await s.click("[data-s=draw]")
+    await s.wait_for_selector("[data-s=skip]")
+    await s.wait_for_selector("[data-s=skip]", state="detached", timeout=20000)
+    await s.mouse.move(500, 300)
     await s.click("[data-s=end]")
     assert await s.inner_text("#saved") == "Gespeichert"
 
@@ -240,7 +323,7 @@ async def main():
         await bedienung(s, w)
         # PDF
         await s.select_option("#selc", index=0)
-        for art, seiten in (("plan", 1), ("sub", 2), ("cards", 6)):
+        for art, seiten in (("plan", 1), ("sub", 2), ("cards", 6), ("jobs", 1)):
             await s.click("#export")
             await s.click(f"[data-e={art}]")
             assert await s.locator("#epre svg").count() == seiten, "Vorschau " + art

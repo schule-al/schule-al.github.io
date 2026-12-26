@@ -40,7 +40,9 @@ header .sp{flex:1}
 #saved{font-size:14px;color:var(--soft);white-space:nowrap}#saved:not(:empty)::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:6px}#saved.bad{color:var(--red);font-weight:700}#saved.bad::before{background:var(--red)}
 body.home main,body.home #undo,body.home #redo,body.home #show,body.home #export,body.home header select{display:none}
 header .ic{padding:6px 9px}header .ic svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:820px){header{padding:6px 10px;gap:6px}#logo{height:28px}header h1{font-size:18px;margin:0}header .sp{flex:1 0 100%;height:0;order:1;margin-bottom:-6px}#saved:not(.bad){font-size:0}#saved::before{margin:0 6px!important}#logo+h1{flex:1 1 0;white-space:nowrap}header select{flex:1 1 40%;order:2;max-width:none}header .t{order:3;flex:1 1 auto;padding:5px 8px}}
+.mob{display:none!important}
+@media(max-width:820px){.mob{display:flex!important}header h1,header #homeb,header #show,header #export,header #redo,header #lockb{display:none}header select{order:0!important;flex:1 1 60px!important;padding:5px 6px}header .t{order:0!important;flex:none!important}header .sp{display:none!important}header{flex-wrap:nowrap!important}body.home header h1{display:block}
+header{padding:6px 10px;gap:6px}#logo{height:28px}header h1{font-size:18px;margin:0}header .sp{flex:1 0 100%;height:0;order:1;margin-bottom:-6px}#saved:not(.bad){font-size:0}#saved::before{margin:0 6px!important}#logo+h1{flex:1 1 0;white-space:nowrap}header select{flex:1 1 40%;order:2;max-width:none}header .t{order:3;flex:1 1 auto;padding:5px 8px}}
 </style>
 <header>
 <span id="logo"><!--LOGO--></span><h1>Sitzplan-Generator</h1>
@@ -55,6 +57,7 @@ header .ic{padding:6px 9px}header .ic svg{width:20px;height:20px;display:block;f
 </header>
 <style>
 main{display:grid;grid-template:minmax(0,1fr)/376px minmax(0,1fr);min-height:0}
+#grip{display:none}body.noside main{grid-template-columns:0 minmax(0,1fr)}body.noside aside{visibility:hidden;border:0}
 aside{background:var(--sheet);border-right:var(--bw) solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
 nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:var(--bw) solid var(--line)}
 nav button{border:0;border-radius:0;min-height:46px;padding:4px;border-bottom:4px solid transparent}
@@ -63,17 +66,18 @@ nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{background:var
 #stage{position:relative;overflow:hidden}
 #svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .zoom{position:absolute;right:12px;top:12px;display:flex;gap:6px}.zoom button{padding:4px 12px}
-#hint{position:absolute;left:12px;top:12px;max-width:calc(100% - 280px);background:var(--sheet);border:var(--bw) solid var(--line);border-radius:8px;padding:8px 12px;font-size:15px}
+#hint{position:absolute;left:12px;top:12px;max-width:calc(100% - 460px);background:var(--sheet);border:var(--bw) solid var(--line);border-radius:8px;padding:8px 12px;font-size:15px}
 #bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;background:var(--sheet);border:var(--bw) solid var(--line);border-radius:8px;padding:5px;box-shadow:var(--shadow);max-width:calc(100% - 20px);overflow-x:auto}
-#bar button{border:0;white-space:nowrap;padding:6px 12px}#bar button:hover{background:var(--wash)}#bar button.main:hover{background:var(--passh)}
-#toast{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:10px 16px;border-radius:8px;max-width:min(520px,calc(100% - 24px));width:max-content;z-index:5}
+#bar button{border:0;white-space:nowrap;padding:6px 12px}#bar button:not([aria-pressed=true]):hover{background:var(--wash)}#bar button.main:hover{background:var(--passh)}
+#toast{pointer-events:none;position:absolute;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:10px 16px;border-radius:8px;max-width:min(520px,calc(100% - 24px));width:max-content;z-index:5}
 #help{position:absolute;right:14px;bottom:14px;width:42px;height:42px;padding:0;border-radius:50%;border:2px solid var(--pass);color:var(--pass);font-size:20px;font-weight:700;box-shadow:var(--shadow);z-index:3}#help[aria-pressed=true]{color:var(--passi)}
 #bubble{position:fixed;z-index:60;max-width:320px;background:var(--ink);color:var(--sheet);padding:10px 14px;border-radius:8px;font-size:15px;pointer-events:none;box-shadow:var(--shadow)}
 body.helpon,body.helpon *{cursor:help!important}.helpt{outline:3px dashed var(--pass)!important;outline-offset:2px}
-@media(max-width:820px){main{grid-template:minmax(0,52fr) minmax(0,48fr)/minmax(0,1fr)}#stage{order:-1}aside{border-right:0;border-top:var(--bw) solid var(--line)}#hint{top:auto;bottom:64px;left:10px;max-width:calc(100% - 76px)}.zoom{right:8px;top:8px}.tab{padding:14px}#help{bottom:8px;right:8px}#bar{left:8px;transform:none;max-width:calc(100% - 66px);bottom:8px}}
+@media(max-width:820px){main,body.noside main{grid-template:minmax(0,1fr) var(--ph,48%)/minmax(0,1fr)}body.noside aside{visibility:visible}#side,#zin,#zout{display:none}aside{grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}#grip{display:grid;place-items:center;min-height:26px;height:26px;padding:0;border:0;border-radius:0;touch-action:none;cursor:ns-resize}#grip::before{content:"";width:56px;height:5px;border-radius:3px;background:var(--soft)}#stage{order:-1}aside{border-right:0;border-top:var(--bw) solid var(--line)}#hint{top:auto;bottom:64px;left:10px;max-width:calc(100% - 76px)}.zoom{right:8px;top:8px}.tab{padding:14px}#help{bottom:8px;right:8px}#bar{left:8px;transform:none;max-width:calc(100% - 66px);bottom:8px}}
 </style>
 <main>
 <aside>
+<button id="grip" aria-label="Bereich höher oder tiefer ziehen"></button>
 <nav id="tabs"><button data-t="kl">Klasse</button><button data-t="zi">Zimmer</button><button data-t="pl">Sitzplan</button><button data-t="am">Ämtli</button></nav>
 
 <style>
@@ -116,8 +120,9 @@ label.f{display:grid;font-size:14px;color:var(--soft);gap:2px;flex:1 1 80px}labe
 #props{background:var(--paper);border:var(--bw) solid var(--line);border-radius:8px;padding:12px;display:grid;gap:10px}
 </style>
 <section class="tab" id="zi">
-<div class="row"><button class="g" id="tpl">Fertiges Zimmer wählen</button></div>
+<div class="row"><button class="g" id="tpl">Fertiges Zimmer</button><button class="g" id="copyroom">Zimmer kopieren</button><button class="g" id="fixall" aria-pressed="false">Einrichtung festmachen</button></div>
 <div id="props" hidden></div>
+<div><input id="msuch" type="search" placeholder="Möbel suchen, z. B. Regal" aria-label="Möbel suchen" autocomplete="off"><div id="favs" hidden style="margin-top:12px"><h2>Häufig gebraucht</h2><div class="cat" id="fcat"></div></div><div class="cat" id="fres" hidden style="margin-top:10px"></div></div>
 <details class="sec" data-o="platz" open><summary>Farbiger Platz</summary>
 <div class="row"><button class="g" data-arm="seat">Platz einzeichnen</button><button class="g" id="fillseats">Auf alle Tische</button></div>
 <div class="dots" id="pen" style="margin-top:10px" role="group" aria-label="Farbe für neue Plätze"></div>
@@ -137,6 +142,8 @@ label.f{display:grid;font-size:14px;color:var(--soft);gap:2px;flex:1 1 80px}labe
 
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:36px;padding:3px 11px;touch-action:none;border-radius:999px}
+#mixnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;margin-top:8px;font-size:15px}#mixnav button{padding:0;font-size:22px}
+@media (prefers-reduced-motion:no-preference){.fnd{animation:fnd 1s ease-in-out infinite alternate}}@keyframes fnd{to{opacity:.35}}
 #warn{font-size:15px;padding:10px 12px;border-radius:8px;background:var(--greenw)}#warn.bad{background:var(--redw)}#warn.no{background:var(--paper)}
 #plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}#plans>p{grid-column:1/-1}.plan{position:relative;display:grid}.plan>button:first-child{display:grid;gap:1px;text-align:left;padding:7px;align-content:start;overflow-wrap:anywhere;line-height:1.25}.plan svg{width:100%;display:block;margin-bottom:4px;pointer-events:none}.plan .x{position:absolute;right:3px;top:3px;width:34px;min-height:34px;border:0;background:var(--sheet)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.seg button{border-radius:0;padding:4px 2px;font-size:15px;margin-left:-1px}
@@ -147,9 +154,11 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 <section class="tab" id="pl">
 <div>
 <button class="main" id="mix" style="width:100%;min-height:52px;font-size:18px">Zufällig verteilen</button>
+<div id="mixnav" hidden><button id="mixb" aria-label="Vorherige Verteilung">‹</button><span id="mixt"></span><button id="mixf" aria-label="Nächste Verteilung">›</button></div>
 <button id="three" style="width:100%;margin-top:8px">Drei Vorschläge vergleichen</button>
 </div>
 <p id="warn" role="status"></p>
+<div><input id="find" type="search" placeholder="Kind im Plan finden" aria-label="Kind im Plan finden" autocomplete="off"><p class="soft" id="findt" role="status"></p></div>
 <div><h2 id="ucount">Noch ohne Platz</h2><div class="chips" id="chips"></div></div>
 <details class="sec" data-o="art"><summary>Wie verteilt wird</summary>
 <label class="opt" id="ogl"><input type="checkbox" id="og"><span>Mädchen und Knaben mischen</span></label>
@@ -180,6 +189,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 <div>
 <h2>Ämtli verteilen</h2>
 <div class="row"><button class="main g" id="jnext">Nächste Runde</button><button class="g" id="jmix">Neu würfeln</button></div>
+<div class="row" style="margin-top:8px"><button class="g" id="jbeam">Am Beamer zeigen</button><button class="g" id="jprint">Drucken</button></div>
 <p class="soft" id="jinfo" style="margin-top:8px"></p>
 <label class="opt" style="margin-top:4px"><input type="checkbox" id="oj"><span>Ämtli auf dem Sitzplan zeigen</span></label>
 </div>
@@ -190,7 +200,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 <div id="stage">
 <svg id="svg" role="application" aria-label="Grundriss des Klassenzimmers"></svg>
 <div id="hint" hidden></div>
-<div class="zoom"><button id="flip">Sicht drehen</button><button id="zout" aria-label="Verkleinern">−</button><button id="zin" aria-label="Vergrössern">+</button><button id="fit">Ganz</button></div>
+<div class="zoom"><button id="side">Leiste ausblenden</button><button id="flip">Sicht drehen</button><button id="zout" aria-label="Verkleinern">−</button><button id="zin" aria-label="Vergrössern">+</button><button id="fit">Ganz</button></div>
 <div id="bar" hidden></div>
 <button id="help" aria-pressed="false" aria-label="Hilfe" title="Hilfe: einschalten und auf etwas zeigen">?</button>
 <style>
@@ -198,7 +208,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 #menu .l{overflow:auto;display:grid;align-content:start}#menu .l button{border:0;text-align:left;font-weight:400;display:flex;justify-content:space-between;gap:8px;min-height:38px}#menu .l button:hover{background:var(--wash)}
 #menu .row button{padding:4px 10px;flex:1 1 auto;font-size:15px}#menu .dots{gap:4px}#menu .dots button{width:26px;min-height:26px}
 body.show{grid-template-rows:minmax(0,1fr)}body.show header,body.show aside,body.show #help{display:none}body.show main{grid-template:minmax(0,1fr)/minmax(0,1fr)}
-#bar.near{bottom:auto;transform:none;flex-wrap:wrap;justify-content:center;max-width:min(400px,calc(100% - 16px));overflow:visible;z-index:3}#bar.near .dots{padding:2px 4px;gap:5px;flex-basis:100%;justify-content:center}#bar.near .dots button{width:28px;min-height:28px;padding:0;border:2px solid #0005}
+#bar.near{bottom:auto;transform:none;flex-wrap:wrap;justify-content:center;max-width:min(560px,calc(100% - 16px));overflow:visible;z-index:3}#bar.near .dots{padding:2px 4px;gap:5px;flex-basis:100%;justify-content:center}#bar.near .dots button{width:28px;min-height:28px;padding:0;border:2px solid #0005}
 .coarse #bar button,.coarse .zoom button{min-height:46px}.coarse #bar.near .dots button{width:36px;min-height:36px}
 #bar,.zoom{transition:opacity .4s}body.show.idle #bar,body.show.idle .zoom{opacity:0;pointer-events:none}body.show.idle{cursor:none}
 @media(max-width:820px){#bar.near .dots{display:none}}
@@ -218,6 +228,16 @@ body.show #hint{font-size:clamp(28px,4vw,60px);font-weight:700;line-height:1.1;p
 </style>
 <section id="home" hidden><div><div class="row"><h2 style="flex:1">Ihre Klassen</h2><button id="hman">Klassen und Zimmer verwalten</button></div><div id="hcards"></div></div></section>
 <div id="rem" role="status" hidden><p id="remt"></p><button class="main" id="remy">Jetzt speichern</button><button id="remn">Später</button></div>
+<style>
+#jshow{position:fixed;inset:0;z-index:30;background:var(--paper);padding:24px 3vw;overflow:hidden}#jgrid{display:grid;gap:.45em;margin-top:14px}#jgrid>div{background:var(--sheet);border:var(--bw) solid var(--line);border-radius:12px;padding:.3em .5em;min-width:0}#jgrid h3{font-size:.72em;color:var(--pass);margin:0;line-height:1.15;overflow-wrap:break-word}#jgrid p{font-size:1em;font-weight:700;line-height:1.18}#jgrid .soft{color:var(--soft);font-weight:400}#jend{position:absolute;right:20px;top:18px;transition:opacity .4s}body.idle #jend{opacity:0}body.idle #jshow{cursor:none}
+body.show.vivid{background:#fff}
+#spot{position:fixed;z-index:50;border:3px solid var(--pass);border-radius:10px;box-shadow:0 0 0 200vmax #0008;pointer-events:none}#tour{position:fixed;z-index:51;width:min(360px,calc(100vw - 16px));background:var(--sheet);border-radius:8px;padding:16px;box-shadow:var(--shadow);display:grid;gap:8px}#tour b{font-size:19px}
+#tourask{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;background:var(--sheet);border:2px solid var(--pass);border-radius:8px;box-shadow:var(--shadow);padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:max-content;max-width:calc(100% - 20px)}body.show #tourask,body.show #side{display:none}
+#klist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}#klist dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}#klist dt{font-weight:700;background:var(--wash);border-radius:4px;padding:1px 8px;justify-self:start}#klist dd{margin:0}
+</style>
+<div id="jshow" hidden><h2 style="font-size:32px;margin:0">Ämtli</h2><button id="jend">Beenden</button><div id="jgrid"></div></div>
+<div id="tourask" hidden><p>Eine kurze Führung? Sie dauert eine Minute.</p><button class="main" id="ty">Führung starten</button><button id="tn">Nein danke</button></div>
+<div id="spot" hidden></div><div id="tour" role="dialog" aria-label="Führung" hidden></div>
 <div id="bubble" hidden></div>
 <style>
 dialog{border:var(--bw) solid var(--line);border-radius:8px;padding:20px;width:min(620px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--sheet);color:var(--ink);box-shadow:var(--shadow)}
@@ -243,11 +263,11 @@ dialog::backdrop{background:#0008}dialog form{display:grid;gap:14px}dialog h2{ma
 <style>
 #dexp{width:min(1080px,calc(100vw - 24px))}.exp{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}.eo{display:grid;gap:12px;align-content:start}
 #epre{background:var(--paper);border:var(--bw) solid var(--line);border-radius:8px;padding:14px;height:min(56vh,560px);overflow:auto;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-content:flex-start}#epre svg{width:min(100%,350px);height:auto;flex:none;box-shadow:0 1px 6px #0004}#epre svg.q{width:100%}
-@media(max-width:760px){.exp{grid-template-columns:minmax(0,1fr)}#epre{height:38vh}#ekind button{font-size:14px}}
+@media(max-width:760px){.exp{grid-template-columns:minmax(0,1fr)}#epre{height:38vh}#ekind{grid-auto-flow:row;grid-template-columns:1fr 1fr}#ekind button{font-size:15px}}
 </style>
 <dialog id="dexp"><form method="dialog">
 <h2>Drucken und speichern</h2>
-<div class="seg" id="ekind"><button type="button" data-e="plan">Sitzplan</button><button type="button" data-e="sub">Stellvertretung</button><button type="button" data-e="cards">Tischkärtchen</button></div>
+<div class="seg" id="ekind"><button type="button" data-e="plan">Sitzplan</button><button type="button" data-e="sub">Stellvertretung</button><button type="button" data-e="cards">Tischkärtchen</button><button type="button" data-e="jobs">Ämtli</button></div>
 <div class="exp"><div class="eo">
 <label class="f" data-for="plan sub">Titel<input id="etitle"></label>
 <label class="f">Namen<select id="enames"><option value="f">Nur Vorname</option><option value="fl">Vorname und Nachname</option></select></label>
@@ -256,18 +276,20 @@ dialog::backdrop{background:#0008}dialog form{display:grid;gap:14px}dialog h2{ma
 <p class="soft" data-for="plan">So wie auf dem Bildschirm. Mit «Sicht drehen» im Plan kehren Sie die Ansicht um.</p>
 <p class="soft" data-for="sub">Das Zimmer vom Lehrerpult aus gesehen und eine Namensliste mit Ämtli.</p>
 <p class="soft" data-for="cards">An der ausgezogenen Linie schneiden, an der gestrichelten falten.</p>
+<p class="soft" data-for="jobs">Ein Blatt zum Aufhängen. Ämtli ohne Kind stehen als «offen» da.</p>
 <p class="soft" id="einfo"></p>
 </div><div id="epre" tabindex="0" aria-label="Vorschau"></div></div>
 <div class="row"><button type="button" class="main g" id="epdf">Als PDF speichern</button><button type="button" class="g" id="epng" data-for="plan">Als Bild speichern</button><button class="g">Schliessen</button></div>
 </form></dialog>
 <dialog id="dmore"><form method="dialog">
-<h2>Mehr</h2><p class="soft">Sitzplan-Generator, Version 0.3</p>
+<h2>Mehr</h2><div class="row mob"><button type="button" class="main g" id="h3b">Drucken</button><button type="button" class="g" id="h2b">Beamer</button><button type="button" class="g" id="h1b">Klassen</button><button type="button" class="g" id="h4b">Wiederholen</button><button type="button" class="g" id="h5b">Sperren</button></div><p class="soft">Sitzplan-Generator, Version 0.4</p>
 <div><h3>Datei</h3><p class="soft" style="margin-bottom:8px">Enthält alle Klassen, Zimmer, Pläne und Ämtli. Für einen anderen Computer oder als Sicherungskopie. <span id="bakt"></span></p>
 <div class="row"><button type="button" class="g" id="fsave">Als Datei speichern</button><button type="button" class="g" id="fopen">Datei öffnen</button></div><label class="f" style="margin-top:8px">An die Sicherungskopie erinnern<select id="vbak"><option value="7">nach einer Woche</option><option value="14">nach zwei Wochen</option><option value="30">nach einem Monat</option><option value="0">nie</option></select></label>
 <div id="fask" hidden style="margin-top:10px"><p id="fmsg" style="margin-bottom:8px"></p><div class="row"><button type="button" class="g" id="fadd">Dazunehmen</button><button type="button" class="g" id="frep">Alles hier ersetzen</button></div></div>
 <input type="file" id="ffile" accept=".json" hidden></div>
 <div><h3>Schutz der Namen</h3><p class="soft" id="mst" style="margin-bottom:8px"></p><div class="row"><button type="button" class="g" id="mpw">Passwort ändern</button><button type="button" class="g" id="mnf">Neuer Notfallschlüssel</button><button type="button" class="g" id="mlock">Jetzt sperren</button></div><label class="f" id="vlockl" style="margin-top:8px">Automatisch sperren nach<select id="vlock"><option value="5">5 Minuten ohne Eingabe</option><option value="10">10 Minuten ohne Eingabe</option><option value="15">15 Minuten ohne Eingabe</option><option value="30">30 Minuten ohne Eingabe</option><option value="60">60 Minuten ohne Eingabe</option></select></label></div>
 <div><h3>Ansicht</h3><div class="row"><select id="vmode" class="g" aria-label="Hell oder dunkel"><option value="auto">Wie das Gerät</option><option value="light">Hell</option><option value="dark">Dunkel</option></select><label class="opt g"><input type="checkbox" id="vcon"><span>Hoher Kontrast</span></label></div></div>
+<div class="row"><button type="button" class="g" id="mtour">Kurze Führung</button><button type="button" class="g" id="mkeys">Tastenkürzel</button></div>
 <div class="row"><button type="button" class="g" id="mman">Klassen und Zimmer verwalten</button><button type="button" class="g" id="mwiz">Start-Assistent</button></div>
 <button>Schliessen</button>
 </form></dialog>
@@ -294,6 +316,7 @@ dialog::backdrop{background:#0008}dialog form{display:grid;gap:14px}dialog h2{ma
 </form></dialog>
 <dialog id="dkid" style="width:min(480px,calc(100vw - 24px))"><form method="dialog"><h2 id="kname"></h2><div id="kbody" style="display:grid;gap:14px"></div><div class="row"><button class="main g">Fertig</button><button type="button" class="g" id="knext">Nächstes Kind</button><button type="button" id="kdel">Entfernen</button></div></form></dialog>
 <dialog id="dtpl" style="width:min(1000px,calc(100vw - 24px))"><form method="dialog"><h2>Fertiges Zimmer wählen</h2><p class="soft">Ersetzt das jetzige Zimmer. Die Kinder bleiben in ihrer Reihenfolge, und alles lässt sich danach anpassen.</p><div id="tpls"></div><button>Abbrechen</button></form></dialog>
+<dialog id="dkeys" style="width:min(760px,calc(100vw - 24px))"><form method="dialog"><h2>Tastenkürzel</h2><div id="klist"></div><button class="main">Schliessen</button></form></dialog>
 <dialog id="dwiz"><form method="dialog"><div class="steps" id="wst"><i></i><i></i><i></i></div><div id="wbody" style="display:grid;gap:14px"></div></form></dialog>
 
 <script>
