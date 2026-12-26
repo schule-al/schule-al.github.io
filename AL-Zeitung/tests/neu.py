@@ -14,11 +14,11 @@ with sync_playwright() as p:
     com=g.evaluate("""async()=>{createComic({title:'Hund und Mond',mode:'pro',format:'p',layout:'l4'});const P=comic.pages[0],f=['#bde0fe','#fff3b0','#ffb3c1','#b9fbc0'];P.panels.forEach((q,i)=>{q.fill=f[i];const b=bbox(q.pts),e=newElement('speech',b.x+b.w/2,b.y+b.h*.35);e.text=['Wo ist der Mond?','Hinter der Wolke!','Wuff!','Gefunden.'][i];P.elements.push(e)});return JSON.stringify(comic)}""");open('/tmp/neu/hund.alcomic','w').write(com);c.close()
     json.dump({'format':'al-writer','version':1,'texte':[{'titel':'Mein Ausflug','blaetter':['Gestern waren wir im Wald.\n\nEs war schön.'],'module':['bericht']}]},open('/tmp/neu/a.alw','w'))
     def neu(n,ini="",vp=(1536,816)):
-        c=b.new_context(viewport={'width':vp[0],'height':vp[1]},accept_downloads=True);c.add_init_script("window.showSaveFilePicker=undefined;"+ini);g=c.new_page();g.set_default_timeout(9000);g.on('pageerror',lambda e:fehler.append(n+' JS: '+str(e)+(e.stack or '')[:400]));g.goto(D);g.wait_for_selector('#nT');return g
+        c=b.new_context(viewport={'width':vp[0],'height':vp[1]},accept_downloads=True);c.add_init_script("window.showSaveFilePicker=undefined;"+ini);g=c.new_page();g.set_default_timeout(9000);g.on('pageerror',lambda e:fehler.append(n+' JS: '+str(e)+(e.stack or '')[:400]));g.goto(D);g.wait_for_selector('.drei');return g
     PRO="localStorage.setItem('alzeitung.tour','true');localStorage.setItem('alzeitung.modus','\"profi\"');"
     g=neu('A');bild=lambda n,G=None:BI and ((G or g).wait_for_timeout(300),(G or g).screenshot(path=f'/tmp/neu/{n}.png'))
     # Einführung und Modus
-    g.fill('#nT','Rundblick');g.click('[data-act=nLos]');g.wait_for_selector('#tourText');bild('tour1');n=0
+    g.click('[data-act="startV:neu"]');g.fill('#nT','Rundblick');[g.click('[data-act="nFrage:1"]') for _ in range(4) if g.locator('[data-act="nFrage:1"]').count()];g.click('[data-act=nLos]');g.wait_for_selector('#tourText');bild('tour1');n=0
     while g.is_visible('#tour'):
         g.click('#tourText .pri');n+=1;g.wait_for_timeout(80)
         if n==5:bild('tour5')
@@ -76,9 +76,9 @@ with sync_playwright() as p:
     d=g.evaluate("s=>{const z=JSON.parse(s).z,a=sauberZeitung(klon(z)),o=[];const v=(x,y,p)=>{if(x&&y&&typeof x==='object'&&typeof y==='object'){for(const k of new Set([...Object.keys(x),...Object.keys(y)]))if(!['bildUpd','upd'].includes(k))v(x[k],y[k],p+'.'+k)}else if((x??'')!==(y??''))o.push([p,x,y])};for(const k of ['beitraege','seiten','namen','rollen','rubriken','titel','jahr'])v(z[k],a[k],k);return o.slice(0,9)}",open('/tmp/neu/g1.alzeitung').read());ok(not d,f'Speichern und Öffnen verlustfrei {d}')
     g.context.close()
     # Rollen und Lehrperson mit mehreren Geräten
-    H=neu('Host',FAKE+';'+PRO);H.fill('#nT','Gruppe Blau');H.click('[data-act="nGruppe:1"]');H.click('[data-act=nLos]');H.wait_for_selector('.code');code=H.inner_text('.code').strip();K=[]
+    H=neu('Host',FAKE+';'+PRO);H.click('[data-act="startV:neu"]');H.fill('#nT','Gruppe Blau');[H.click('[data-act="nFrage:1"]') for _ in range(3)];H.click('[data-act="nGruppe:1"]');[H.click('[data-act="nFrage:1"]') for _ in range(4) if H.locator('[data-act="nFrage:1"]').count()];H.click('[data-act=nLos]');H.wait_for_selector('.code');code=H.inner_text('.code').strip();K=[]
     for n in ['Mia','Luan','Selin']:
-        x=neu(n,FAKE+';'+PRO);x.fill('#mC',code);x.fill('#mN',n);x.click('[data-act=mitmachen]');K.append(x)
+        x=neu(n,FAKE+';'+PRO);x.click('[data-act="startV:mit"]');x.fill('#mC',code);x.fill('#mN',n);x.click('[data-act=mitmachen]');K.append(x)
     M,L,S=K;LP=neu('LP',FAKE+';'+PRO);LP.click('[data-act=lehrperson]');LP.wait_for_selector('#panel .code');lc=LP.inner_text('#panel .code').strip();A=[H,M,L,S,LP];pumpe(A,2.5)
     H.evaluate("allesNeu()");[H.select_option(f'[data-rolle="{i}"]',r) for i,r in enumerate(['layout','korrektur','bild'])];H.fill('#lpC',lc);H.click('[data-act=lpVerbinde]');H.click('.step >> nth=1');H.click('[data-act=starterMix]');H.locator('.bk').first.click();H.fill('#bW','Mia');H.evaluate("verteilen();allesSetzen();getan();allesNeu()");pumpe(A,4)
     ok('Layout' in M.inner_text('#mitte'),'Mia sieht ihre Rolle');ok(M.evaluate("darfSeite(Z.seiten[1])") and not L.evaluate("darfSeite(Z.seiten[1])"),'nur Layout darf gestalten')

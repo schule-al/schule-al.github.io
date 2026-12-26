@@ -10,7 +10,7 @@ ok(not re.search('[\U0001F000-\U0001FAFF\u2600-\u27BF]',app),'keine Emojis');ok(
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);c=b.new_context(viewport={'width':1536,'height':760},accept_downloads=True);c.add_init_script("localStorage.getItem('alzeitung.tour')||(localStorage.setItem('alzeitung.tour','true'),localStorage.setItem('alzeitung.modus','\"profi\"'))");c.add_init_script('delete window.showSaveFilePicker;window.showSaveFilePicker=undefined');g=c.new_page()
     g.on('pageerror',lambda e:fehler.append('JS: '+str(e)+(e.stack or '')[:300]));bild=lambda n:BI and (g.wait_for_timeout(250),g.screenshot(path=f'/tmp/smoke/{n}.png'))
-    g.goto(D);g.wait_for_selector('#nT');g.fill('#nT','Flurfunk');g.click('[data-act="nStil:modern"]');g.click('[data-act=nLos]');g.wait_for_selector('#kopfv .zs');ok(g.input_value('#pT')=='Flurfunk','Titel übernommen')
+    g.goto(D);g.wait_for_selector('.drei');g.click('[data-act="startV:neu"]');g.fill('#nT','Flurfunk');g.keyboard.press('Enter');g.click('[data-act="nStil:modern"]');[g.click('[data-act="nFrage:1"]') for _ in range(4) if g.locator('[data-act="nFrage:1"]').count()];g.click('[data-act=nLos]');g.wait_for_selector('#kopfv .zs');ok(g.input_value('#pT')=='Flurfunk','Titel übernommen')
     g.fill('#pM','Die Zeitung der 6a');g.fill('#pD','2027-04-02');g.click('[data-act="rubrikNeu:Tiere"]');ok(g.locator('.rubz').count()==5,'Rubrik dazu');bild('1-planen')
     g.click('[data-act="schritt:inhalte"] >> nth=0');g.click('[data-act=starterMix]');ok(g.locator('.bk').count()==10,'Startmischung 10 Karten')
     g.locator('.bk').first.click();g.fill('#bT','Neue Bäume auf dem Pausenplatz');g.fill('#bW','Mia und Luan');ok(g.locator('.bk',has_text='Neue Bäume').count()==1,'Karte zeigt Titel')
@@ -42,7 +42,7 @@ with sync_playwright() as p:
         g.evaluate(f"ansicht.druck='{art}';druckBauen()");g.wait_for_timeout(500);g.pdf(path=f'/tmp/smoke/{art}.pdf',prefer_css_page_size=True,print_background=True);o=run(['pdfinfo',f'/tmp/smoke/{art}.pdf'],capture_output=True,text=True).stdout;n=int(re.search(r'Pages:\s+(\d+)',o)[1]);s=[round(float(x)*25.4/72) for x in re.search(r'Page size:\s+([\d.]+) x ([\d.]+)',o).groups()];ok(n==(2 if art=='falt' else 4) and tuple(s)==mm,f'PDF {art}: {n} Seiten {s} mm')
     with g.expect_download() as dl:g.click('header [data-act=speichern]')
     dl.value.save_as('/tmp/smoke/x.alzeitung');ok(dl.value.suggested_filename.startswith('Flurfunk_'),'Datei '+dl.value.suggested_filename)
-    g.click('header [data-act=start] >> nth=0');g.wait_for_selector('.zl');bild('0-start');ok(g.locator('.zl').count()==1,'Zeitung in der Liste')
+    g.click('header [data-act=start] >> nth=0');g.click('[data-act="startV:weiter"]');g.wait_for_selector('.zl');bild('0-start');ok(g.locator('.zl').count()==1,'Zeitung in der Liste')
     with g.expect_file_chooser() as fc:g.click('[data-act=dateiAuf]')
     fc.value.set_files('/tmp/smoke/x.alzeitung');g.wait_for_selector('.brett');ok(g.evaluate("Z.titel+Object.keys(BILDER).length")=='Flurfunk1','Datei geöffnet, mit Bild')
     g.click('.step >> nth=0');g.click('[data-act=naechste]');g.wait_for_timeout(500);ok(g.evaluate("[Z.ausgabe,Z.beitraege.length,Z.rubriken.length].join()")=='2,0,5','Nächste Ausgabe')

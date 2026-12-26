@@ -18,11 +18,11 @@ with sync_playwright() as p:
         c=b.new_context(viewport={'width':1536,'height':816});g=c.new_page();g.on('pageerror',lambda e:fehler.append(n+' JS: '+str(e)+(e.stack or '')[:300]))
         if alt:
             g.goto(U+'leer');g.evaluate("""()=>new Promise(ok=>{const r=indexedDB.open('al-zeitung',1);r.onupgradeneeded=()=>r.result.createObjectStore('z',{keyPath:'id'});r.onsuccess=()=>{const t=r.result.transaction('z','readwrite');t.objectStore('z').put({id:'alte1',upd:5,bilder:{},z:{id:'alte1',titel:'Alte Zeitung',ausgabe:1,format:'falt',beitraege:[]}});t.oncomplete=()=>{r.result.close();ok()}}})""")
-        g.set_default_timeout(8000);c.add_init_script(FAKE+';'+WAHL);c.add_init_script("localStorage.getItem('alzeitung.tour')||(localStorage.setItem('alzeitung.tour','true'),localStorage.setItem('alzeitung.modus','\"profi\"'))");g.goto(U+'AL-Zeitung.html');g.wait_for_selector('#nT');return g
-    H=neu('Host',True);ok(H.locator('.zl',has_text='Alte Zeitung').count()==1,'Zeitungen aus Alpha 0.1 bleiben erhalten')
-    H.fill('#nT','Tintenpost');H.click('[data-act="nGruppe:1"]');H.click('[data-act=nLos]');H.wait_for_selector('.code');code=H.inner_text('.code').strip();K=[]
+        g.set_default_timeout(8000);c.add_init_script(FAKE+';'+WAHL);c.add_init_script("localStorage.getItem('alzeitung.tour')||(localStorage.setItem('alzeitung.tour','true'),localStorage.setItem('alzeitung.modus','\"profi\"'))");g.goto(U+'AL-Zeitung.html');g.wait_for_selector('.drei');return g
+    H=neu('Host',True);H.click('[data-act="startV:weiter"]');ok(H.locator('.zl',has_text='Alte Zeitung').count()==1,'Zeitungen aus Alpha 0.1 bleiben erhalten')
+    H.evaluate("startZeig('neu')");H.fill('#nT','Tintenpost');[H.click('[data-act="nFrage:1"]') for _ in range(3)];H.click('[data-act="nGruppe:1"]');[H.click('[data-act="nFrage:1"]') for _ in range(4) if H.locator('[data-act="nFrage:1"]').count()];H.click('[data-act=nLos]');H.wait_for_selector('.code');code=H.inner_text('.code').strip();K=[]
     def bei(n):
-        g=neu(n);g.fill('#mC',code);g.fill('#mN',n);g.click('[data-act=mitmachen]');K.append(g);return g
+        g=neu(n);g.click('[data-act="startV:mit"]');g.fill('#mC',code);g.fill('#mN',n);g.click('[data-act=mitmachen]');K.append(g);return g
     M=bei('Mia');L=bei('Luan');A=[H,M,L];pumpe(A,2)
     H.click('.step >> nth=1');H.click('[data-act=starterMix]')
     for i,n in enumerate(['Mia','Luan']):H.locator('.bk').nth(i).click();H.fill('#bW',n)
@@ -44,8 +44,8 @@ with sync_playwright() as p:
     if BI:L.screenshot(path='/tmp/sich-kind.png')
     L.click('#mahnung [data-act=speichern]');pumpe(A,1);ok(not L.is_visible('#mahnung') and H.evaluate("NETZ.conns.some(c=>c.name==='Luan'&&c.gespeichert)"),'Redaktion sieht: Luan hat gespeichert');H.keyboard.press('Escape')
     # Datei bleibt nach Neuladen verbunden
-    H.reload();[wo.pop(k) for k in list(wo) if wo[k] is H];H.wait_for_selector('.zl');H.locator('.zl',has_text='Tintenpost').locator('.zo').click();H.wait_for_selector('.brett');H.wait_for_timeout(300);ok(H.evaluate("DATEI.name")=='Tintenpost_Redaktion.alzeitung','Datei nach dem Neuladen noch gewählt')
-    H.click('#kTitel');H.wait_for_timeout(1700);H.fill('#kTitel','Tintenpost Extra');H.click('header [data-act=start] >> nth=0');ok(H.locator('.mcard',has_text='Zuerst als Datei').count()==1,'Nachfrage beim Schliessen');H.click('.mcard [data-x="1"]');H.wait_for_selector('#nT');
+    H.reload();[wo.pop(k) for k in list(wo) if wo[k] is H];H.click('[data-act="startV:weiter"]');H.wait_for_selector('.zl');H.locator('.zl',has_text='Tintenpost').locator('.zo').click();H.wait_for_selector('.brett');H.wait_for_timeout(300);ok(H.evaluate("DATEI.name")=='Tintenpost_Redaktion.alzeitung','Datei nach dem Neuladen noch gewählt')
+    H.click('#kTitel');H.wait_for_timeout(1700);H.fill('#kTitel','Tintenpost Extra');H.click('header [data-act=start] >> nth=0');ok(H.locator('.mcard',has_text='Zuerst als Datei').count()==1,'Nachfrage beim Schliessen');H.click('.mcard [data-x="1"]');H.wait_for_selector('.drei');
     # Redaktion fällt aus, Mia übernimmt
     H.context.close();[wo.pop(k) for k in list(wo) if wo[k] is H];A=[M,L]
     for g in A:g.evaluate("NETZ.conns[0]?.conn.emit('close')")

@@ -27,11 +27,11 @@ def pumpe(seiten,sek=1.5):
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     def neu(n):
-        c=b.new_context(viewport={'width':1536,'height':816});c.add_init_script(FAKE);c.add_init_script("localStorage.getItem('alzeitung.tour')||(localStorage.setItem('alzeitung.tour','true'),localStorage.setItem('alzeitung.modus','\"profi\"'))");g=c.new_page();g.on('pageerror',lambda e:fehler.append(n+' JS: '+str(e)+(e.stack or '')[:300]));g.goto(D);g.wait_for_selector('#nT');return g
-    H=neu('Host');H.fill('#nT','Tintenpost');H.click('[data-act="nGruppe:1"]');H.click('[data-act=nLos]');H.wait_for_selector('.code');code=H.inner_text('.code').strip();ok(len(code)==5,'Code '+code)
+        c=b.new_context(viewport={'width':1536,'height':816});c.add_init_script(FAKE);c.add_init_script("localStorage.getItem('alzeitung.tour')||(localStorage.setItem('alzeitung.tour','true'),localStorage.setItem('alzeitung.modus','\"profi\"'))");g=c.new_page();g.on('pageerror',lambda e:fehler.append(n+' JS: '+str(e)+(e.stack or '')[:300]));g.goto(D);g.wait_for_selector('.drei');return g
+    H=neu('Host');H.click('[data-act="startV:neu"]');H.fill('#nT','Tintenpost');[H.click('[data-act="nFrage:1"]') for _ in range(3)];H.click('[data-act="nGruppe:1"]');[H.click('[data-act="nFrage:1"]') for _ in range(4) if H.locator('[data-act="nFrage:1"]').count()];H.click('[data-act=nLos]');H.wait_for_selector('.code');code=H.inner_text('.code').strip();ok(len(code)==5,'Code '+code)
     namen=['Mia','Luan','Selin','Jonas','Dion'];K=[]
     def bei(n):
-        g=neu(n);g.fill('#mC',code);g.fill('#mN',n);g.click('[data-act=mitmachen]');return g
+        g=neu(n);g.click('[data-act="startV:mit"]');g.fill('#mC',code);g.fill('#mN',n);g.click('[data-act=mitmachen]');return g
     for n in namen:K.append(bei(n))
     A=[H]+K;pumpe(A,3);ok(H.evaluate("NETZ.conns.filter(c=>c.name).length")==5,'fünf Kinder verbunden');ok(all(g.evaluate("Z.titel")=='Tintenpost' for g in K),'Titel überall')
     H.click('.step >> nth=1');H.click('[data-act=starterMix]')
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     # doppelter Name
     X=bei('Mia');A.append(X);pumpe(A,2);ok(X.locator('.mcard',has_text='schon vergeben').count()==1,'doppelter Name abgelehnt')
     # Host neu laden, Kind schreibt offline weiter
-    H.evaluate("sichern()");H.wait_for_timeout(300);H.reload();H.wait_for_selector('.zl');[wo.pop(k) for k in list(wo) if wo[k] is H];
+    H.evaluate("sichern()");H.wait_for_timeout(300);H.reload();H.click('[data-act="startV:weiter"]');H.wait_for_selector('.zl');[wo.pop(k) for k in list(wo) if wo[k] is H];
     for g in K:g.evaluate("NETZ.conns[0]?.conn.emit('close')")
     K[3].click('.step >> nth=2');K[3].fill('.gt','Offline geschrieben');H.click('.zl .zo');pumpe(A,11);ok(H.evaluate("NETZ.conns.filter(c=>c.name).length")>=5,'nach Neuladen wieder verbunden');ok('Offline geschrieben' in H.evaluate("JSON.stringify(Z.beitraege)"),'offline Geschriebenes nachgeliefert')
     H.screenshot(path='/tmp/netz-host.png');b.close()

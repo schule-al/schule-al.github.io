@@ -1,5 +1,19 @@
 # Änderungen
 
+## Alpha 0.4 – 26.12.2026
+**Einfacher zu bedienen**
+- **Ruhiger Start:** drei grosse Flächen, danach vier kurze Fragen, eine nach der anderen.
+- **Fortschritt** oben in jedem Schritt, mit Haken, wenn etwas erledigt ist. Unten rechts steht immer, was als Nächstes kommt.
+- **Meine Aufgaben:** Wer mit dem Code mitmacht, sieht zuerst die eigenen Beiträge und was noch frei ist.
+- **Ruhig schreiben:** blendet alles aus ausser dem Text. **In Abschnitten:** immer nur ein Teil, mit Tipp und Beispiel.
+- **Länge:** Ein Balken zeigt beim Schreiben, ob der Text in sein Feld auf der Seite passt.
+- **Alle Seiten auf einen Blick** im Schritt «Inhalte», auch auf kleinen Laptops.
+- **Werkzeuge direkt am Artikel:** grösser, kleiner, Spalten, Bild, tauschen, Text.
+- **Vorlagen zuerst ansehen:** Zeigen genügt, auf dem Touchscreen einmal tippen.
+- **Doppelseite und Vollbild** zum Durchblättern.
+- **Kontrolle:** «Zur Stelle» führt direkt zum Problem und erklärt, wie man es löst.
+- **Hilfe** ist jetzt oben und verdeckt nichts mehr. Alle Knöpfe sind gross genug für Finger und Stift.
+
 ## Alpha 0.3 – 26.12.2026
 **Neu**
 - **Rechtschreibung prüfen:** die Prüfung aus dem AL-Writer, zuerst mit einem Tipp, dann mit der Lösung. Läuft ganz auf dem Computer.

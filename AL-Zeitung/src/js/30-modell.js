@@ -77,7 +77,7 @@ const dbTu=(art,f)=>dbS('z',art,f);
 const dbAlle=()=>dbTu('readonly',s=>s.getAll()),dbLies=id=>dbTu('readonly',s=>s.get(id)),dbWeg=id=>dbTu('readwrite',s=>s.delete(id));
 let sT=null;
 function stand(t){const e=$('#stand');if(e)e.textContent=t;}
-function geaendert(){if(!Z||Z.lp)return;lpMelden();Z.upd=Date.now();stand('Änderungen …');clearTimeout(sT);sT=setTimeout(sichern,900);}
+function geaendert(){if(!Z||Z.lp)return;schritteBald();lpMelden();Z.upd=Date.now();stand('Änderungen …');clearTimeout(sT);sT=setTimeout(sichern,900);}
 function bilderBenutzt(){const s=new Set();if(Z.logo)s.add(Z.logo);for(const a of Z.beitraege){if(a.bild)s.add(a.bild.id);if(a.typ==='fehlerbild'&&a.raetsel.b1){s.add(a.raetsel.b1);s.add(a.raetsel.b2);}}for(const p of Z.seiten)for(const b of p.bloecke)if(b.bild)s.add(b.bild.id);return s;}
 async function sichern(){if(!Z)return;if(Z.lp)return true;clearTimeout(sT);const z=Z;try{await dbTu('readwrite',s=>s.put({id:z.id,z:klon(z),bilder:{...BILDER},upd:z.upd}));if(z===Z){stand((DATEI.zeit>=z.upd?'In Datei gespeichert ':'Im Browser gesichert ')+uhr(Date.now()));festhalten('automatisch');}return true;}catch(e){stand('Nicht gesichert');toast('Der Browser konnte nicht sichern. Bitte speichert die Zeitung als Datei.');return false;}}
 async function ausDatei(file){const d=JSON.parse(await file.text());if(d.app!=='al-zeitung')throw new Error('Das ist keine Zeitungs-Datei.');const b={};for(const k in d.bilder||{})if(istId(k)){const x=sauberBild(d.bilder[k]);if(x)b[k]=x;}return{z:sauberZeitung(d.z),bilder:b};}
