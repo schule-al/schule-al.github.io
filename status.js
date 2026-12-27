@@ -16,7 +16,8 @@
     'AnimAL': 'alpha',
     'AL-Raster': 'alpha',
     'Sitzplan-Generator': 'alpha',
-    'AL-Planer': 'alpha'
+    'AL-Planer': 'alpha',
+    'AL-Tafel': 'alpha'
   };
   var STUFEN = {
     alpha: ['Alpha', 'in Entwicklung', 'Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.'],

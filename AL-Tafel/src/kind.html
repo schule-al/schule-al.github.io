@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-Abstimmen</title>
+<style>/*FONTS*/</style>
+<style>
+@font-face{font-family:Ziffern;src:local("Segoe UI Bold"),local("Arial Bold"),local("Liberation Sans Bold"),local("Roboto Bold");unicode-range:U+30-39}
+:root{--paper:#F3F4F7;--sheet:#FFF;--ink:#1A1F36;--soft:#4A5170;--line:#C9CEDC;--pass:#1F3FA8;--red:#B93A33;--green:#2E7D50}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 20px/1.4 "Atkinson Hyperlegible Next",system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--sheet);border-bottom:1px solid var(--line);font-size:17px}
+header svg{height:34px;width:auto}.sl-a{fill:var(--pass)}.sl-l{stroke:var(--ink)}.sl-f{fill:var(--ink)}.sl-w{stroke:var(--sheet)}
+header b{color:var(--pass);flex:1}#wer{font-weight:700}
+main{flex:1;overflow:auto;display:grid;place-items:center;padding:20px}
+#v{width:min(720px,100%);display:flex;flex-direction:column;gap:18px}
+h1{font-size:34px;line-height:1.2;margin:0;overflow-wrap:anywhere}p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line);background:var(--sheet);border-radius:8px;padding:12px 18px;font-weight:700;min-height:56px}
+button:hover:not(:disabled){border-color:var(--pass)}button:disabled{opacity:.35;cursor:default}
+.main{background:var(--pass);border-color:var(--pass);color:#fff;font-size:24px}
+.lk{border:0;background:none;color:var(--soft);font-weight:400;font-size:17px;text-decoration:underline;align-self:flex-start;padding:6px 0;min-height:0}
+:focus-visible{outline:4px solid #7F9BFF;outline-offset:2px}
+input{font:700 44px/1 Ziffern,"Atkinson Hyperlegible Next",sans-serif;text-align:center;letter-spacing:.14em;text-transform:uppercase;width:100%;padding:16px;border:2px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.err{color:var(--red);font-weight:700}
+.nr{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}.nr button{padding:0;height:66px;font:700 28px Ziffern,sans-serif}
+.a{display:flex;align-items:center;gap:16px;text-align:left;font-size:24px;width:100%;border-left:12px solid var(--c);line-height:1.2;overflow-wrap:anywhere}.a>span{flex:1}
+.a[aria-checked=true]{background:var(--pass);color:#fff;border-color:var(--pass);border-left-color:var(--c)}
+.a svg,.ok svg{width:38px;height:38px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ok{text-align:center;align-items:center}.ok svg{width:110px;height:110px;color:var(--green);stroke-width:2.4}
+#net{font-size:16px;text-align:center;padding:8px;background:#FCE9C9;color:#5B3A00;font-weight:600}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><!--LOGO--><b>AL-Abstimmen</b><span id="wer"></span></header>
+<div id="net" role="status" hidden></div>
+<main><div id="v" aria-live="polite"></div></main>
+<script>/*NETZ*/</script>
+<script>
+'use strict';
+const IC=/*ICONS*/;
+const v=document.getElementById('v'),$=s=>v.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const L={get:k=>{try{return localStorage.getItem('al-abst-'+k)||''}catch{return''}},set:(k,x)=>{try{localStorage.setItem('al-abst-'+k,x)}catch{}}};
+/* Kennung dieses Geräts: gleich in allen Fenstern dieses Browsers */
+let dev=L.get('dev');if(!/^[a-z0-9]{24}$/.test(dev)){dev=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>(b%36).toString(36)).join('');L.set('dev',dev)}const me=kurz(dev);
+let code='',S=null,lastS=0,t0=0,want=null,wahl=-1,sent=null,msg='',shown='',tries=0;
+const nr=()=>S?+Object.keys(S.seat||{}).find(k=>S.seat[k]===me)||0:0;
+const icon=n=>IC[n]?`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`:'';
+function join(c){code=putzCode(c);if(code.length!==6){msg='Der Code hat 6 Zeichen.';return draw(1)}msg='';S=null;want=null;sent=null;t0=Date.now();L.set('code',code);NETZ.open(code,'k',got,draw).catch(()=>{msg='Dieser Browser kann sich nicht verbinden. Nimm Chrome oder Edge.';code='';draw(1)});draw(1)}
+function got(m){if(m.t==='no'&&m.h===me&&want){msg={code:'Dieser persönliche Code stimmt nicht.',off:'Diese Nummer ist heute gesperrt. Melde dich bei der Lehrperson.',weg:S?.mode==='code'?'Mit diesem Code ist schon ein anderes Gerät angemeldet. Melde dich bei der Lehrperson.':'Diese Nummer ist schon besetzt. Ist es deine? Dann melde dich bei der Lehrperson.'}[m.g]||'Das hat nicht geklappt.';want=null;return draw(1)}
+  if(m.t!=='state')return;S=m;lastS=Date.now();const n=nr();if(n){want=null;msg=''}if(sent&&(sent.p!==S.poll?.id||S.done.includes(n)))sent=null;draw()}
+function screen(){if(!code)return'code';if(!S)return'such';if(!nr())return S.mode==='code'?'pers':'nr';if(!S.poll)return'wart';if(S.done.includes(nr()))return'ok';if(S.poll.zu)return'zu';return'frage'}
+function draw(f){const sc=screen(),n=nr(),k=JSON.stringify([sc,msg,want,sent,sc==='nr'?[S.max,S.off,Object.keys(S.seat)]:0,sc==='frage'?S.poll:0]);
+  document.getElementById('wer').textContent=n?'Nummer '+n:'';const net=document.getElementById('net'),weg=code&&(S?Date.now()-lastS>12000:Date.now()-t0>12000);net.hidden=!weg;if(weg)net.textContent=!NETZ.up()?'Keine Verbindung zum Internet. Ich versuche es weiter.':S?'Die Tafel antwortet gerade nicht. Ich versuche es weiter.':'Ich finde die Tafel nicht. Stimmt der Code?';
+  if(k===shown&&f!==1)return;const neu=!shown.startsWith('["'+sc);shown=k;const E=msg?`<p class="err" role="alert">${esc(msg)}</p>`:'',weiter='<button class="lk" data-x="weg">Anderen Code eingeben</button>';
+  if(sc==='code'){v.innerHTML=`<h1>Gib den Code von der Tafel ein</h1><form style="display:contents"><input maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code" value="${esc(L.get('code'))}">${E}<button class="main">Weiter</button></form>`;$('form').onsubmit=e=>{e.preventDefault();join($('input').value)};$('input').focus();$('input').select()}
+  if(sc==='such')v.innerHTML=`<h1>Verbinde mit ${esc(code)} …</h1>${weiter}`;
+  if(sc==='nr')v.innerHTML=`<h1>Welche Nummer hast du?</h1>${E}<div class="nr">${Array.from({length:Math.min(60,+S.max||0)},(_,i)=>`<button data-n="${i+1}" ${S.seat[i+1]||S.off.includes(i+1)||want?'disabled':''}>${i+1}</button>`).join('')}</div>${want?'<p>Einen Moment …</p>':'<p>Nimm nur deine eigene Nummer. Sie gilt danach für dieses Gerät.</p>'}${weiter}`;
+  if(sc==='pers'){if(neu||f===1||!want){v.innerHTML=`<h1>Gib deinen persönlichen Code ein</h1><form style="display:contents"><input maxlength="6" autocomplete="off" spellcheck="false" aria-label="Persönlicher Code">${E}<button class="main" ${want?'disabled':''}>${want?'Einen Moment …':'Weiter'}</button></form>${weiter}`;$('form').onsubmit=e=>{e.preventDefault();const c=putzCode($('input').value);if(c.length!==4){msg='Der persönliche Code hat 4 Zeichen.';return draw(1)}msg='';want={k:c};send();draw(1)};$('input').focus()}else $('.main').disabled=true}
+  if(sc==='wart')v.innerHTML='<h1>Du bist dabei</h1><p>Warte, bis die Abstimmung beginnt.</p>';
+  if(sc==='zu')v.innerHTML='<h1>Die Abstimmung ist geschlossen</h1><p>Warte auf die nächste.</p>';
+  if(sc==='ok'){v.innerHTML=`<div class="ok" style="display:flex;flex-direction:column;gap:14px">${icon('check')}<h1>Deine Stimme ist gezählt</h1><p>Schau nach vorne auf die Tafel.</p></div>`;wahl=-1}
+  if(sc==='frage'){if(pid!==S.poll.id){pid=S.poll.id;wahl=-1}v.innerHTML=`<h1>${esc(S.poll.q)}</h1><div role="radiogroup" style="display:flex;flex-direction:column;gap:12px">${S.poll.o.map((o,i)=>`<button class="a" role="radio" aria-checked="${wahl===i}" data-i="${i}" style="--c:${/^#[0-9a-f]{6}$/i.test(o.c)?o.c:'#1F3FA8'}" ${sent?'disabled':''}>${icon(o.i)||`<b>${esc(o.b)}</b>`}<span>${esc(o.n)}</span></button>`).join('')}</div><button class="main" data-x="ab" ${wahl<0||sent?'disabled':''}>${sent?'Wird gezählt …':'Abstimmen'}</button>`}}
+let pid='',lastSend=0;
+function send(){lastSend=Date.now();if(sent)NETZ.send({t:'vote',d:dev,p:sent.p,i:sent.i});else if(want)NETZ.send({t:'join',d:dev,...want})}
+v.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.n){want={n:+b.dataset.n};msg='';send();draw()}if(b.dataset.i){wahl=+b.dataset.i;draw(1);v.querySelector(`[data-i="${wahl}"]`)?.focus()}if(b.dataset.x==='ab'&&wahl>=0){sent={p:S.poll.id,i:wahl};send();draw()}if(b.dataset.x==='weg'){NETZ.close();code='';S=null;want=sent=null;msg='';draw(1)}};
+setInterval(()=>{if((want||sent)&&Date.now()-lastSend>1800+Math.random()*900)send();draw()},700);
+const h=putzCode(decodeURIComponent(location.hash.slice(1)));h.length===6?join(h):draw(1);addEventListener('hashchange',()=>{const h=putzCode(location.hash.slice(1));if(h.length===6)join(h)});
+</script>
+</body></html>

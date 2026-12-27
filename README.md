@@ -18,6 +18,7 @@
 | Für Lehrpersonen | AL-Raster | https://schule-al.github.io/AL-Raster/ |
 | Für Lehrpersonen | Sitzplan-Generator | https://schule-al.github.io/Sitzplan-Generator/ |
 | Für Lehrpersonen | AL-Planer | https://schule-al.github.io/AL-Planer/ |
+| Für Lehrpersonen | AL-Tafel (mit AL-Abstimmen für die Kinder) | https://schule-al.github.io/AL-Tafel/ |
 
 - `index.html`: die Seite. Die Versionsnummern liest sie selbst aus dem Changelog jeder App, sie muss bei neuen Versionen nicht angepasst werden. Auch «Neu und aktualisiert» kommt aus dem Changelog (Datum in der Zeile `## Alpha 0.x – TT.MM.JJJJ`). Suche und Klassenfilter lesen die Karten, der Filter die Angabe in `class="who"`.
 - `status.js`: der Stand jeder App (Alpha, Beta, Veröffentlicht). **Nur hier ändern**, Übersichtsseite und Infoseiten lesen ihn von dort. Auch der Stempel auf den Bildern der Übersicht (Alpha, Beta) kommt von dort.
@@ -32,6 +33,7 @@
 - `AL-Raster/`: die App für Kompetenzraster und Lernziele (Lehrpersonen). Sie liegt ebenfalls direkt in diesem Repository.
 - `Sitzplan-Generator/`: Sitzpläne für Lehrpersonen. Liegt direkt in diesem Repository; `python3 build.py` baut aus `src/` die fertige Datei.
 - `AL-Planer/`: der Unterrichtsplaner AL-Planer für Lehrperson, Kinder und Beamer. Er liegt ebenfalls direkt in diesem Repository.
+- `AL-Tafel/`: die Wandtafel AL-Tafel für Lehrpersonen und die Abstimm-App AL-Abstimmen für die Kinder. Beide zählen als eine App und liegen direkt in diesem Repository; `python3 build.py` baut beide aus `src/`.
 - Neue App dazu: siehe [CLAUDE.md](CLAUDE.md).
 
 ## Was der Stand bedeutet

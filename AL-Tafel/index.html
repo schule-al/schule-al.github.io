@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-Tafel – Die Wandtafel für den Beamer</title>
+<meta name="description" content="Ablauf, Timer, Ampel, Gruppen und Ämtli auf einer Tafel am Beamer. Die Kinder stimmen am eigenen Gerät ab. Läuft im Browser, ohne Installation. Entwickelt am Schulhaus Altstetterstrasse, Zürich.">
+<meta property="og:title" content="AL-Tafel">
+<meta property="og:description" content="Ablauf, Timer, Ampel, Gruppen und Ämtli auf einer Tafel am Beamer. Mit Abstimmung für die Kinder.">
+<meta property="og:image" content="https://schule-al.github.io/AL-Tafel/docs/bilder/titelbild.jpg">
+<link rel="icon" href="docs/bilder/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--ink:#231c33;--soft:#6b6380;--line:#ece3d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Fredoka","Trebuchet MS",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.hero img{width:130px;height:130px}
+h1{font-size:clamp(38px,6vw,58px);font-weight:600;margin:0;line-height:1.05}
+.lead{font-size:20px;color:var(--soft);margin:6px 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;border-radius:14px;padding:12px 22px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+a.btn.pri{background:#ffd23f;border-color:#ffd23f}
+.ver{font-size:14px;color:var(--soft);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 26px}
+.steps div{border-radius:16px;padding:14px 16px;font-weight:500}
+.steps span{display:block;font-size:14px;font-weight:400;opacity:.85}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 6px 20px rgba(35,28,51,.06)}
+figure img{width:100%;border-radius:10px;display:block}
+figcaption{font-size:15px;color:var(--soft);padding:8px 4px 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-top:22px}
+.card h2{font-size:21px;font-weight:600;margin:0 0 6px}
+.card ul,.card ol{margin:6px 0;padding-left:22px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:40px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+.vier{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vier>div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px 16px}.vier b{display:block;font-weight:600;margin-bottom:8px}.vier a.btn{padding:10px 18px}
+@media(max-width:760px){.vier{grid-template-columns:1fr}}
+</style>
+<script src="https://schule-al.github.io/status.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="docs/bilder/logo.svg" alt="AL-Tafel-Logo">
+    <div>
+      <h1>AL-Tafel</h1>
+      <p class="lead">Sie stellen sich eine Tafel für den Beamer zusammen: Tagesablauf, Timer, Ampel, Gruppen, Ämtli und mehr. Die Kinder können am eigenen Gerät abstimmen.</p>
+      <div class="al-status-box" data-app="AL-Tafel"><span class="al-status">Alpha · in Entwicklung</span><span>Wir sind noch dran. Die App wurde noch nicht mit Kindern getestet, Fehler sind möglich.</span></div>
+      <div class="vier">
+        <div><b>Für Lehrpersonen: die Tafel</b><div class="btns"><a class="btn pri" href="dist/AL-Tafel.html">Öffnen</a><a class="btn" href="dist/AL-Tafel.html" download>Herunterladen</a></div></div>
+        <div><b>Für Schülerinnen und Schüler: Abstimmen</b><div class="btns"><a class="btn pri" href="dist/AL-Abstimmen.html">Öffnen</a><a class="btn" href="dist/AL-Abstimmen.html" download>Herunterladen</a></div></div>
+      </div>
+      <div class="ver" id="ver">Version wird geladen …</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div style="background:#e3edff">1 · Vorlage wählen<span>zum Beispiel Morgen, Arbeitsphase oder Klassenrat</span></div>
+    <div style="background:#efe7ff">2 · Anpassen<span>Bausteine anklicken, verschieben, vergrössern</span></div>
+    <div style="background:#dcf5ea">3 · Zeigen<span>im Vollbild oder in einem eigenen Fenster am Beamer</span></div>
+    <div style="background:#fff1d6">4 · Abstimmen<span>die Kinder geben den Code ein und wählen</span></div>
+  </div>
+  <div class="shots">
+    <figure><img src="docs/bilder/arbeit.jpg" alt="Tafel für die Arbeitsphase"><figcaption>Arbeitsphase: Restzeit, Regeln und eine Ampel für die Lautstärke</figcaption></figure>
+    <figure><img src="docs/bilder/morgen.jpg" alt="Tafel für den Morgen"><figcaption>Der Morgen: Ablauf mit Zeiten, der laufende Punkt ist markiert</figcaption></figure>
+    <figure><img src="docs/bilder/gruppen.jpg" alt="Gruppen auslosen"><figcaption>Gruppen auslosen und ein Kind zufällig auswählen</figcaption></figure>
+    <figure><img src="docs/bilder/aemtli.jpg" alt="Ämtli auf der Tafel"><figcaption>Ämtli: Wer am wenigsten dran war, kommt zuerst</figcaption></figure>
+    <figure><img src="docs/bilder/abstimmen.jpg" alt="Abstimmung auf der Tafel"><figcaption>Abstimmen: Das Ergebnis bleibt verdeckt, bis Sie es zeigen</figcaption></figure>
+    <figure><img src="docs/bilder/kind.jpg" alt="Ansicht der Kinder"><figcaption>So sehen es die Kinder: antippen und abstimmen</figcaption></figure>
+  </div>
+  <div class="card">
+    <h2>Das kann die AL-Tafel</h2>
+    <ul>
+      <li><b>Zeit:</b> Tagesablauf, Timer, Stoppuhr, Uhr mit Wecker, Kalender und Countdown, mit Gong oder Schulglocke.</li>
+      <li><b>Gruppen und Zufall:</b> Gruppen mit Regeln (nie oder immer zusammen), Namen auslosen, Glücksrad, Würfel, Punktetafel.</li>
+      <li><b>Arbeitsklima:</b> Die Ampel schalten Sie von Hand, oder sie misst die Lautstärke. Ab wann Gelb und Rot kommen, stellen Sie ein.</li>
+      <li><b>Inhalte:</b> Text, Bilder, PDF zum Beschriften, Zeichnen, Video, Dokumentenkamera, QR-Codes, Links.</li>
+      <li><b>Ämtli:</b> direkt auf der Tafel, auch aus dem <a href="../Sitzplan-Generator/">Sitzplan-Generator</a> übernommen.</li>
+      <li><b>Abstimmen:</b> Jedes Kind stimmt am eigenen Gerät einmal ab.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Gut zu wissen</h2>
+    <ul>
+      <li>Am besten mit <b>Chrome oder Edge</b>. Keine Installation, kein Konto. Die Tafel läuft auch ohne Internet, nur Abstimmen, Webseiten und Online-Videos brauchen es.</li>
+      <li><b>Abstimmen zuerst mit zwei Geräten im Schulnetz ausprobieren.</b> Manche Schulnetze sperren die Verbindung.</li>
+      <li><b>Nur einmal abstimmen:</b> Die Kinder melden sich mit ihrer Nummer an. Sperren Sie die Nummern der Kinder, die fehlen. Sicherer sind persönliche Codes, die Karten dazu lassen sich ausdrucken.</li>
+      <li><b>Daten der Kinder:</b> Beim Abstimmen gehen nur Nummern und Stimmen verschlüsselt über fremde Server im Internet, keine Namen. Gespeichert wird, wer abgestimmt hat, aber nicht was.</li>
+      <li><b>Namenslisten</b> liegen ohne Passwort in Ihrem Browser. Verwenden Sie nur Vornamen und nur Ihr eigenes Benutzerkonto.</li>
+      <li><b>Speichern:</b> Die Tafeln bleiben in diesem Browser. Für einen anderen Computer sichern Sie die Mappe als Datei.</li>
+      <li>Das Mikrofon misst nur die Lautstärke, es wird nichts aufgenommen.</li>
+      <li>Die Namen auf den Bildern sind erfunden.</li>
+      <li>Frei nutzbar für Schulen (CC BY-NC 4.0). <a href="LIZENZEN.md">Fremde Teile</a></li>
+    </ul>
+  </div>
+  <footer>Entwickelt am Schulhaus Altstetterstrasse, Zürich · <a href="../">Alle Apps</a></footer>
+</main>
+<script>
+fetch('CHANGELOG.md').then(r=>r.text()).then(t=>{const m=t.match(/^## (Alpha [\d.]+|Beta [\d.]+|[\d.]+)/m);document.getElementById('ver').textContent=m?m[1].replace(/^(Alpha|Beta)\s+/,'Version '):'';}).catch(()=>{document.getElementById('ver').textContent='';});
+</script>
+</body>
+</html>
