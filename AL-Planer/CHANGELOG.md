@@ -1,5 +1,11 @@
 # Änderungen
 
+## Alpha 0.2 – 27.12.2026
+**Neu**
+- **Zwei Apps statt einer:** AL-Planer für Lehrpersonen und eine kleine App für die Kinder. Die Kinder sehen nur, was sie brauchen: Code eingeben, Aufträge einteilen, Timer, Rückmeldung.
+- Kurze Adresse für die Kinder: schule-al.github.io/AL-Planer/kinder. Sie steht auch am Beamer und im Reiter «Unterricht».
+- Die App für Lehrpersonen startet direkt mit dem Planen und braucht das Passwort für Lehrpersonen.
+
 ## Alpha 0.1 – 26.12.2026
 Erste Fassung auf der Schulseite. Mit 25 simulierten Kindern geprüft, noch nicht im Schulnetz und nicht mit Kindern.
 

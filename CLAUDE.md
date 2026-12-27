@@ -25,3 +25,14 @@
 ## Nie hochladen
 - Die Deutschschweizer Basisschrift, weder als Datei noch eingebettet in eine App: Dafür fehlt die Erlaubnis. Öffentliche Fassungen verwenden eine freie Schrift.
 - Namen oder Daten von Kindern, Passwörter, PINs, Schlüssel.
+
+## Ansicht Kind und Lehrperson
+- Oben auf der Übersicht schaltet man zwischen Kind (Standard) und Lehrperson um. `class="nur-lp"` ist nur für Lehrpersonen sichtbar, `class="nur-k"` nur für Kinder. Das gilt für Texte, Knöpfe, Menü-Einträge und ganze Flächen.
+- Eine App, die Kinder brauchen, hat beide Texte. Text für Kinder: eine fette Zeile, dann höchstens zwei kurze Sätze mit «du», nur was man damit machen kann. Knöpfe «Öffnen» und «Herunterladen», kein Link zur Infoseite.
+- Eine App nur für Lehrpersonen: `class="tile nur-lp"` und im Menü `class="nur-lp"`.
+
+## Schloss für Apps für Lehrpersonen
+- Welche Apps gesperrt sind, steht in `werkzeuge/schloss/gesperrt.txt`. In `dist/` liegt nur die gesperrte Fassung. Entscheiden, welche App dazukommt, tut Nic.
+- Neue Version einer gesperrten App: aus der Quelle bauen, testen, dann `python3 werkzeuge/schloss/sperren.py`. Das Passwort braucht es dafür nicht. **Nie die offene Fassung hochladen.**
+- Das Passwort steht nirgends im Repository, auch nicht in Changelog, Tests oder Commit-Texten.
+- Neues Passwort: zuerst alle Apps der Liste frisch bauen (KPAL aus dem privaten Repository), dann `sperren.py --passwort-neu`, dann `sperren.py`.

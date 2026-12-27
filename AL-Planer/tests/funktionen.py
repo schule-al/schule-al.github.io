@@ -2,17 +2,17 @@ import asyncio,time
 import os,tempfile
 from pathlib import Path
 from playwright.async_api import async_playwright
-F=(Path(__file__).resolve().parents[1]/"dist/AL-Planer.html").as_uri();S=tempfile.mkdtemp()+"/"
+_D=Path(__file__).resolve().parents[1]/"dist";F=(_D/"AL-Planer.html").as_uri();FK=(_D/"AL-Planer-Kinder.html").as_uri();S=tempfile.mkdtemp()+"/"
 BR='[{"name":"A","url":"ws://127.0.0.1:9001"}]'
 names="Mia Noah Lea Luca Emma Leon Sofia Elias Lina Matteo Anna Liam Elin Nino Alina Levin Lara Gian Nora Finn Jana Tim Yara Ben Ida".split()
 S=os.environ.get("BILDER",S)
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]);errs=[]
-    async def mk(w,h):
-      c=await b.new_context(viewport={"width":w,"height":h},has_touch=True);await c.add_init_script(f"window.__BROKERS={BR}");g=await c.new_page();g.set_default_timeout(9000);g.on("pageerror",lambda e:errs.append(str(e)[:300]));await g.goto(F);return g
+    async def mk(w,h,f=FK):
+      c=await b.new_context(viewport={"width":w,"height":h},has_touch=True);await c.add_init_script(f"window.__BROKERS={BR}");g=await c.new_page();g.set_default_timeout(9000);g.on("pageerror",lambda e:errs.append(str(e)[:300]));await g.goto(f);return g
     def ok(n,c):print("OK " if c else "FEHLER",n)
-    t=await mk(1920,950);await t.click("#asTeacher")
+    t=await mk(1920,950,f=F)
     # Vorarchiv: gestern
     await t.evaluate("""store.set("alplaner-archiv",{alt:{did:"alt",day:"2026-12-18",e:[{kid:"Mia",un:"1. Einheit",task:"Triops",from:1,to:2,r:1,x:"gut"},{kid:"Mia",un:"2. Einheit",task:"Lesen",from:1,to:2,r:1,x:"x"}],f:[["Mia","Triops"]],o:[{t:"Triops",x:"",c:1},{t:"Lesen",x:"Kapitel 3",c:2},{t:"Mathematik",x:"",c:0}],k:["Mia"]}})""")
     for i,(a,x) in enumerate([("Mathematik","Matheplan Seite 3, Aufgaben 1 bis 6"),("Triops","Beobachten und ins Forscherheft schreiben"),("Podcast","Skript fertig schreiben, dann erste Aufnahme"),("Kopfrechnen","Zwei Durchgänge, danach Merkliste üben"),("Wahleinheit","Zahlencode oder DrAwL")]):
@@ -69,7 +69,7 @@ async def main():
     await t.click("[data-tab=plan]");await t.click("#newDay");await t.click("[data-y]");await t.wait_for_timeout(400);ok("Neuer Tag laedt Vorbereitetes",await t.evaluate("H.tasks[0].title=='Geometrie'&&!H.next&&!H.msg"))
     await t.click("#vLoad");await t.click("[data-v='0']");await t.wait_for_timeout(300);ok("Vorlage geladen",await t.evaluate("H.tasks[0].title=='Mathematik'&&H.tasks[2].max==2"))
     # alter Stand aus Vorversion
-    o=await mk(1300,800);await o.evaluate("""store.set("alplaner-lehr",{v:1,day:today(),did:"d1",code:"BCDFGH",start:"08:20",fbMin:3,m:2,sound:true,ks:false,blocks:[{id:"a",k:"work",min:25,title:"",note:""}],tasks:[{id:"t",title:"X",text:"",links:[],c:0}],run:{i:null,st:"idle",total:0,rem:0,endAt:0},kids:{q:{name:"Mia",rev:5,plan:{a:"t"}}},fb:{},log:{},dirty:false})""");await o.click("#asTeacher");await o.click("[data-tab=live]");await o.wait_for_timeout(700);await o.click("[data-c=start]");await o.click("[data-tab=fb]");await o.wait_for_timeout(600);ok("alter Speicherstand laeuft",True)
+    o=await mk(1300,800,f=F);await o.evaluate("""store.set("alplaner-lehr",{v:1,day:today(),did:"d1",code:"BCDFGH",start:"08:20",fbMin:3,m:2,sound:true,ks:false,blocks:[{id:"a",k:"work",min:25,title:"",note:""}],tasks:[{id:"t",title:"X",text:"",links:[],c:0}],run:{i:null,st:"idle",total:0,rem:0,endAt:0},kids:{q:{name:"Mia",rev:5,plan:{a:"t"}}},fb:{},log:{},dirty:false})""");await o.reload();await o.wait_for_timeout(500);await o.click("[data-tab=live]");await o.wait_for_timeout(700);await o.click("[data-c=start]");await o.click("[data-tab=fb]");await o.wait_for_timeout(600);ok("alter Speicherstand laeuft",True)
     for w,h in((1000,620),(1366,650)):
       await k.set_viewport_size({"width":w,"height":h});await k.wait_for_timeout(300);print("Ueberlauf",w,await k.evaluate("document.documentElement.scrollWidth-innerWidth"))
     print("JS-Fehler:",errs[:5]);await b.close()

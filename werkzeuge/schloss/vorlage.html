@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>__TITEL__</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f4f6fa;color:#14161c;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:440px;background:#fff;border:1px solid #e1e6ef;border-top:6px solid #1f4fa6;border-radius:18px;padding:28px}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}p{margin:0 0 18px;color:#3d4352}label{display:block;font-weight:600}
+input[type=password],input[type=text]{display:block;width:100%;margin-top:6px;padding:11px 14px;font:inherit;border:2px solid #9aa1ae;border-radius:12px}
+.z{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:14px 0;font-size:16px}.z input{width:20px;height:20px;margin:2px 0 0;flex:none}
+button{width:100%;padding:12px;font:inherit;font-weight:600;border:0;border-radius:12px;background:#1f4fa6;color:#fff;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #14161c;outline-offset:2px}#m{color:#a3241c;font-weight:600;margin:12px 0 0;min-height:1.5em}a{color:#1f4fa6}.k{margin:14px 0 0;font-size:16px}
+</style>
+</head>
+<body>
+<main id="b" hidden>
+<h1>__TITEL__</h1>
+<p>Diese App ist für Lehrpersonen. Das Passwort gibt es bei der KITS-Verantwortung des Schulhauses.</p>
+<form id="f">
+<label>Passwort<input id="p" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off"></label>
+<label class="z"><input type="checkbox" id="s"><span>Passwort anzeigen</span></label>
+<label class="z"><input type="checkbox" id="r"><span>Auf diesem Gerät merken. Nur am eigenen Computer ankreuzen, es gilt dann für alle Apps für Lehrpersonen.</span></label>
+<button id="o">App öffnen</button>
+<p id="m" role="alert"></p>
+</form>
+<p class="k"><a href="https://schule-al.github.io/">Alle Apps</a></p>
+</main>
+<script type="application/json" id="d">__DATEN__</script>
+<script>
+(async function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},D=JSON.parse($('d').textContent),S=D.s,N='al-schloss',C=window.crypto&&crypto.subtle;
+function b(x){var s=atob(x),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function t(u){return btoa(String.fromCharCode.apply(null,u))}
+function lies(o){try{var v=JSON.parse(o.getItem(N));return v&&v.salz===S.salz?b(v.k):null}catch(e){return null}}
+function merk(o,k){try{o.setItem(N,JSON.stringify({salz:S.salz,k:t(k)}))}catch(e){}}
+async function kPw(p){var m=await C.importKey('raw',new TextEncoder().encode(p.normalize('NFC').toLowerCase().replace(/[\s_-]+/g,'')),'PBKDF2',false,['deriveBits']);
+ return new Uint8Array(await C.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b(S.salz),iterations:S.runden},m,256))}
+async function auf(roh){
+ var k=await C.importKey('raw',roh,'AES-GCM',false,['decrypt']),priv;
+ try{priv=await C.decrypt({name:'AES-GCM',iv:b(S.iv)},k,b(S.geheim))}catch(e){return null}
+ var ec={name:'ECDH',namedCurve:'P-256'},pk=await C.importKey('pkcs8',priv,ec,false,['deriveBits']),pu=await C.importKey('raw',b(D.pub),ec,false,[]);
+ var z=await C.deriveBits({name:'ECDH',public:pu},pk,256),h=await C.importKey('raw',z,'HKDF',false,['deriveKey']);
+ var a=await C.deriveKey({name:'HKDF',hash:'SHA-256',salt:b(D.pub),info:new TextEncoder().encode('al-schloss-1')},h,{name:'AES-GCM',length:256},false,['decrypt']);
+ var gz=await C.decrypt({name:'AES-GCM',iv:b(D.iv)},a,b(D.app));
+ return await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+function zeig(html){document.open();document.write(html);document.close()}
+if(!C||!window.DecompressionStream){$('b').hidden=false;$('m').textContent='Bitte die App in einem aktuellen Chrome oder Edge öffnen.';$('o').disabled=true;return}
+var kl=null,ks=null;try{ks=lies(sessionStorage);kl=lies(localStorage)}catch(e){}
+var da=ks||kl;if(da){try{var h=await auf(da);if(h)return zeig(h)}catch(e){}}
+$('b').hidden=false;$('p').focus();
+$('s').onchange=function(){$('p').type=this.checked?'text':'password'};
+$('f').onsubmit=async function(e){e.preventDefault();if(!$('p').value.trim()){$('m').textContent='Bitte das Passwort eingeben.';return}
+ $('o').disabled=true;$('m').textContent='';$('o').textContent='Wird geöffnet …';var h=null,k=null;
+ try{k=await kPw($('p').value);h=await auf(k)}catch(x){h=undefined}
+ if(h){try{merk(sessionStorage,k);if($('r').checked)merk(localStorage,k)}catch(x){}return zeig(h)}
+ $('o').disabled=false;$('o').textContent='App öffnen';$('m').textContent=h===null?'Das Passwort stimmt nicht.':'Die Datei ist beschädigt. Bitte neu herunterladen.';$('p').select()};
+})();
+</script>
+</body>
+</html>

@@ -2,18 +2,18 @@ import asyncio,sys,time
 import os,tempfile
 from pathlib import Path
 from playwright.async_api import async_playwright
-F=(Path(__file__).resolve().parents[1]/"dist/AL-Planer.html").as_uri();N=int(sys.argv[1]);S=tempfile.mkdtemp()+"/"
+_D=Path(__file__).resolve().parents[1]/"dist";F=(_D/"AL-Planer.html").as_uri();FK=(_D/"AL-Planer-Kinder.html").as_uri();N=int(sys.argv[1]);S=tempfile.mkdtemp()+"/"
 BR='[{"name":"Tot","url":"ws://127.0.0.1:9000"},{"name":"A","url":"ws://127.0.0.1:9001"}]'
 names="Mia Noah Lea Luca Emma Leon Sofia Elias Lina Matteo Anna Liam Elin Nino Alina Levin Lara Gian Nora Finn Jana Tim Yara Ben Ida".split()
 S=os.environ.get("BILDER",S)
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]);errs=[]
-    async def mk(w,h,touch=False):
+    async def mk(w,h,touch=False,f=FK):
       c=await b.new_context(viewport={"width":w,"height":h},has_touch=touch,accept_downloads=True);await c.add_init_script(f"window.__BROKERS={BR}")
-      g=await c.new_page();g.on("pageerror",lambda e:errs.append(str(e)));await g.goto(F);return g
+      g=await c.new_page();g.on("pageerror",lambda e:errs.append(str(e)));await g.goto(f);return g
     def ok(n,c):print("OK " if c else "FEHLER",n)
-    t=await mk(1920,950);await t.click("#asTeacher")
+    t=await mk(1920,950,f=F)
     for i,(a,x) in enumerate([("Mathematik","Matheplan Seite 3, Aufgaben 1 bis 6"),("Triops","Beobachten und ins Forscherheft schreiben"),("Podcast","Skript fertig schreiben, dann erste Aufnahme"),("Kopfrechnen","Zwei Durchgänge, danach Merkliste üben"),("Wahleinheit","Zahlencode oder DrAwL")]):
       e=t.locator(".et").nth(i);await e.locator("[data-f=title]").fill(a);await e.locator("[data-f=text]").fill(x)
     await t.locator(".et").nth(0).locator("[data-a=link]").click();await t.locator(".lk [data-f=n]").fill("Lernseite");await t.locator(".lk [data-f=u]").fill("schule-al.github.io")
@@ -42,7 +42,7 @@ async def main():
     await k.screenshot(path=S+"kind_lauf.png");await t.screenshot(path=S+"live.png")
     await kids[1].reload();await kids[1].wait_for_selector("#kind:not(.hidden)",timeout=30000);ok("Kind neu geladen, Plan da",await kids[1].evaluate("Object.keys(K.plan).length")>0)
     x=await mk(1280,620);await x.fill("#jCode",code);await x.fill("#jName","mia");await x.click("#jBtn");await x.wait_for_function("jMsg&&document.getElementById('jMsg').textContent.includes('schon')",timeout=20000);ok("Doppelter Name abgewiesen",True)
-    await t.reload();await t.click("#asTeacher");ok("Lehrperson neu geladen: Zeit laeuft",await t.evaluate("H.run.st=='run'&&hRem()>60000"))
+    await t.reload();await t.wait_for_timeout(400);ok("Lehrperson neu geladen: Zeit laeuft",await t.evaluate("H.run.st=='run'&&hRem()>60000"))
     await t.wait_for_timeout(4000)
     await t.evaluate("H.run.endAt=Date.now()+118000;cast()")
     await asyncio.gather(*[g.wait_for_selector("#dFb[open]",timeout=30000) for g in kids]);ok("Rueckmeldung bei allen",True)
@@ -85,7 +85,7 @@ async def main():
     bad=bytearray(raw);bad[60]^=1;open(S+"kaputt.alplaner","wb").write(bad);await t.set_input_files("#fFile",S+"kaputt.alplaner");await t.wait_for_selector("#pwI");ok("Veraenderte Datei abgewiesen","nicht" in await t.text_content("#infoBody"));await t.click("#infoBody [data-x]")
     await t.click("#fDel");await t.click("[data-y]");await t.wait_for_timeout(700);ok("Tag geloescht",await t.evaluate("arch().filter(d=>d.did!=H.did).length")==0)
     await t.set_input_files("#fFile",S+"tag.alplaner");await t.wait_for_timeout(2500);ok("Tag wieder geoeffnet",await t.evaluate(f"$('fDay').value=='{old}'&&JSON.stringify(arch().find(d=>d.did=='{old}').e)")==e)
-    w=await mk(1300,800);await w.click("#asTeacher");await w.click("[data-tab=fb]");await w.set_input_files("#fFile",S+"tag.alplaner");await w.fill("#pwI","falsch");await w.click("#pwO");await w.wait_for_function("document.getElementById('infoBody').textContent.includes('passt nicht')");await w.fill("#pwI","Test-Passwort-1");await w.click("#pwO");await w.wait_for_function("arch().length==2",timeout=9000);ok("anderer Computer: mit Passwort offen, falsches abgewiesen",True)
+    w=await mk(1300,800,f=F);await w.click("[data-tab=fb]");await w.set_input_files("#fFile",S+"tag.alplaner");await w.fill("#pwI","falsch");await w.click("#pwO");await w.wait_for_function("document.getElementById('infoBody').textContent.includes('passt nicht')");await w.fill("#pwI","Test-Passwort-1");await w.click("#pwO");await w.wait_for_function("arch().length==2",timeout=9000);ok("anderer Computer: mit Passwort offen, falsches abgewiesen",True)
     open(S+"x.alplaner","w").write('{"app":"AL-Planer","days":[{"did":"q","day":"2026-01-05","e":[{"kid":"<img src=x onerror=alert(1)>","r":"zz","task":5}],"k":null,"o":[null]}]}')
     await t.set_input_files("#fFile",S+"x.alplaner");await t.wait_for_timeout(700);ok("Fremde Datei unschaedlich",await t.locator("#fList img").count()==0)
     await t.select_option("#fDay","*");await t.wait_for_timeout(600);ok("Alle Tage",await t.locator(".grp").count()>=5)
