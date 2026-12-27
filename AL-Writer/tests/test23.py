@@ -37,6 +37,11 @@ async def main():
         dr = await kind.evaluate("""() => { var K = W.katalog, o = {ids:['A3','C16'], sterne:{A3:1,C16:5}, name:'Mia', pass:true};
           var a = K.druckbogenHtml(Object.assign({stil:'illustriert'}, o)), z = K.druckbogenHtml(Object.assign({stil:'abzeichen'}, o));
           return [a.split('ws-img').length - 1, a.indexOf('Sammelkarten illustriert') > 0, a.indexOf('Nomino') > 0, a.indexOf('Funkenlurch') > 0, z.split('ws-img').length - 1, z.indexOf('dk-alt') > 0, z.indexOf('AL-Writer Sammelkarten') > 0]; }""")
+        en = await kind.evaluate("""() => { var K = W.katalog;
+          var a = K.druckbogenHtml({stil:'illustriert', entwicklungen:true, ids:['A3','C16'], pass:false, rueckseiten:false});
+          var k = K.druckbogenHtml({stil:'illustriert', entwicklungen:true, ids:['A3','C16'], sterne:{A3:3,C16:1}, name:'Mia', pass:false, rueckseiten:false});
+          return [a.split('class="dk dk-').length - 1, ['Nomino','Nominar','Nomigon','Funkenlurch'].every(function (n) { return a.indexOf(n) > 0; }), k.split('class="dk dk-').length - 1, k.indexOf('Nomigon') < 0]; }""")
+        print('ENTWICKLUNGEN [Karten alle, alle Namen | Karten Kind (A3 Silber, C16 Bronze), ohne Gold-Stufe]:', en)
         print('DRUCK [ill. Bilder, Titel, Stufe1-Name, Stufe3-Name | abz. Bilder, alt, Titel]:', dr)
         # Lehrer-App: Format im Druckdialog
         lctx = await b.new_context(viewport={'width': 1366, 'height': 900})
@@ -47,6 +52,7 @@ async def main():
         await lp.click('#ue-karten'); await lp.wait_for_selector('input[name="ks"]')
         print('LP Formate:', await lp.evaluate("[...document.querySelectorAll('input[name=ks]')].map(i => i.parentNode.textContent.trim() + (i.checked?'*':''))"))
         await lp.screenshot(path=B + 's3-lp-dialog.png')
+        print('LP Entwicklungen:', await lp.evaluate("document.getElementById('ke').checked"))
         await lp.check('input[name="ks"][value="abzeichen"]')
         await lp.click('.dialog-knoepfe .knopf:has-text("Druckansicht")'); await lp.wait_for_timeout(300)
         print('LP gewaehlt:', await lp.evaluate("[W.katalog.kartenStil(), window.__offen]"))

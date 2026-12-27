@@ -165,7 +165,7 @@
     '.dk-bild .ws-img{image-rendering:pixelated;object-fit:contain;display:block}.dk-bild .ws-s1{height:58%;max-width:62%}.dk-bild .ws-s2{height:80%;max-width:80%}.dk-bild .ws-s3{height:100%;max-width:96%}' +
     '.dk-wname{font-size:4.4mm;font-weight:700;margin-top:1.3mm;line-height:1}.dk-rolle{font-size:2.5mm;color:#777;font-style:italic;margin-top:.6mm}' +
     '.dk-alt .dk-bild{width:31mm;height:33mm;margin-top:2.5mm;background:none;border:0;padding:0;display:block}.dk-alt .dk-bild svg{width:100%;height:100%}.dk-alt .dk-titel{font-size:4.1mm;margin-top:1.5mm;min-height:9.6mm}.dk-alt .dk-ich{font-size:2.85mm;line-height:1.3;margin-top:1mm}' +
-    '.dk-silber{border-color:#9aa6ae}.dk-gold{border-color:#d9a400;box-shadow:inset 0 0 0 .5mm #f3d36b}' +
+    '.dk-bronze{border-color:#b8692e}.dk-silber{border-color:#9aa6ae}.dk-gold{border-color:#d9a400;box-shadow:inset 0 0 0 .5mm #f3d36b}' +
     '.dk-titel{font-size:3.4mm;font-weight:700;text-align:center;line-height:1.15;padding:0 3mm;margin-top:1.2mm;min-height:7.8mm;display:flex;align-items:center}' +
     '.dk-ich{font-size:2.6mm;text-align:center;line-height:1.25;padding:0 3.5mm;color:#444;margin-top:.6mm;flex:1;overflow:hidden}' +
     '.dk-sterne{display:flex;gap:1.2mm;margin:1mm 0 1.6mm}.dk-sterne svg{width:6.4mm;height:6.4mm;fill:none;stroke:#c98a00;stroke-width:1.6;stroke-linejoin:round}.dk-sterne .voll svg{fill:#e9b21b}' +
@@ -178,15 +178,18 @@
     '.pass-raster{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4mm}.pf{display:flex;align-items:center;gap:1.8mm;border:.3mm solid #ccc;border-radius:1.5mm;padding:1mm 1.5mm;font-size:2.8mm;line-height:1.15;min-height:9mm}' +
     '.pf svg,.pf .ws-img{width:7mm;height:7.4mm;flex:none;object-fit:contain;image-rendering:pixelated}.pf b{display:block;font-size:2.6mm;color:#888}.pf .kreis{margin-left:auto;flex:none;width:5.5mm;height:5.5mm;border:.35mm solid #999;border-radius:50%}';
 
-  function druckKarte(id, name, sterne) {
+  /* stufeFest (1-3): Karte fuer genau diese Entwicklungsstufe (Druck mit Entwicklungen) */
+  var AB = ['', 'Stufe 1/3', 'Stufe 2/3 · ab 3 Sternen', 'Stufe 3/3 · ab 5 Sternen'];
+  function druckKarte(id, name, sterne, stufeFest) {
     var k = K.nachId[id], b = K.bereich(k.b), w = K.wesen && K.wesen[id], n = sterne || 0;
-    var metall = n >= 5 ? 'gold' : n >= 3 ? 'silber' : 'bronze';
+    var ws = stufeFest || K.wesenStufe('druck', n), nb = stufeFest ? [0, 0, 3, 5][stufeFest] : n;
+    var metall = ['', 'bronze', 'silber', 'gold'][ws];
     return '<div class="dk dk-' + metall + '" style="--bf:' + b.farbe + '"><div class="dk-band"><span>' + esc(b.etikett) + '</span><span>Nr. ' + K.wesenNr(id) + '</span></div>' +
-      '<div class="dk-bild">' + K.wesenImg(id, 'druck', n) + '</div>' +
-      '<div class="dk-wname">' + esc(K.wesenName(id, 'druck', n)) + '</div>' + (w ? '<div class="dk-rolle">' + esc(w.r) + '</div>' : '') +
+      '<div class="dk-bild">' + K.wesenImg(id, 'druck', nb) + '</div>' +
+      '<div class="dk-wname">' + esc(K.wesenName(id, 'druck', nb)) + '</div>' + (w ? '<div class="dk-rolle">' + esc(w.r) + '</div>' : '') +
       '<div class="dk-titel">' + esc(k.kind) + '</div><div class="dk-ich">' + esc(k.ich) + '</div>' +
       '<div class="dk-sterne">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < n ? 'voll' : '') + '">' + STERN + '</i>'; }).join('') + '</div>' +
-      '<div class="dk-name"><span>Gesammelt von <b>' + esc(name || '') + '</b></span><span>Stufe ' + K.wesenStufe('druck', n) + '/3</span></div></div>';
+      '<div class="dk-name"><span>Gesammelt von <b>' + esc(name || '') + '</b></span><span>' + (stufeFest ? AB[ws] : 'Stufe ' + ws + '/3') + '</span></div></div>';
   }
   function druckAbzeichen(id, name, sterne) {
     var k = K.nachId[id], b = K.bereich(k.b);
@@ -200,20 +203,30 @@
     var b = K.bereich(K.nachId[id].b);
     return '<div class="dk dk-rueck" style="--bf:' + b.farbe + '"><div class="muster"></div>' + LOGO + '<div class="rt">Sammelkarte</div><div class="rs">' + esc(b.etikett) + '</div></div>';
   }
-  /* opts: ids (Liste, sonst alle), name, sterne {id:n}, rueckseiten (true), pass (true) */
+  /* opts: ids (Liste, sonst alle), name, sterne {id:n}, rueckseiten (true), pass (true), stil, entwicklungen (alle 3 Stufen) */
   K.druckbogenHtml = function (opts) {
     opts = opts || {};
     var ids = opts.ids && opts.ids.length ? opts.ids : K.liste.map(function (k) { return k.id; });
     var stil = (opts.stil || K.kartenStil()) === 'illustriert' && K.wesenBild ? 'illustriert' : 'abzeichen';
     var karte = stil === 'illustriert' ? druckKarte : druckAbzeichen;
     var seiten = [];
-    for (var i = 0; i < ids.length; i += 9) {
-      var teil = ids.slice(i, i + 9), nrS = Math.floor(i / 9) + 1, total = Math.ceil(ids.length / 9);
-      seiten.push('<div class="seite"><div class="bogen">' + teil.map(function (id) { return karte(id, opts.name, opts.sterne && opts.sterne[id]); }).join('') + '</div>' +
+    /* Mit Entwicklungen (nur illustriert): pro Kompetenz eine Zeile mit Stufe 1, 2 und 3.
+       Mit Sternen eines Kindes: nur die Stufen, die es schon erreicht hat. */
+    var mitEntw = stil === 'illustriert' && opts.entwicklungen;
+    var eintraege = [];
+    ids.forEach(function (id) {
+      if (!mitEntw) { eintraege.push({ id: id }); return; }
+      var bis = opts.sterne ? K.wesenStufe('druck', opts.sterne[id] || 0) : 3;
+      for (var st = 1; st <= 3; st++) eintraege.push(st <= bis ? { id: id, st: st } : { leer: true });
+    });
+    if (mitEntw && opts.sterne) eintraege = eintraege.filter(function (e) { return !e.leer; });
+    for (var i = 0; i < eintraege.length; i += 9) {
+      var teil = eintraege.slice(i, i + 9), nrS = Math.floor(i / 9) + 1, total = Math.ceil(eintraege.length / 9);
+      seiten.push('<div class="seite"><div class="bogen">' + teil.map(function (e) { return e.leer ? '<div></div>' : karte(e.id, opts.name, opts.sterne && opts.sterne[e.id], e.st); }).join('') + '</div>' +
         '<div class="hinweis"><span>' + esc(K.stilNamen[stil]) + ' · Vorderseiten ' + nrS + ' von ' + total + '</span><span>Entlang der gestrichelten Linie ausschneiden. Ecken mit dem Eckenstanzer abrunden.</span></div></div>');
       if (opts.rueckseiten !== false) {
         // Rueckseite fuer beidseitigen Druck (lange Kante): Spalten gespiegelt
-        var gesp = []; for (var r = 0; r < 3; r++) for (var c = 2; c >= 0; c--) { var x = teil[r * 3 + c]; gesp.push(x ? rueckseite(x) : '<div></div>'); }
+        var gesp = []; for (var r = 0; r < 3; r++) for (var c = 2; c >= 0; c--) { var x = teil[r * 3 + c]; gesp.push(x && !x.leer ? rueckseite(x.id) : '<div></div>'); }
         seiten.push('<div class="seite"><div class="bogen">' + gesp.join('') + '</div><div class="hinweis"><span>Rückseiten ' + nrS + ' von ' + total + '</span><span>Beidseitig drucken, an der langen Kante wenden.</span></div></div>');
       }
     }
