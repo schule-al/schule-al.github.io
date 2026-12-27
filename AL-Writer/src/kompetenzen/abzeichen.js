@@ -2,6 +2,7 @@
    Gleiche Zeichnung in der App und auf dem Druckbogen.
    Form nach Bereich: A Schild, B Sechseck, C Rosette, D Medaille mit Baendern.
    Metall nach Sternen: 1–2 Bronze, 3–4 Silber, 5 Gold. Ziel (unterwegs) ohne Metall, Zurueck in Grau.
+   Sammelwesen (wesen-daten.js, wesen-bilder.js): pro Ziel ein Wesen in drei Stufen, Bronze klein, Gold gross.
    K.abzeichenSvg(id, stufe)  K.karteGross(id, s, opts)  K.druckbogenHtml(opts) */
 (function () {
   'use strict';
@@ -69,9 +70,72 @@
     return '<span class="abz-sterne' + (grau ? ' grau' : '') + '">' + h + '</span>';
   };
 
-  /* Grosse Sammelkarte (Sammlung, Geschafft-Dialog).
+  // ---------------- Kartenstil ----------------
+  /* Zwei Kartenformate: 'illustriert' (Sammelwesen, Standard) oder 'abzeichen' (AL-Writer Sammelkarten wie bisher).
+     Gespeichert pro Geraet (localStorage). Druckbogen: opts.stil */
+  var STIL_SCHLUESSEL = 'alwriter-kartenstil';
+  K.kartenStil = function () {
+    try { var v = localStorage.getItem(STIL_SCHLUESSEL); if (v === 'abzeichen' || v === 'illustriert') return v; } catch (e) {}
+    return K.wesenBild ? 'illustriert' : 'abzeichen';
+  };
+  K.kartenStilSetzen = function (v) { try { localStorage.setItem(STIL_SCHLUESSEL, v); } catch (e) {} };
+  K.stilNamen = { illustriert: 'Sammelkarten illustriert', abzeichen: 'AL-Writer Sammelkarten' };
+  /* Kleines Bild im Ziel-Kaertchen */
+  K.zielBild = function (id, stufe, sterne) { return K.kartenStil() === 'illustriert' ? K.wesenImg(id, stufe, sterne) : K.abzeichenSvg(id, stufe); };
+
+  // ---------------- Sammelwesen ----------------
+  /* Jede Kompetenz hat ein Wesen, das sich in drei Stufen entwickelt:
+     Bronze Stufe 1 (klein), Silber Stufe 2, Gold Stufe 3 (gross). Noch nicht erreicht: Schatten von Stufe 1. */
+  K.wesenStufe = function (stufe, sterne) {
+    if (stufe === 'gold') return 3;
+    if (stufe === 'silber') return 2;
+    if (stufe === 'grau' || stufe === 'druck') return sterne >= 5 ? 3 : sterne >= 3 ? 2 : 1;
+    return 1;
+  };
+  K.wesenName = function (id, stufe, sterne) {
+    var w = K.wesen && K.wesen[id];
+    if (!w) return K.nachId[id].kind;
+    return stufe === 'ziel' ? '???' : w.n[K.wesenStufe(stufe, sterne) - 1];
+  };
+  K.wesenNr = function (id) {
+    var w = K.wesen && K.wesen[id];
+    var nr = w ? w.nr : K.liste.indexOf(K.nachId[id]) + 1;
+    return (nr < 10 ? '0' : '') + nr + '/' + K.liste.length;
+  };
+  /* Bild des Wesens. Ohne Bilddaten: das alte Abzeichen */
+  K.wesenImg = function (id, stufe, sterne) {
+    var b = K.wesenBild && K.wesenBild[id];
+    if (!b) return K.abzeichenSvg(id, stufe);
+    var n = K.wesenStufe(stufe, sterne);
+    return '<img class="ws-img ws-s' + n + (stufe === 'ziel' ? ' ws-schatten' : '') + '" src="data:image/png;base64,' + b[n - 1] + '" alt="" draggable="false">';
+  };
+
+  /* Grosse Sammelkarte (Album, Geschafft-Dialog).
      s = Stand der Kompetenz oder null (Platzhalter). opts.neu: Glanz-Animation */
-  K.karteGross = function (id, s, opts) {
+  function karteWesen(id, s, opts) {
+    opts = opts || {};
+    var k = K.nachId[id], b = K.bereich(k.b), st = K.stufeVon(s), n = s ? s.sterne || 0 : 0, w = K.wesen && K.wesen[id];
+    var unter = st === 'ziel' ? 'Ziel' : st === 'grau' ? 'Wieder am Üben' : K.stufenName(st);
+    var wn = K.wesenStufe(st, n), name = K.wesenName(id, st, n);
+    return '<div class="abz-karte ws-karte st-' + st + (opts.neu ? ' neu' : '') + '" data-id="' + id + '" style="--bf:' + b.farbe + '" tabindex="0" role="button" aria-label="' + esc(name + ', ' + k.kind + ', ' + unter + ', ' + n + ' von 5 Sternen') + '">' +
+      '<span class="ws-kopf"><span>' + esc(b.etikett) + '</span><span>' + K.wesenNr(id) + '</span></span>' +
+      '<span class="ws-fenster">' + K.wesenImg(id, st, n) + (st === 'gold' || st === 'silber' ? '<span class="ws-holo"></span>' : '') + '</span>' +
+      '<span class="ws-name">' + esc(name) + '</span>' +
+      (w ? '<span class="ws-rolle">' + esc(w.r) + '</span>' : '') +
+      '<span class="abz-titel">' + esc(k.kind) + '</span>' +
+      K.sterneReihe(n, st === 'grau') +
+      '<span class="abz-fuss"><span>' + esc(unter) + '</span><span>' + (st === 'ziel' ? id : 'Stufe ' + wn + ' von 3') + '</span></span>' +
+      (st === 'gold' ? '<span class="abz-glanz"></span>' : '') + '</div>';
+  }
+  /* Leerer Platz in der Sammlung */
+  function leerWesen(bereichId, text) {
+    var b = K.bereich(bereichId);
+    return '<div class="abz-karte ws-karte st-leer" style="--bf:' + b.farbe + '"><span class="ws-kopf"><span>' + esc(b.etikett) + '</span></span><span class="abz-frage">?</span><span class="abz-titel">' + esc(text || 'Noch nicht entdeckt') + '</span></div>';
+  }
+
+
+  /* AL-Writer Sammelkarten (Abzeichen, bisheriges Format) */
+  function karteAbzeichen(id, s, opts) {
     opts = opts || {};
     var k = K.nachId[id], b = K.bereich(k.b), st = K.stufeVon(s), n = s ? s.sterne || 0 : 0;
     var unter = st === 'ziel' ? 'Ziel' : st === 'grau' ? 'Wieder am Üben' : K.stufenName(st);
@@ -82,22 +146,28 @@
       K.sterneReihe(n, st === 'grau') +
       '<span class="abz-fuss"><span>' + esc(unter) + '</span><span>' + id + '</span></span>' +
       (st === 'gold' ? '<span class="abz-glanz"></span>' : '') + '</div>';
-  };
-  /* Leerer Platz in der Sammlung */
-  K.karteLeer = function (bereichId, text) {
+  }
+
+  function leerAbzeichen(bereichId, text) {
     var b = K.bereich(bereichId);
     return '<div class="abz-karte st-leer" style="--bf:' + b.farbe + '"><span class="abz-bereich">' + esc(b.etikett) + '</span><span class="abz-frage">?</span><span class="abz-titel">' + esc(text || 'Noch nicht entdeckt') + '</span></div>';
-  };
+  }
+  K.karteGross = function (id, s, opts) { return K.kartenStil() === 'illustriert' && K.wesenBild ? karteWesen(id, s, opts) : karteAbzeichen(id, s, opts); };
+  K.karteLeer = function (bereichId, text) { return K.kartenStil() === 'illustriert' && K.wesenBild ? leerWesen(bereichId, text) : leerAbzeichen(bereichId, text); };
 
   // ---------------- Druckbogen ----------------
   var DRUCK_CSS = '@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.seite{width:210mm;height:297mm;position:relative;page-break-after:always;break-after:page;overflow:hidden}.seite:last-child{page-break-after:auto;break-after:auto}' +
     '.bogen{position:absolute;left:7.5mm;top:9mm;display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;gap:3mm}' +
     '.dk{position:relative;width:63mm;height:88mm;border-radius:3.5mm;border:.6mm solid var(--bf);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--bf) 16%,#fff) 0,#fff 58%);display:flex;flex-direction:column;align-items:center;overflow:hidden;outline:.2mm dashed #bbb;outline-offset:1.4mm}' +
-    '.dk-band{width:100%;background:var(--bf);color:#fff;font-size:2.9mm;font-weight:700;letter-spacing:.3mm;text-transform:uppercase;padding:1.6mm 3mm 1.4mm;display:flex;justify-content:space-between}' +
-    '.dk-bild{width:31mm;height:33mm;margin-top:2.5mm}.dk-bild svg{width:100%;height:100%}' +
-    '.dk-titel{font-size:4.1mm;font-weight:700;text-align:center;line-height:1.15;padding:0 3mm;margin-top:1.5mm;min-height:9.6mm;display:flex;align-items:center}' +
-    '.dk-ich{font-size:2.85mm;text-align:center;line-height:1.3;padding:0 3.5mm;color:#444;margin-top:1mm;flex:1}' +
+    '.dk-band{width:100%;background:var(--bf);color:#fff;font-size:2.6mm;font-weight:700;letter-spacing:.12mm;text-transform:uppercase;padding:1.6mm 3mm 1.4mm;display:flex;justify-content:space-between;gap:2mm;white-space:nowrap}' +
+    '.dk-bild{width:49mm;height:31mm;margin-top:2mm;border-radius:2mm;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--bf) 22%,#fff) 0,color-mix(in srgb,var(--bf) 8%,#fff) 70%);border:.35mm solid color-mix(in srgb,var(--bf) 45%,#fff);display:flex;align-items:flex-end;justify-content:center;padding-bottom:1.5mm}.dk-bild svg{width:60%;height:100%}' +
+    '.dk-bild .ws-img{image-rendering:pixelated;object-fit:contain;display:block}.dk-bild .ws-s1{height:58%;max-width:62%}.dk-bild .ws-s2{height:80%;max-width:80%}.dk-bild .ws-s3{height:100%;max-width:96%}' +
+    '.dk-wname{font-size:4.4mm;font-weight:700;margin-top:1.3mm;line-height:1}.dk-rolle{font-size:2.5mm;color:#777;font-style:italic;margin-top:.6mm}' +
+    '.dk-alt .dk-bild{width:31mm;height:33mm;margin-top:2.5mm;background:none;border:0;padding:0;display:block}.dk-alt .dk-bild svg{width:100%;height:100%}.dk-alt .dk-titel{font-size:4.1mm;margin-top:1.5mm;min-height:9.6mm}.dk-alt .dk-ich{font-size:2.85mm;line-height:1.3;margin-top:1mm}' +
+    '.dk-silber{border-color:#9aa6ae}.dk-gold{border-color:#d9a400;box-shadow:inset 0 0 0 .5mm #f3d36b}' +
+    '.dk-titel{font-size:3.4mm;font-weight:700;text-align:center;line-height:1.15;padding:0 3mm;margin-top:1.2mm;min-height:7.8mm;display:flex;align-items:center}' +
+    '.dk-ich{font-size:2.6mm;text-align:center;line-height:1.25;padding:0 3.5mm;color:#444;margin-top:.6mm;flex:1;overflow:hidden}' +
     '.dk-sterne{display:flex;gap:1.2mm;margin:1mm 0 1.6mm}.dk-sterne svg{width:6.4mm;height:6.4mm;fill:none;stroke:#c98a00;stroke-width:1.6;stroke-linejoin:round}.dk-sterne .voll svg{fill:#e9b21b}' +
     '.dk-name{width:100%;border-top:.3mm solid #ddd;font-size:2.5mm;color:#777;padding:1.3mm 3mm 1.6mm;display:flex;justify-content:space-between;gap:2mm}.dk-name b{color:#222;font-size:2.9mm}' +
     '.dk-rueck{border-color:var(--bf);background:var(--bf);color:#fff;justify-content:center;outline-color:transparent}' +
@@ -106,11 +176,21 @@
     '.hinweis{position:absolute;left:7.5mm;right:7.5mm;bottom:4mm;font-size:2.6mm;color:#888;display:flex;justify-content:space-between}' +
     '.pass{padding:12mm 12mm 0}.pass h1{font-size:8mm;margin:0 0 1mm}.pass h1 small{font-size:4mm;color:#888}.pass p{margin:0 0 4mm;color:#555;font-size:3.4mm}.pass h2{font-size:4.2mm;margin:4mm 0 1.5mm;padding:1mm 2.5mm;color:#fff;background:var(--bf);border-radius:1.5mm}' +
     '.pass-raster{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4mm}.pf{display:flex;align-items:center;gap:1.8mm;border:.3mm solid #ccc;border-radius:1.5mm;padding:1mm 1.5mm;font-size:2.8mm;line-height:1.15;min-height:9mm}' +
-    '.pf svg{width:7mm;height:7.4mm;flex:none}.pf b{display:block;font-size:2.6mm;color:#888}.pf .kreis{margin-left:auto;flex:none;width:5.5mm;height:5.5mm;border:.35mm solid #999;border-radius:50%}';
+    '.pf svg,.pf .ws-img{width:7mm;height:7.4mm;flex:none;object-fit:contain;image-rendering:pixelated}.pf b{display:block;font-size:2.6mm;color:#888}.pf .kreis{margin-left:auto;flex:none;width:5.5mm;height:5.5mm;border:.35mm solid #999;border-radius:50%}';
 
   function druckKarte(id, name, sterne) {
+    var k = K.nachId[id], b = K.bereich(k.b), w = K.wesen && K.wesen[id], n = sterne || 0;
+    var metall = n >= 5 ? 'gold' : n >= 3 ? 'silber' : 'bronze';
+    return '<div class="dk dk-' + metall + '" style="--bf:' + b.farbe + '"><div class="dk-band"><span>' + esc(b.etikett) + '</span><span>Nr. ' + K.wesenNr(id) + '</span></div>' +
+      '<div class="dk-bild">' + K.wesenImg(id, 'druck', n) + '</div>' +
+      '<div class="dk-wname">' + esc(K.wesenName(id, 'druck', n)) + '</div>' + (w ? '<div class="dk-rolle">' + esc(w.r) + '</div>' : '') +
+      '<div class="dk-titel">' + esc(k.kind) + '</div><div class="dk-ich">' + esc(k.ich) + '</div>' +
+      '<div class="dk-sterne">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < n ? 'voll' : '') + '">' + STERN + '</i>'; }).join('') + '</div>' +
+      '<div class="dk-name"><span>Gesammelt von <b>' + esc(name || '') + '</b></span><span>Stufe ' + K.wesenStufe('druck', n) + '/3</span></div></div>';
+  }
+  function druckAbzeichen(id, name, sterne) {
     var k = K.nachId[id], b = K.bereich(k.b);
-    return '<div class="dk" style="--bf:' + b.farbe + '"><div class="dk-band"><span>' + esc(b.etikett) + '</span><span>' + id + '</span></div>' +
+    return '<div class="dk dk-alt" style="--bf:' + b.farbe + '"><div class="dk-band"><span>' + esc(b.etikett) + '</span><span>' + id + '</span></div>' +
       '<div class="dk-bild">' + K.abzeichenSvg(id, 'druck') + '</div><div class="dk-titel">' + esc(k.kind) + '</div><div class="dk-ich">' + esc(k.ich) + '</div>' +
       '<div class="dk-sterne">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < (sterne || 0) ? 'voll' : '') + '">' + STERN + '</i>'; }).join('') + '</div>' +
       '<div class="dk-name"><span>Gesammelt von <b>' + esc(name || '') + '</b></span><span>AL-Writer</span></div></div>';
@@ -124,11 +204,13 @@
   K.druckbogenHtml = function (opts) {
     opts = opts || {};
     var ids = opts.ids && opts.ids.length ? opts.ids : K.liste.map(function (k) { return k.id; });
+    var stil = (opts.stil || K.kartenStil()) === 'illustriert' && K.wesenBild ? 'illustriert' : 'abzeichen';
+    var karte = stil === 'illustriert' ? druckKarte : druckAbzeichen;
     var seiten = [];
     for (var i = 0; i < ids.length; i += 9) {
       var teil = ids.slice(i, i + 9), nrS = Math.floor(i / 9) + 1, total = Math.ceil(ids.length / 9);
-      seiten.push('<div class="seite"><div class="bogen">' + teil.map(function (id) { return druckKarte(id, opts.name, opts.sterne && opts.sterne[id]); }).join('') + '</div>' +
-        '<div class="hinweis"><span>AL-Writer Sammelkarten · Vorderseiten ' + nrS + ' von ' + total + '</span><span>Entlang der gestrichelten Linie ausschneiden. Ecken mit dem Eckenstanzer abrunden.</span></div></div>');
+      seiten.push('<div class="seite"><div class="bogen">' + teil.map(function (id) { return karte(id, opts.name, opts.sterne && opts.sterne[id]); }).join('') + '</div>' +
+        '<div class="hinweis"><span>' + esc(K.stilNamen[stil]) + ' · Vorderseiten ' + nrS + ' von ' + total + '</span><span>Entlang der gestrichelten Linie ausschneiden. Ecken mit dem Eckenstanzer abrunden.</span></div></div>');
       if (opts.rueckseiten !== false) {
         // Rueckseite fuer beidseitigen Druck (lange Kante): Spalten gespiegelt
         var gesp = []; for (var r = 0; r < 3; r++) for (var c = 2; c >= 0; c--) { var x = teil[r * 3 + c]; gesp.push(x ? rueckseite(x) : '<div></div>'); }
@@ -141,12 +223,12 @@
         if (bi % 2 === 0) pass += (bi ? '</div>' : '') + '<div class="seite pass"><h1>Mein Sammelpass' + (opts.name ? ': ' + esc(opts.name) : '') + (bi ? ' <small>(2)</small>' : '') + '</h1><p>Für jede Sammelkarte, die du bekommst, malst du den Kreis aus.</p>';
         var l = K.liste.filter(function (k) { return k.b === b.id; });
         pass += '<h2 style="--bf:' + b.farbe + '">' + b.id + ' ' + esc(b.name) + '</h2><div class="pass-raster">' + l.map(function (k) {
-          return '<div class="pf">' + K.abzeichenSvg(k.id, 'druck') + '<span><b>' + k.id + '</b>' + esc(k.kind) + '</span><span class="kreis"></span></div>';
+          return '<div class="pf">' + (stil === 'illustriert' ? K.wesenImg(k.id, 'druck', 0) : K.abzeichenSvg(k.id, 'druck')) + '<span><b>' + k.id + '</b>' + esc(k.kind) + '</span><span class="kreis"></span></div>';
         }).join('') + '</div>';
       });
       seiten.push(pass + '</div>');
     }
-    return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>AL-Writer Sammelkarten</title><style>' + DRUCK_CSS + '</style></head><body>' + seiten.join('') + '</body></html>';
+    return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>' + esc(K.stilNamen[stil]) + '</title><style>' + DRUCK_CSS + '</style></head><body>' + seiten.join('') + '</body></html>';
   };
   /* Druckbogen in neuem Fenster oeffnen und Drucken anbieten */
   K.druckbogenOeffnen = function (opts) {

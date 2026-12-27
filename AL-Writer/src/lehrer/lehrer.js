@@ -243,10 +243,13 @@
       'Am Schluss kommt der Sammelpass zum Ausmalen. Für die Karten eines einzelnen Kindes mit Name und Sternen: beim Kind auf «Sammelkarten drucken».</p>' +
       '<div class="karten-wahl">' + [{ id: '', n: 'Alle ' + K.liste.length + ' Karten' }].concat(K.bereiche.map(function (b) { return { id: b.id, n: b.id + ' ' + b.name, f: b.farbe }; })).map(function (x) {
         return '<label><input type="radio" name="kb" value="' + x.id + '"' + (x.id ? '' : ' checked') + '> ' + esc(x.n) + '</label>'; }).join('') + '</div>' +
+      '<h3>Kartenformat</h3><div class="karten-wahl">' + ['illustriert', 'abzeichen'].map(function (v) {
+        return '<label><input type="radio" name="ks" value="' + v + '"' + (K.kartenStil() === v ? ' checked' : '') + '> ' + esc(K.stilNamen[v]) + (v === 'illustriert' ? ' (Sammelwesen, wachsen mit den Sternen)' : ' (Abzeichen)') + '</label>'; }).join('') + '</div>' +
       '<label class="karten-opt"><input type="checkbox" id="kr" checked> Rückseiten</label><label class="karten-opt"><input type="checkbox" id="kp" checked> Sammelpass</label>',
       [{ text: 'Abbrechen', leise: true }, { text: 'Druckansicht öffnen', fn: function () {
-        var b = (W.$('input[name="kb"]:checked', dl.el) || {}).value;
-        K.druckbogenOeffnen({ ids: b ? K.liste.filter(function (k) { return k.b === b; }).map(function (k) { return k.id; }) : null, rueckseiten: W.$('#kr', dl.el).checked, pass: W.$('#kp', dl.el).checked });
+        var b = (W.$('input[name="kb"]:checked', dl.el) || {}).value, ks = (W.$('input[name="ks"]:checked', dl.el) || {}).value || K.kartenStil();
+        K.kartenStilSetzen(ks);
+        K.druckbogenOeffnen({ stil: ks, ids: b ? K.liste.filter(function (k) { return k.b === b; }).map(function (k) { return k.id; }) : null, rueckseiten: W.$('#kr', dl.el).checked, pass: W.$('#kp', dl.el).checked });
       } }]);
   }
   /* Schreibkarten («45 Schreibideen», IQES online): einmal mit dem Passwort freischalten.

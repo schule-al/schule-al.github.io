@@ -1,5 +1,12 @@
 # Änderungen
 
+## Alpha 0.9 – 27.12.2026
+**Neu**
+- **Sammelkarten illustriert:** Zu jeder der 74 Kompetenzen gehört ein eigenes Sammelwesen (Pixelbilder, mit PixelLab erstellt), mit Name, Nummer (zum Beispiel 03/74) und Rolle, etwa Nomino, «Hüter der grossen Wörter». Das Wesen entwickelt sich mit den Sternen in drei Stufen: Bronze klein (Stufe 1), Silber grösser (Stufe 2), Gold gross (Stufe 3) mit Holo-Schimmer. Solange ein Ziel noch nicht geschafft ist, sieht man nur den Schatten des Wesens und «???».
+- **Zwei Kartenformate zur Wahl:** «Sammelkarten illustriert» (neu, Standard) und «AL-Writer Sammelkarten» (die bisherigen Abzeichen). Im Album können die Kinder oben umschalten; in der Lehrer-App wählt man das Format im Dialog «Sammelkarten drucken». Die Wahl bleibt auf dem Gerät gespeichert.
+- Druckbogen und Sammelpass gibt es in beiden Formaten; beim Drucken pro Kind zeigt die illustrierte Karte die Stufe, die das Kind schon erreicht hat.
+- Neues PDF «Sammelkarten illustriert» auf der Seite des AL-Writers; das bisherige PDF bleibt.
+
 ## Alpha 0.8 – 14.12.2026
 **Neu**
 - **Texte für Kinder eingeben:** Die Lehrperson tippt einen Text ab (zum Beispiel einen handgeschriebenen), mit Titel und Textform. Er kommt beim nächsten Verbinden zum Kind, steht in «Meine Texte» mit «abgetippt von …» und zählt dort für die Kompetenzen wie ein eigener Text. Bis zur Übergabe lässt er sich bearbeiten oder löschen.

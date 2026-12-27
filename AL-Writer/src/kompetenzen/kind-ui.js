@@ -117,7 +117,7 @@
     var fort = '';
     if (stufe === 'ziel' || stufe === 'grau') { var g = Math.min(2, s.gutSeitReset || 0); fort = '<span class="zk-fort" title="' + g + ' von 2 guten Texten"><i class="' + (g > 0 ? 'ja' : '') + '"></i><i class="' + (g > 1 ? 'ja' : '') + '"></i></span>'; }
     return '<div class="ziel-k art-' + art + ' st-' + stufe + (s.warnung ? ' warnung' : '') + '" tabindex="0" role="button" data-id="' + z.id + '" style="--bf:' + b.farbe + '" aria-label="' + (art === 'hinweis' ? 'Pass auf: ' : 'Ziel: ') + W.esc(k.ich) + '">' +
-      '<span class="zk-abz">' + K.abzeichenSvg(z.id, stufe) + '</span>' +
+      '<span class="zk-abz">' + K.zielBild(z.id, stufe, s.sterne || 0) + '</span>' +
       '<span class="zk-text"><span class="zk-bereich">' + W.esc(etikett) + '</span>' +
       '<span class="zk-ich">' + W.esc(k.ich) + '</span>' +
       '<span class="zk-kurz">' + W.esc(k.kind) + '</span>' +
@@ -251,7 +251,10 @@
   KI.album = function () {
     var st = PR.stand(), samm = KI.gesammelt(st), ziele = PR.lernziele().map(function (z) { return z.id; });
     var h = '<div class="album"><h2>Mein Album <small>' + samm.length + ' von ' + K.liste.length + ' Karten</small></h2>' +
-      '<p class="album-info">Für jede Sache, die du zwei Mal gut machst, bekommst du eine Karte. Mit jedem weiteren guten Text bekommt sie einen Stern: Bronze, dann Silber, mit fünf Sternen Gold.</p>';
+      '<p class="album-info">Für jede Sache, die du zwei Mal gut machst, bekommst du eine Karte. Mit jedem weiteren guten Text bekommt sie einen Stern: Bronze, dann Silber, mit fünf Sternen Gold.' +
+      (K.wesenBild ? ' Bei den illustrierten Karten wächst dein Wesen mit: Bei Silber und bei Gold entwickelt es sich weiter.' : '') + '</p>' +
+      (K.wesenBild ? '<div class="album-stil" role="group" aria-label="Kartenformat">' + ['illustriert', 'abzeichen'].map(function (v) {
+        return '<button class="knopf' + (K.kartenStil() === v ? ' aktiv' : ' leise') + '" data-stil="' + v + '" aria-pressed="' + (K.kartenStil() === v) + '">' + W.esc(K.stilNamen[v]) + '</button>'; }).join('') + '</div>' : '');
     K.bereiche.forEach(function (b) {
       var l = K.liste.filter(function (k) { return k.b === b.id; }), hat = l.filter(function (k) { return samm.indexOf(k.id) >= 0 || ziele.indexOf(k.id) >= 0; });
       var gold = l.filter(function (k) { return K.stufeVon(st[k.id]) === 'gold'; }).length;
@@ -262,6 +265,12 @@
     var dl = W.dialog(h + '</div>', [{ text: 'Schliessen' }]), d = dl.el || dl;
     d.classList.add('album-dialog');
     d.scrollTop = 0;
+    W.$$('.album-stil [data-stil]', d).forEach(function (b) { b.addEventListener('click', function () {
+      K.kartenStilSetzen(b.getAttribute('data-stil'));
+      if (dl.zu) dl.zu();
+      KI.album();
+      KI.karten(); KI.ablageKopf();
+    }); });
     bindeKarten(d);
   };
   function dateiZeile() {

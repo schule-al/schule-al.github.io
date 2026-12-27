@@ -8,3 +8,9 @@
 - Die Vorgaben (Kriterien, Kompetenzen) sind fest im Programm und werden nur zusammen mit Nic geändert.
 - **Schreibkarten (© IQES online):** Nie lesbar auf GitHub. Lesbare Karten, Bilder und das Passwort nur in `app/schreibkarten/` lokal (in `.gitignore`). Das Passwort steht nie im Code, in Tests, im CHANGELOG oder in Commit-Nachrichten. Vor jedem Hochladen prüfen.
 - Jede ausgelieferte Version: nächste Nummer (Alpha 0.x), Eintrag in `CHANGELOG.md` (Neu / Geändert / Behoben), `python3 build.py`, Tests `tests/test9.py` bis `tests/test22.py`, danach auf GitHub hochladen.
+
+## Sammelwesen (Sammelkarten illustriert)
+- `src/kompetenzen/wesen-daten.js` (Name je Stufe, Rolle, Nummer) und `wesen-bilder.js` (3 PNG je Kompetenz, base64, zugeschnitten, 96 Farben). Erstellt mit PixelLab (Stufe 1 Text-zu-Bild, Stufe 2 und 3 per img2img, Stärke 20).
+- Beschreibungen und Namen: `werkzeuge/sammelwesen/wesen.py`; `js_bauen.py` schreibt die beiden JS-Dateien aus den Einzelbildern (Bilder lokal, nicht im Repo).
+- Kartenformat: `K.kartenStil()` ('illustriert' Standard, 'abzeichen'), localStorage `alwriter-kartenstil`. Beide Formate bleiben erhalten.
+- Keine Anlehnung an bekannte Figuren: keine Flammenschwänze bei Drachen/Echsen (zu nah an Pokémon).
