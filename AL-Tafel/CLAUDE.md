@@ -7,3 +7,5 @@
 - Der Import liest das Format `sitzplan` v3 des Sitzplan-Generators. Ändert sich jenes, hier `sitzOpen` und `sitzClasses` anpassen.
 - Symbole: in `src/icons.json` eintragen und als SVG in `src/icons/` legen.
 - Test: in `tests/` zuerst `node ../../AL-Planer/tests/broker.js 9001 0.05` starten, dann `python3 abstimmen.py`. Alle Namen sind erfunden.
+
+**Schloss:** `dist/AL-Tafel.html` ist mit dem Passwort für Lehrpersonen gesperrt. Nach jedem Bauen und Testen, direkt vor dem Commit: `python3 werkzeuge/schloss/sperren.py` im Hauptordner (braucht das Passwort nicht). Nie die offene Fassung hochladen.

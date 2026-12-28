@@ -14,3 +14,5 @@
 - Beschreibungen und Namen: `werkzeuge/sammelwesen/wesen.py`; `js_bauen.py` schreibt die beiden JS-Dateien aus den Einzelbildern (Bilder lokal, nicht im Repo).
 - Kartenformat: `K.kartenStil()` ('illustriert' Standard, 'abzeichen'), localStorage `alwriter-kartenstil`. Beide Formate bleiben erhalten.
 - Keine Anlehnung an bekannte Figuren: keine Flammenschwänze bei Drachen/Echsen (zu nah an Pokémon).
+
+**Schloss:** `dist/AL-Writer-Lehrperson.html` ist mit dem Passwort für Lehrpersonen gesperrt. Nach jedem Bauen und Testen, direkt vor dem Commit: `python3 werkzeuge/schloss/sperren.py` im Hauptordner (braucht das Passwort nicht). Nie die offene Fassung hochladen.

@@ -3,3 +3,4 @@ AL-Raster/dist/AL-Raster.html
 Sitzplan-Generator/dist/Sitzplan-Generator.html
 AL-Planer/dist/AL-Planer.html
 AL-Writer/dist/AL-Writer-Lehrperson.html
+AL-Tafel/dist/AL-Tafel.html
