@@ -3,7 +3,7 @@
 
   python3 werkzeuge/schloss/sperren.py                 Apps der Liste sperren und Zugänge auffrischen (braucht weder Passwort noch Codes)
   python3 werkzeuge/schloss/sperren.py --passwort-neu  Passwort ändern (AL_PASSWORT_ALT und AL_PASSWORT oder Eingabe), danach sperren
-  python3 werkzeuge/schloss/sperren.py --code-weg ABCD-EFGH-JKMN   einen Seriencode ungültig machen, danach sperren
+  python3 werkzeuge/schloss/sperren.py --code-weg ABCD-EFGH-JKMN …   Seriencodes ungültig machen (einen oder mehrere), danach sperren
 
 So hängt es zusammen: Jede App ist für einen öffentlichen Schlüssel verschlüsselt. Den geheimen Gegenschlüssel öffnet ein
 Hauptschlüssel, und dieser liegt mehrfach verpackt in schloss.json: einmal für das Passwort des Schulhauses und einmal pro
@@ -58,5 +58,6 @@ def sperren():
         f.write_text(n,'utf-8');print(z,wie+',',f.stat().st_size//1024,'KB')
 if __name__=='__main__':
     if '--passwort-neu' in sys.argv:passwort()
-    if '--code-weg' in sys.argv:code_weg(sys.argv[sys.argv.index('--code-weg')+1])
+    if '--code-weg' in sys.argv:
+        for c in sys.argv[sys.argv.index('--code-weg')+1:]:code_weg(c)
     sperren()

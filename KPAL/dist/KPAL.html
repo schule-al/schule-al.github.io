@@ -32,23 +32,27 @@ button{width:100%;padding:12px;font:inherit;font-weight:600;border:0;border-radi
 <script>
 (async function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},D=JSON.parse($('d').textContent),S=D.s,N='al-schloss-2',C=window.crypto&&crypto.subtle;
+var $=function(i){return document.getElementById(i)},D=JSON.parse($('d').textContent),S=D.s,N='al-schloss-3',C=window.crypto&&crypto.subtle;
 function b(x){var s=atob(x),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function t(u){return btoa(String.fromCharCode.apply(null,u))}
-function lies(o){try{var v=JSON.parse(o.getItem(N));return v&&v.salz===S.salz?b(v.k):null}catch(e){return null}}
-function merk(o,k){try{o.setItem(N,JSON.stringify({salz:S.salz,k:t(k)}))}catch(e){}}
+function lies(o){try{var v=JSON.parse(o.getItem(N));return v&&v.salz===S.salz?{n:v.n,k:b(v.k)}:null}catch(e){return null}}
+function merk(o,k){try{o.setItem(N,JSON.stringify({salz:S.salz,n:k.n,k:t(k.k)}))}catch(e){}}
 async function ab(t,salz,n){var m=await C.importKey('raw',new TextEncoder().encode(t),'PBKDF2',false,['deriveBits']);
  return new Uint8Array(await C.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salz,iterations:n},m,256))}
 async function raus(roh,iv,d){try{return new Uint8Array(await C.decrypt({name:'AES-GCM',iv:iv},await C.importKey('raw',roh,'AES-GCM',false,['decrypt']),d))}catch(e){return null}}
 async function haupt16(m){var t=new TextEncoder().encode('al-haupt'),x=new Uint8Array(t.length+16);x.set(t);x.set(m,t.length);return new Uint8Array(await C.digest('SHA-256',x))}
-// Aus der Eingabe wird der Hauptschlüssel: zuerst als Seriencode, sonst als Passwort
+// Vom Zugang zum Hauptschlüssel. Gemerkt wird nur der Zugang, darum wirkt ein gesperrter Code auch auf Geräten, die ihn gespeichert haben
+async function ausZugang(z){var m;if(z.n<0)m=await raus(z.k,b(S.pwiv),b(S.pw));else{var L=b(S.codes);m=z.k.map(function(v,i){return v^L[z.n*16+i]})}
+ if(!m)return null;var h=await haupt16(m);return await raus(h,b(S.iv),b(S.geheim))?h:null}
+// Aus der Eingabe wird ein Zugang: zuerst als Seriencode, sonst als Passwort
 async function haupt(p){
  var A='0123456789ABCDEFGHJKMNPQRSTVWXYZ',c=p.normalize('NFC').toUpperCase().replace(/[\s_-]+/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
  if(/^[0-9A-HJKMNP-TV-Z]{12}$/.test(c)){var n=A.indexOf(c[0])*1024+A.indexOf(c[1])*32+A.indexOf(c[2]),L=b(S.codes),nb=[n>>8,n&255];
   if((n+1)*16<=L.length){var sz=b(S.salz),x=new Uint8Array(sz.length+2);x.set(sz);x.set(nb,sz.length);
-   var m=(await ab(c,x,S.crunden)).slice(0,16).map(function(v,i){return v^L[n*16+i]}),h=await haupt16(m);if(await raus(h,b(S.iv),b(S.geheim)))return h}}
- var k=await raus(await ab(p.normalize('NFC').toLowerCase().replace(/[\s_-]+/g,''),b(S.salz),S.runden),b(S.pwiv),b(S.pw));return k?haupt16(k):null}
-async function auf(roh){
+   var z={n:n,k:(await ab(c,x,S.crunden)).slice(0,16)};if(await ausZugang(z))return z}}
+ var y={n:-1,k:await ab(p.normalize('NFC').toLowerCase().replace(/[\s_-]+/g,''),b(S.salz),S.runden)};return await ausZugang(y)?y:null}
+async function auf(z){
+ var roh=await ausZugang(z);if(!roh)return null;
  var k=await C.importKey('raw',roh,'AES-GCM',false,['decrypt']),priv;
  try{priv=await C.decrypt({name:'AES-GCM',iv:b(S.iv)},k,b(S.geheim))}catch(e){return null}
  var ec={name:'ECDH',namedCurve:'P-256'},pk=await C.importKey('pkcs8',priv,ec,false,['deriveBits']),pu=await C.importKey('raw',b(D.pub),ec,false,[]);
