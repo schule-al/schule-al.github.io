@@ -10,14 +10,15 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]);errs=[]
     async def mk(w,h,touch=False,f=FK):
-      c=await b.new_context(viewport={"width":w,"height":h},has_touch=touch,accept_downloads=True);await c.add_init_script(f"window.__BROKERS={BR}")
+      c=await b.new_context(viewport={"width":w,"height":h},has_touch=touch,accept_downloads=True);await c.add_init_script(f"window.__BROKERS={BR};try{{localStorage.setItem('alplaner-einstieg','1')}}catch(e){{}}")
       g=await c.new_page();g.on("pageerror",lambda e:errs.append(str(e)));await g.goto(f);return g
     def ok(n,c):print("OK " if c else "FEHLER",n)
     t=await mk(1920,950,f=F)
     for i,(a,x) in enumerate([("Mathematik","Matheplan Seite 3, Aufgaben 1 bis 6"),("Triops","Beobachten und ins Forscherheft schreiben"),("Podcast","Skript fertig schreiben, dann erste Aufnahme"),("Kopfrechnen","Zwei Durchgänge, danach Merkliste üben"),("Wahleinheit","Zahlencode oder DrAwL")]):
       e=t.locator(".et").nth(i);await e.locator("[data-f=title]").fill(a);await e.locator("[data-f=text]").fill(x)
-    await t.locator(".et").nth(0).locator("[data-a=link]").click();await t.locator(".lk [data-f=n]").fill("Lernseite");await t.locator(".lk [data-f=u]").fill("schule-al.github.io")
+    await t.locator(".et").nth(0).locator("[data-f=title]").click();await t.locator(".et").nth(0).locator("[data-a=link]").click();await t.locator(".lk [data-f=n]").fill("Lernseite");await t.locator(".lk [data-f=u]").fill("schule-al.github.io")
     await t.screenshot(path=S+"plan.png")
+    await t.evaluate("H.tasks[3].id='12345678';hSave()") # Nummer nur aus Ziffern: darf die Reihenfolge nicht ändern
     code=(await t.text_content("#tCode")).replace(" ","")
     kids=[await mk(1280,620) for _ in range(N)];t0=time.time()
     async def join(k,n):

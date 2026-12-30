@@ -8,4 +8,6 @@
 - Verbindung: öffentliche MQTT-Server, alles mit dem Raumcode verschlüsselt. Der Zugang «public» bei Shiftr ist der öffentliche Gastzugang, kein Geheimnis. Nachrichten können verloren gehen, darum wird alles wiederholt, bis es bestätigt ist.
 - Der Computer der Lehrperson entscheidet (Plätze, Pläne, Zeit). Ändert sich das Nachrichtenformat, brauchen alle die gleiche Version.
 - Versionsnummer an zwei Stellen: `CHANGELOG.md` und Startbildschirm der Kinder-App in `src/planer.html`.
-- Vor jeder neuen Version testen: in `tests/` zuerst `node broker.js 9001 0.05` starten (Test-Server, verliert 5 % der Nachrichten; braucht das Paket `ws`), dann `python3 ablauf.py 25` und `python3 funktionen.py`. Alle Namen in den Tests sind erfunden.
+- Vor jeder neuen Version testen: in `tests/` zuerst `node broker.js 9001 0.05` starten (Test-Server, verliert 5 % der Nachrichten; braucht das Paket `ws`), dann `python3 ablauf.py 25`, `funktionen.py`, `bedienung.py` und `import.py`. Alle Namen in den Tests sind erfunden.
+- Import, Weitergabe und Verbindung mit dem eigenen Gerät (spätere iOS-App): Format und Nachrichten stehen in `docs/schnittstelle.md`. Ändert sich etwas, die Beschreibung und `tests/geraet.mjs` anpassen und ältere Pläne weiterhin lesen.
+- Farben nur über die Variablen in `:root`, damit die dunkle Ansicht stimmt. Knöpfe in der Kinder-App mindestens 44 Pixel hoch.

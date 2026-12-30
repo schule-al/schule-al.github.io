@@ -1,5 +1,27 @@
 # Änderungen
 
+## Alpha 0.3 – 30.12.2026
+Wichtig: Lehrperson und Kinder brauchen beide die neue Version. Laden Sie die Seite neu.
+
+**Für Lehrpersonen**
+- **Plan importieren:** Text aus einer E-Mail einfügen oder eine Datei wählen. Sie sehen zuerst, was ankommt, und übernehmen es für heute oder den nächsten Tag. Den eigenen Plan weitergeben geht als Text, Datei oder E-Mail.
+- **Eigenes Gerät verbinden:** vorbereitet für eine spätere App auf iPhone und iPad.
+- Ruhigere Planseite: Angaben klappen erst beim Anklicken auf. Einstellungen in einem eigenen Fenster.
+- Rückgängig für Ablauf und Aufträge. Vorschau, wie die Kinder den Tag sehen.
+- Die Tabelle der Kinder passt immer ganz auf den Bildschirm. Ein Klick auf einen Namen zeigt Plan, Ziele und Rückmeldungen.
+- Beamer: vor dem Start gross der Code, beim Arbeiten Zeit und Namen, in der Pause gross die Restzeit.
+- Dunkle Ansicht und Schriftgrösse, einstellbar für Beamer und Kinder.
+
+**Für Schülerinnen und Schüler**
+- Kurze Einführung beim ersten Mal.
+- Während der Einheit stehen Timer und Auftrag gross da, der Plan klein am Rand.
+- Jeder Auftrag hat ein Symbol. Knöpfe sind grösser für Finger und Stift.
+- In den letzten Minuten wechselt die Farbe langsam.
+
+**Sicherer**
+- Der Stand wird zusätzlich im offenen Fenster gemerkt, falls der Browser seinen Speicher verliert.
+- Start und Anhalten kommen auch bei schlechter Verbindung schnell bei allen an.
+
 ## Alpha 0.2 – 27.12.2026
 **Neu**
 - **Zwei Apps statt einer:** AL-Planer für Lehrpersonen und eine kleine App für die Kinder. Die Kinder sehen nur, was sie brauchen: Code eingeben, Aufträge einteilen, Timer, Rückmeldung.
