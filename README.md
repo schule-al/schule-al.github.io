@@ -35,6 +35,7 @@
 - `AL-Planer/`: der Unterrichtsplaner AL-Planer für Lehrperson, Kinder und Beamer. Er liegt ebenfalls direkt in diesem Repository.
 - `AL-Tafel/`: die Wandtafel AL-Tafel für Lehrpersonen und die Abstimm-App AL-Abstimmen für die Kinder. Beide zählen als eine App und liegen direkt in diesem Repository; `python3 build.py` baut beide aus `src/`.
 - `werkzeuge/schloss/`: sperrt die Apps für Lehrpersonen. Sie öffnen sich mit einem Seriencode oder dem Passwort.
+- `stand/`: eine kurze Notiz pro App mit Entscheiden und offenen Punkten.
 - Neue App dazu: siehe [CLAUDE.md](CLAUDE.md).
 
 ## Was der Stand bedeutet

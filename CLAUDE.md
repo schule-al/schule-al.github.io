@@ -5,6 +5,11 @@
 - Er steht nur in `status.js`. Neue Apps beginnen mit `alpha`. Beta und Veröffentlicht setzt nur Nic, nie selbst hochstufen.
 - Übersichtsseite: `<span class="al-status" data-app="NAME">`. Infoseite: `<div class="al-status-box" data-app="NAME">` direkt unter dem Einleitungssatz und `<script src="https://schule-al.github.io/status.js" defer></script>` im `<head>`.
 
+## Stand-Notizen
+- Zu jeder App gibt es `stand/NAME.md` mit Entscheiden und offenen Punkten, auch zu Apps mit eigenem Repository. **Zuerst lesen, sobald es um eine App geht.**
+- Bei jeder neuen Version und nach wichtigen Entscheiden nachführen: Version, Datum, Entscheide, Offenes. Erledigtes löschen, höchstens etwa eine Bildschirmseite. Neue Apps bekommen eine eigene Notiz und einen Eintrag in `stand/README.md`.
+- Das Repository ist öffentlich: keine Namen von Kindern oder Kollegen, keine Passwörter, Codes, PINs oder Sicherheitslücken.
+
 ## Texte
 - Leser sind Lehrpersonen ohne technisches Vorwissen. Sie wollen in wenigen Sekunden wissen: Was machen die Kinder oder ich damit? Was kommt heraus? Was muss ich beachten?
 - Auf der Übersicht: eine fette Zeile (`class="was"`, höchstens 8 Wörter), dann 2 bis 4 kurze Sätze. Keine Fachwörter wie Slicer, Export, Ebene, WebRTC, verschlüsselt mit AES.
