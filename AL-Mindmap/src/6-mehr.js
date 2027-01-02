@@ -136,25 +136,47 @@ async function alsPdf(f = 'a4') {
   const x = len, N = 5 + n * 2; add(`xref\n0 ${N}\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`); return new Blob(T, { type: 'application/pdf' });
 }
 
-/* ---------- Tutorial ---------- */
+/* ---------- Tutorial: fünf Schritte für jeden Bereich ---------- */
+const viele = f => [...S.objs.values()].filter(o => !o.del && inhalt(o) && f(o)), ruhig = () => !edId && !handId && !akt && !S.cap;
+const wzK = t => $('tools').querySelector(`[data-t=${t}]`), einK = id => itemsG.querySelector(`[data-id="${id}"]`), ctxB = c => $('ctx').querySelector(`[data-c=${c}]`);
+const merkFeld = (...f) => ({ v: () => JSON.stringify(viele(() => true).map(o => [o.id, f.map(k => o[k] ?? null)])), ok: m => { const a = new Map(JSON.parse(m).map(([i, w]) => [i, JSON.stringify(w)])); return ruhig() && viele(() => true).some(o => a.has(o.id) && a.get(o.id) !== JSON.stringify(f.map(k => o[k] ?? null))); } });
+const mehrVon = f => ({ v: () => String(viele(f).length), ok: m => ruhig() && viele(f).length > +m });
+const TUT = {
+  mind: { titel: 'Meine erste Mindmap', f: () => mind('klassisch', ['Mein Thema', ['Ast 1', 'Ast 2']]), ende: 'Probiere auch «Liste» und «Anordnen» in der Werkzeugleiste.', st: [
+    { t: 'Dein Thema', x: 'Tippe doppelt auf «Mein Thema» und schreibe, worum es geht. Schliesse mit Enter ab.', ok: () => ruhig() && lebt('root').text !== 'Mein Thema' && (lebt('root').text || lebt('root').ink), z: () => einK('root') },
+    { t: 'Ein neuer Ast', x: 'Tippe das Thema an und dann auf ein grünes Plus. Schreibe deinen ersten Gedanken.', ...mehrVon(o => o.t === 'n' && (o.text || o.ink)), z: () => overG.querySelector('[data-hd^=neu]') || einK('root') },
+    { t: 'Gedanken weiterführen', x: 'Tippe einen Ast an und hänge mit dem grünen Plus einen weiteren Gedanken daran.', ok: () => ruhig() && viele(o => o.p && o.p !== 'root' && (o.text || o.ink)).length > 0, z: () => overG.querySelector('[data-hd=neu]') },
+    { t: 'Farbe', x: 'Wähle einen Ast aus und gib ihm mit «Farbe» eine neue Farbe.', ...merkFeld('col'), z: () => ctxB('acol') },
+    { t: 'Umordnen', x: 'Ziehe einen Ast auf einen anderen oder auf die andere Seite.', ...merkFeld('p', 'side', 'o'), z: () => null }] },
+  dia: { titel: 'Mein erstes Diagramm', f: () => board('dia', [F('s1', 'oval', 0, 0, 200, 70, 'Start', { fill: '#dcf5ea', stroke: '#16935f' })]), ende: 'Mit «Pfeil» links verbindest du auch Formen, die weit auseinander liegen.', st: [
+    { t: 'Beschriften', x: 'Tippe doppelt auf «Start» und schreibe, womit dein Ablauf beginnt. Tippe danach auf die leere Fläche.', ok: () => ruhig() && lebt('s1') && lebt('s1').text !== 'Start' && !!(lebt('s1').text || lebt('s1').ink), z: () => einK('s1') },
+    { t: 'Weiterbauen', x: 'Tippe die Form an und dann auf einen grünen Pfeil. So entsteht der nächste Schritt.', ...mehrVon(o => o.t === 'c'), z: () => overG.querySelector('[data-hd=pf-s]') || einK('s1') },
+    { t: 'Eine andere Form', x: 'Wähle links «Formen», dann zum Beispiel «Entscheidung», und tippe auf eine freie Stelle.', ...mehrVon(o => o.t === 's'), z: () => tool === 'form' ? null : wzK('form') },
+    { t: 'Verbinden', x: 'Wähle links «Pfeil». Drücke auf eine Form und ziehe zu einer anderen.', ...mehrVon(o => o.t === 'c'), z: () => tool === 'linie' ? null : wzK('linie') },
+    { t: 'Farbe', x: 'Tippe eine Form an und ändere mit «Füllung» ihre Farbe.', ...merkFeld('fill'), z: () => ctxB('fill') }] },
+  white: { titel: 'Mein erstes Whiteboard', f: () => board('white', []), ende: 'Lade mit «Zusammen» andere ein, dann arbeitet ihr gleichzeitig auf dieser Fläche.', st: [
+    { t: 'Ein Zettel', x: 'Wähle links «Zettel», tippe auf die Fläche und schreibe eine Idee. Tippe danach daneben.', ...mehrVon(o => o.k === 'notiz' && (o.text || o.ink)), z: () => tool === 'notiz' ? null : wzK('notiz') },
+    { t: 'Verschieben', x: 'Ziehe deinen Zettel an eine andere Stelle.', ...merkFeld('x', 'y'), z: () => { const o = viele(o => o.k === 'notiz')[0]; return o && einK(o.id); } },
+    { t: 'Zeichnen', x: 'Wähle links «Stift» und zeichne etwas neben den Zettel.', ...mehrVon(o => o.t === 'p' || (o.t === 's' && o.k !== 'notiz')), z: () => tool === 'stift' ? null : wzK('stift') },
+    { t: 'Radieren', x: 'Wähle links «Radierer» und fahre über einen Strich.', v: () => String(viele(o => o.t === 'p').length), ok: m => ruhig() && (+m === 0 || viele(o => o.t === 'p').length < +m), z: () => tool === 'radierer' ? null : wzK('radierer') },
+    { t: 'Farbe', x: 'Wähle links «Auswahl», tippe den Zettel an und ändere mit «Füllung» die Farbe.', ...merkFeld('fill'), z: () => ctxB('fill') || (tool === 'sel' ? null : wzK('sel')) }] },
+  info: { titel: 'Meine erste Infografik', f: () => board('info', [T('t', 60, 60, 674, 66, 'Mein Titel', 40, { al: 'middle', tc: '#1f4fa6' }), { id: 'c1', t: 'h', kind: 'balken', x: 80, y: 480, w: 634, h: 320, text: 'Meine Zahlen', data: [{ l: 'A', w: 4, c: PAL[0] }, { l: 'B', w: 7, c: PAL[2] }, { l: 'C', w: 3, c: PAL[5] }], z: 900 }], { page: 'hoch', col: '#ffffff' }), ende: 'Unter «Sichern» machst du daraus ein Bild, ein PDF oder ein Poster.', st: [
+    { t: 'Der Titel', x: 'Tippe doppelt auf «Mein Titel» und schreibe dein Thema. Tippe danach daneben.', ok: () => ruhig() && lebt('t') && lebt('t').text !== 'Mein Titel' && !!lebt('t').text, z: () => einK('t') },
+    { t: 'Deine Zahlen', x: 'Tippe doppelt auf das Diagramm, ändere Namen und Zahlen und tippe auf «Fertig».', v: () => JSON.stringify(lebt('c1')?.data), ok: m => $('modal').classList.contains('hidden') && JSON.stringify(lebt('c1')?.data) !== m, z: () => einK('c1') },
+    { t: 'Ein Symbol', x: 'Wähle links «Symbol», such dir ein Bild aus und tippe auf das Blatt.', ...mehrVon(o => o.t === 'g'), z: () => tool === 'symbol' ? null : wzK('symbol') },
+    { t: 'Grösse', x: 'Ziehe an einem runden Punkt in der Ecke, um das Symbol grösser zu machen.', ...merkFeld('w', 'h'), z: () => overG.querySelector('[data-hd=g-se]') },
+    { t: 'Text dazu', x: 'Wähle links «Text», tippe unter das Symbol und schreibe eine kurze Erklärung.', ...mehrVon(o => o.k === 'text' && o.text), z: () => tool === 'text' ? null : wzK('text') }] }
+};
 const tutorial = {
-  an: false, i: 0, m: null,
-  start() { const D = ausVorlage(mind('klassisch', ['Mein Thema', ['Ast 1', 'Ast 2']]), 'Meine erste Mindmap'); neuLeer(); S.id = 'd' + rnd(12); D.get('meta').did = S.id; S.objs = D; S.lam = 1; insWerk(); sichere(true); this.an = true; this.i = 0; this.setz(); },
-  N: () => [...S.objs.values()].filter(o => o.t === 'n' && !o.del),
-  st: [
-    { t: 'Dein Thema', x: 'Tippe doppelt auf «Mein Thema» und schreibe, worum es geht. Schliesse mit Enter ab.', ok: () => !edId && lebt('root').text !== 'Mein Thema' && (lebt('root').text || lebt('root').ink), z: () => itemsG.querySelector('[data-id=root]') },
-    { t: 'Ein neuer Ast', x: 'Tippe das Thema an und dann auf ein grünes Plus. Schreibe deinen ersten Gedanken.', v: () => ({ n: tutorial.N().length }), ok: m => !edId && !handId && tutorial.N().length > m.n, z: () => overG.querySelector('[data-hd^=neu]') || itemsG.querySelector('[data-id=root]') },
-    { t: 'Gedanken weiterführen', x: 'Tippe einen Ast an und hänge mit dem grünen Plus einen weiteren Gedanken daran.', ok: () => !edId && !handId && tutorial.N().some(o => o.p && o.p !== 'root' && (o.text || o.ink)), z: () => overG.querySelector('[data-hd=neu]') },
-    { t: 'Farbe', x: 'Wähle einen Ast aus und gib ihm oben mit «Farbe» eine neue Farbe.', v: () => ({ c: JSON.stringify(tutorial.N().filter(o => o.id !== 'root').map(o => [o.id, o.col]).sort()) }), ok: m => { const a = new Map(JSON.parse(m.c)); return tutorial.N().some(o => a.has(o.id) && (a.get(o.id) || '') !== (o.col || '')); }, z: () => $('ctx').querySelector('[data-c=acol]') },
-    { t: 'Umordnen', x: 'Ziehe einen Ast auf einen anderen oder auf die andere Seite.', v: () => ({ c: JSON.stringify(tutorial.N().map(o => [o.id, o.p + '|' + o.side + '|' + o.o])) }), ok: m => { const a = new Map(JSON.parse(m.c)); return !akt && tutorial.N().some(o => a.has(o.id) && a.get(o.id) !== o.p + '|' + o.side + '|' + o.o); }, z: () => null }
-  ],
-  setz() { const s = this.st[this.i], b = $('tut'); this.m = s?.v ? s.v() : null; b.classList.remove('hidden'); b.innerHTML = s ? `<div class="tp">${this.st.map((_, i) => `<i class="${i < this.i ? 'f' : i === this.i ? 'j' : ''}"></i>`).join('')}</div><h3>${s.t}</h3><p>${s.x}</p><button class="zu2" data-e>Tutorial beenden</button>` : `<h3>Geschafft</h3><p>Du kannst jetzt Mindmaps bauen. Probiere auch «Liste» und «Anordnen» in der linken Leiste. Mit «Profi» kommen noch mehr Werkzeuge dazu.</p><button class="gross" data-e>Weiterarbeiten</button>`; this.ring(); },
+  an: false, i: 0, m: null, st: [], ende: '',
+  start(t = 'mind') { const Q = TUT[t], D = ausVorlage(Q.f(), Q.titel); neuLeer(); S.id = 'd' + rnd(12); D.get('meta').did = S.id; S.objs = D; S.lam = 1; insWerk(); sichere(true); this.st = Q.st; this.ende = Q.ende; this.an = true; this.i = 0; this.setz(); },
+  setz() { const s = this.st[this.i], b = $('tut'); this.m = s?.v ? s.v() : null; b.classList.remove('hidden'); b.innerHTML = s ? `<div class="tp">${this.st.map((_, i) => `<i class="${i < this.i ? 'f' : i === this.i ? 'j' : ''}"></i>`).join('')}</div><h3>${s.t}</h3><p>${s.x}</p><button class="zu2" data-e>Tutorial beenden</button>` : `<h3>Geschafft</h3><p>${this.ende} Mit «Profi» kommen noch mehr Werkzeuge dazu.</p><button class="gross" data-e>Weiterarbeiten</button>`; this.ring(); },
   pruef() { if (!this.an) return; const s = this.st[this.i]; if (!s) return; if (s.ok(this.m)) { this.i++; this.setz(); } this.ring(); },
-  ring() { const s = this.an && this.st[this.i], e = s && !edId && !akt?.los && $('modal').classList.contains('hidden') ? s.z() : null, r = e?.getBoundingClientRect(), R = $('ring'); R.classList.toggle('hidden', !r || !r.width); if (r) Object.assign(R.style, { left: r.left - 7 + 'px', top: r.top - 7 + 'px', width: r.width + 14 + 'px', height: r.height + 14 + 'px' }); },
+  ring() { const s = this.an && this.st[this.i], e = s && !edId && !akt?.los && $('modal').classList.contains('hidden') && $('pop').classList.contains('hidden') ? s.z() : null, r = e?.getBoundingClientRect(), R = $('ring'); R.classList.toggle('hidden', !r || !r.width); if (r) Object.assign(R.style, { left: r.left - 7 + 'px', top: r.top - 7 + 'px', width: r.width + 14 + 'px', height: r.height + 14 + 'px' }); },
   stop() { this.an = false; $('tut').classList.add('hidden'); $('ring').classList.add('hidden'); }
 };
 $('tut').addEventListener('pointerdown', e => e.stopPropagation()); $('tut').onclick = e => { if (e.target.closest('[data-e]')) tutorial.stop(); };
-$('bTut').onclick = () => { if (!helpAn()) tutorial.start(); };
+$('bTut').onclick = () => { if (helpAn()) return; const d = modal(`<h2>Was möchtest du lernen?</h2><p>Jede Einführung hat fünf kleine Schritte.</p><div class="pl gr">${Object.entries(BEREICHE).map(([k, b]) => `<button data-t="${k}"><i style="width:18px;height:18px;border-radius:6px;background:${b.col}"></i><span><b>${b.name}</b><br><small>${b.info}</small></span></button>`).join('')}</div>`); d.onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if (t) { modalZu(); tutorial.start(t); } }; };
 
 /* ---------- Lehrpersonen-Ansicht: alle Gruppen auf einen Blick ---------- */
 const putD = (D, o) => { o = { ...o, v: [++D.lam, SID] }; D.objs.set(o.id, o); D.raus.set(o.id, o); D.neu(); };

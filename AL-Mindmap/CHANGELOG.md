@@ -1,5 +1,23 @@
 # Änderungen
 
+## Alpha 0.4 – 02.01.2027
+**Neu**
+- **Startseite:** «Weiterarbeiten» öffnet das letzte Projekt. Vorlagen sind nach Zweck geordnet, mit Filter und Suche.
+- **Leiste beim Element:** Die Knöpfe erscheinen neben der Auswahl und suchen sich einen freien Platz.
+- **Farben:** zuletzt benutzte zuoberst, Aussehen auf andere Elemente übertragen.
+- **Ausrichten und verteilen**, **Übersichtskarte** bei grossen Projekten.
+- **Finger und Stift:** grössere Knöpfe, langes Drücken öffnet ein Menü, Striche werden auf Wunsch saubere Formen.
+- **Werkzeugleiste** links oder rechts, einstellbar in den Einstellungen.
+- **Tutorials** für alle vier Bereiche.
+- **Verbindung in Worten** und **«Zurückholen»** nach dem Löschen.
+
+## Alpha 0.3 – 26.12.2026
+**Neu**
+- **Mindmap-Vorlagen:** Sachthema erforschen, Tier erforschen, Wortfeld, Wortfamilie, Lernplan.
+- **Diagramm-Vorlagen:** Vergleichstabelle, Nahrungskette, Nahrungsnetz, Spannungsbogen.
+- **Whiteboard-Vorlagen:** Klassenrat, Projekt planen, Platzdeckchen für 3 und für 5 Kinder.
+- **Infografik-Vorlage:** Umfrage auswerten.
+
 ## Alpha 0.2 – 26.12.2026
 **Neu**
 - **Einfach- und Profi-Modus:** Am Anfang sind nur die wichtigsten Werkzeuge sichtbar.

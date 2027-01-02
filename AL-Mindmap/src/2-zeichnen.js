@@ -167,7 +167,7 @@ function formSvg(o) {
   let s = '';
   if (o.k === 'notiz') s = `<path d="M${r1(o.x + 3)} ${r1(o.y + 5)}h${r1(o.w)}v${r1(o.h)}h${r1(-o.w)}z" fill="#231c33" opacity=".13"/><path d="${formPfad('rechteck', o.x, o.y, o.w, o.h)}" fill="${fill}"/>`;
   else if (o.k === 'text') s = `<rect x="${r1(o.x)}" y="${r1(o.y)}" width="${r1(o.w)}" height="${r1(o.h)}" fill="${fill === 'none' ? 'transparent' : fill}"/>`;
-  else s = `<path d="${formPfad(o.k, o.x, o.y, o.w, o.h)}" fill="${fill}"${o.op ? ` fill-opacity="${clamp(o.op, .1, 1)}"` : ''}${o.stroke === 'none' ? '' : ` stroke="${o.stroke || '#231c33'}" stroke-width="${o.lw || 2.5}" stroke-linejoin="round"`}/>`;
+  else s = `<path d="${formPfad(o.k, o.x, o.y, o.w, o.h)}" fill="${fill === 'none' ? 'transparent' : fill}"${o.op ? ` fill-opacity="${clamp(o.op, .1, 1)}"` : ''}${o.stroke === 'none' ? '' : ` stroke="${o.stroke || '#231c33'}" stroke-width="${o.lw || 2.5}" stroke-linejoin="round"`}/>`;
   if (o.text) s += textSvg(t.z, al === 'middle' ? o.x + o.w / 2 : al === 'end' ? o.x + o.w - (o.k === 'text' ? 0 : 10) : o.x + (o.k === 'text' ? 0 : 10), t.cy, t.fs, tc, al);
   if (o.ink?.length) { const B = tinteBox(o.ink), hh = o.text ? t.bh * .5 : t.bh, k = Math.min(t.bw / B.w, hh / B.h, .55), my = o.text ? t.cy + t.bh * .52 : t.cy; s += tinteSvg(o.ink, B, o.x + o.w / 2 - B.w * k / 2, my - B.h * k / 2, k, tc); }
   return s;

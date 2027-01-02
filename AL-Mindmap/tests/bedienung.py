@@ -8,6 +8,9 @@ def ok(n,c,x=""):
   global bad
   if not c: bad+=1
   print("OK    " if c else "FEHLER",n,x if not c else "")
+async def C(g,n):
+  if not await g.locator(f"#ctx [data-c={n}]").count(): await C(g,"mehr")
+  await g.click(f"#ctx [data-c={n}]")
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]);c=await b.new_context(viewport={"width":1920,"height":950},accept_downloads=True)
@@ -46,7 +49,7 @@ async def main():
     n=await J(lebend+".length");await g.click("#bHeim");await W();await g.set_input_files("#fDatei","tests/exp.almap");await g.wait_for_timeout(500);ok("Datei oeffnen",await J(lebend+".length")==n);await g.click("#bHeim");await W();ok("Zwei Projekte",await g.locator(".proj").count()==2)
     # Diagramm
     await neu("dia",1);await g.mouse.click(*await mid("Ende"));await W();h=await g.locator("[data-hd=pf-e]").bounding_box();await g.mouse.click(h["x"]+h["width"]/2,h["y"]+h["height"]/2);await W();await g.keyboard.type("Neu");await g.keyboard.press("Escape");await W()
-    ok("Pfeil baut weiter",await J("(()=>{const o="+lebend+".find(o=>o.text==='Neu');return "+lebend+".some(c=>c.t==='c'&&c.b.id===o.id)})()"))
+    ok("Pfeil baut weiter",await J("(()=>{const o="+lebend+".find(o=>o.text==='Neu');return o.id!=='f5'&&"+lebend+".some(c=>c.t==='c'&&c.b.id===o.id)})()"))
     x0=await J("S.objs.get('f3').x");m=await mid("f3");await zieh(m,[m[0]-150,m[1]+3]);ok("Verschieben",abs(await J("S.objs.get('f3').x")-x0)>60);await g.screenshot(path="tests/b_dia.png")
     h=await g.locator("[data-hd=g-se]").bounding_box();w0=await J("S.objs.get('f3').w");q=[h["x"]+h["width"]/2,h["y"]+h["height"]/2];await zieh(q,[q[0]+60,q[1]+40]);ok("Groesse",await J("S.objs.get('f3').w")>w0+20)
     await g.keyboard.press("Control+a");await W();await g.keyboard.press("Control+c");await g.keyboard.press("Control+v");await W();ok("Kopieren",await J(lebend+".filter(o=>o.t==='c').length")==12 or await J(lebend+".filter(o=>o.t==='c').length")==14,await J(lebend+".filter(o=>o.t==='c').length"))
@@ -61,7 +64,7 @@ async def main():
     await g.click(".tool[data-t=radierer]");await g.mouse.move(290,330);await g.mouse.down();await g.mouse.move(560,330,steps=30);await g.mouse.up();await W();ok("Radierer",await J(lebend+".filter(o=>o.t==='p').length")==0);await g.click("#bHeim");await W()
     # Infografik
     await neu("info",2);await g.mouse.dblclick(*await mid("Umfrage"));await W();await g.locator(".dz [data-f=w]").nth(0).fill("12,5");await g.screenshot(path="tests/b_zahl.png");await g.click("[data-ok]");await W();ok("Zahlen",await J("S.objs.get('c1').data[0].w")==12.5)
-    await g.mouse.click(*await mid("Mein Thema in Zahlen"));await W();await g.click("#ctx [data-c=tc]");await W();await g.screenshot(path="tests/b_info.png");await g.click("#pop [data-v='c:#e2373f']");await W();ok("Schriftfarbe",await J("S.objs.get('t').tc")=="#e2373f")
+    await g.mouse.click(*await mid("Mein Thema in Zahlen"));await W();await C(g,"tc");await W();await g.screenshot(path="tests/b_info.png");await g.click("#pop [data-v='c:#e2373f']");await W();ok("Schriftfarbe",await J("S.objs.get('t').tc")=="#e2373f")
     await g.keyboard.press("Escape");await g.click("#helpBtn");await g.mouse.move(40,130);await W();ok("Hilfe",await g.is_visible("#helpTip"));await g.screenshot(path="tests/b_hilfe.png");await g.click("#helpBtn")
     nh=await J("[...document.querySelectorAll('header button,#tools button')].filter(b=>!b.dataset.h).length");ok("Hilfetext ueberall",nh==0)
     await g.reload();await g.evaluate("localStorage.setItem('al-mindmap-profi','1')");await g.reload();await g.wait_for_selector("body[data-bereit]");ok("Nach Neuladen alles da",await g.locator(".proj").count()==5)

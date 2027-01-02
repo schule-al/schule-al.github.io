@@ -1,11 +1,11 @@
 /* AL-Mindmap – Knöpfe, Fenster, Startseite, Raum, Abstimmen, Zeigen, Export */
-let toastT; const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('an'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('an'), 3200); };
+let toastT; const toast = (t, knopf, f) => { const e = $('toast'); e.textContent = t; e.classList.toggle('mit', !!knopf); if (knopf) { const b = document.createElement('button'); b.textContent = knopf; b.onclick = () => { e.classList.remove('an', 'mit'); f(); }; e.append(b); } e.classList.add('an'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('an', 'mit'), knopf ? 7000 : 3200); };
 const zeigeStand = t => { $('stand').textContent = t; };
 const helpAn = () => document.body.classList.contains('helpmode');
 
 /* ---------- Werkzeuge ---------- */
 const WZ = {
-  sel: ['mouse-pointer-2', 'Auswahl', 'Auswählen|Antippen wählt aus, ziehen verschiebt, doppelt tippen schreibt. Mit gedrückter Umschalttaste wählst du mehreres aus.'],
+  sel: ['mouse-pointer-2', 'Auswahl', 'Auswählen|Antippen wählt aus, ziehen verschiebt, doppelt tippen schreibt. Lange drücken öffnet ein Menü. Mit gedrückter Umschalttaste wählst du mehreres aus.'],
   hand: ['hand', 'Hand', 'Hand|Verschiebt die Ansicht. Mit zwei Fingern oder gedrückter Leertaste geht es immer.'],
   stift: ['pencil', 'Stift', 'Stift|Zeichnet frei. Beim Antippen wählst du Farbe und Dicke. Sobald du den Eingabestift benutzt, verschiebt der Finger nur noch die Ansicht.'],
   marker: ['highlighter', 'Leuchtstift', 'Leuchtstift|Hebt etwas durchsichtig hervor.'],
@@ -43,7 +43,7 @@ $('tools').onclick = e => {
   else if (t === 'linie') pop(b, linienWahl(opt.linie), v => { opt.linie = v; popZu(); });
 };
 const linienWahl = a => `<div class="pl">${[['gerade', 'Gerade', 'move-up-right'], ['winkel', 'Mit Ecken', 'corner-down-right'], ['bogen', 'Geschwungen', 'spline']].map(([k, n, i]) => `<button data-v="${k}" class="${a === k ? 'an' : ''}">${ic(i)}${n}</button>`).join('')}</div>`;
-function stiftWahl(b) { const h = () => `<h4>Farbe</h4><div class="fgrid">${PAL.map(c => `<button data-v="${c}" class="${opt.col === c ? 'an' : ''}" style="background:${c}" aria-label="Farbe"></button>`).join('')}</div><h4>Dicke</h4><div class="seg">${[2, 4, 8, 14].map(w => `<button data-v="${w}" class="${opt.lw === w ? 'an' : ''}" aria-label="Dicke ${w}"><svg width="40" height="18"><path d="M5 9h30" stroke="#231c33" stroke-width="${w}" stroke-linecap="round"/></svg></button>`).join('')}</div>`; pop(b, h(), v => { if (v[0] === '#') opt.col = v; else opt.lw = +v; $('pop').innerHTML = h(); }); }
+function stiftWahl(b) { const h = () => `<h4>Farbe</h4><div class="fgrid">${PAL.map(c => `<button data-v="${c}" class="${opt.col === c ? 'an' : ''}" style="background:${c}" aria-label="Farbe"></button>`).join('')}</div><h4>Dicke</h4><div class="seg">${[2, 4, 8, 14].map(w => `<button data-v="${w}" class="${opt.lw === w ? 'an' : ''}" aria-label="Dicke ${w}"><svg width="40" height="18"><path d="M5 9h30" stroke="#231c33" stroke-width="${w}" stroke-linecap="round"/></svg></button>`).join('')}</div><div class="pl" style="margin-top:10px"><button data-v="sauber" class="${opt.sauber ? 'an' : ''}">${ic('shapes')}<span>Striche werden Formen: ${opt.sauber ? 'an' : 'aus'}<br><small>Kreis, Rechteck, Dreieck, Raute, Linie</small></span></button></div>`; pop(b, h(), v => { if (v === 'sauber') { opt.sauber = !opt.sauber; ls.set('sauber', opt.sauber ? '1' : '0'); } else if (v[0] === '#') { opt.col = v; merkeFarbe(v); } else opt.lw = +v; $('pop').innerHTML = h(); }); }
 const SYM = () => Object.keys(ICONS).filter(k => k.startsWith('s-')).map(k => k.slice(2));
 const symbolWahl = (b, f, kein) => pop(b, `${kein ? '<div class="pl"><button data-v="">Kein Symbol</button></div>' : ''}<div class="sgrid">${SYM().map(n => `<button data-v="${n}" aria-label="${n}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#231c33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS['s-' + n]}</svg></button>`).join('')}</div>`, f);
 function blatt(b) {
@@ -54,13 +54,13 @@ function blatt(b) {
 
 /* ---------- Kleine Auswahl ---------- */
 let popF = null, popAn = null;
-function pop(an, html, f) { const p = $('pop'); if (popAn === an && !p.classList.contains('hidden')) return popZu(); popAn = an; popF = f; p.innerHTML = html; p.classList.remove('hidden'); const r = an.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, seite = an.closest('#tools'); p.style.left = clamp(seite ? r.right + 10 : r.left + r.width / 2 - w / 2, 10, innerWidth - w - 10) + 'px'; p.style.top = clamp(seite ? r.top - 10 : r.bottom + 8, 10, Math.max(10, innerHeight - h - 10)) + 'px'; }
+function pop(an, html, f) { const p = $('pop'); if (popAn === an && !p.classList.contains('hidden')) return popZu(); popAn = an; popF = f; p.innerHTML = html; p.classList.remove('hidden'); const r = an.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, seite = an.closest('#tools'); p.style.left = clamp(seite ? r.left > innerWidth / 2 ? r.left - w - 10 : r.right + 10 : r.left + r.width / 2 - w / 2, 10, innerWidth - w - 10) + 'px'; p.style.top = clamp(seite ? r.top - 10 : r.bottom + 8, 10, Math.max(10, innerHeight - h - 10)) + 'px'; }
 function popZu() { $('pop').classList.add('hidden'); popAn = null; }
 $('pop').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b && popF) popF(b.dataset.v); });
 addEventListener('pointerdown', e => { if (!e.target.closest('#pop,#ctx,#tools,.proj .mehr,.dz .fb')) popZu(); }, true);
 
 /* ---------- Leiste zur Auswahl ---------- */
-let ctxK = '';
+let ctxK = '', ctxAuf = false, ctxSel = '';
 function maleCtx() {
   const c = $('ctx'); if (!sel.length || edId || praes.an || voteAn() || akt?.los) { if (!c.classList.contains('hidden')) { c.classList.add('hidden'); ctxK = ''; } return; }
   const O = sel.map(lebt).filter(Boolean), o = O[0]; if (!o) return; const einz = O.length === 1, art = new Set(O.map(a => a.t)), nur = t => art.size === 1 && art.has(t);
@@ -80,15 +80,24 @@ function maleCtx() {
     if (einz && profi && typ() !== 'info') b('kom', ic('message-square'), 'Kommentar', 'Kommentar|Heftet eine Rückmeldung an.');
     if (profi) b('vorn', ic('bring-to-front'), 'Nach vorne', 'Nach vorne|Legt es über alles andere.'); if (profi) b('hinten', ic('send-to-back'), 'Nach hinten', 'Nach hinten|Legt es unter alles andere.'); b('dup', ic('copy'), 'Kopie', 'Kopie|Macht eine Kopie. Taste: Strg + D');
   }
+  if (O.filter(a => a.w).length > 1) K.unshift(`<button data-c="aus" data-h="Ausrichten|Bringt die ausgewählten Elemente in eine Reihe oder verteilt sie gleichmässig.">${ic('align-start-vertical')}<span>Ausrichten</span></button>`);
+  if (profi && einz && 'nscpg'.includes(o.t) && o.id !== 'root') b('stil', ic('paintbrush'), 'Übertragen', 'Aussehen übertragen|Merkt sich Farbe und Schrift. Danach tippst du an, was gleich aussehen soll.');
   if (o.id !== 'root') b('weg', ic('trash-2'), 'Löschen', 'Löschen|Löscht die Auswahl. Mit «Rückgängig» kommt sie zurück.');
-  const k = K.join(''); if (k !== ctxK) { c.innerHTML = k; ctxK = k; } c.classList.remove('hidden');
+  if (ctxSel !== sel.join()) { ctxSel = sel.join(); ctxAuf = false; }
+  const zeig = K.length > 7 && !ctxAuf ? [...K.slice(0, 5), `<button data-c="mehr" data-h="Mehr|Zeigt alle Knöpfe für dieses Element.">${ic('ellipsis')}<span>Mehr</span></button>`, K.at(-1)] : K;
+  const k = zeig.join(''); if (k !== ctxK) { c.innerHTML = k; ctxK = k; } c.classList.remove('hidden'); platzCtx();
 }
-const farbWahl = (an, liste, akt0, f) => pop(an, `<div class="fgrid">${liste.map(c => `<button data-v="${c}" class="${c === 'none' ? 'kein ' : ''}${akt0 === c ? 'an' : ''}" style="${c === 'none' ? '' : 'background:' + c}" aria-label="${c === 'none' ? 'Keine Farbe' : 'Farbe'}"></button>`).join('')}</div>`, v => { f(v); popZu(); });
+const farbKnopf = (c, akt0) => `<button data-v="${c}" class="${c === 'none' ? 'kein ' : ''}${akt0 === c ? 'an' : ''}" style="${c === 'none' ? '' : 'background:' + c}" aria-label="${c === 'none' ? 'Keine Farbe' : 'Farbe'}"></button>`;
+const farbWahl = (an, liste, akt0, f) => pop(an, `${letzteFarben(liste).length ? `<h4>Zuletzt benutzt</h4><div class="fgrid">${letzteFarben(liste).map(c => farbKnopf(c, akt0)).join('')}</div><h4>Alle Farben</h4>` : ''}<div class="fgrid">${liste.map(c => `<button data-v="${c}" class="${c === 'none' ? 'kein ' : ''}${akt0 === c ? 'an' : ''}" style="${c === 'none' ? '' : 'background:' + c}" aria-label="${c === 'none' ? 'Keine Farbe' : 'Farbe'}"></button>`).join('')}</div>`, v => { merkeFarbe(v); popZu(); f(v); });
 const alleSel = f => tu(() => sel.forEach(id => { const o = lebt(id); if (o) upd(id, typeof f === 'function' ? f(o) : f); }));
 $('ctx').addEventListener('pointerdown', e => e.stopPropagation());
 $('ctx').onclick = e => {
-  const b = e.target.closest('[data-c]'); if (!b || helpAn()) return; const v = b.dataset.c, id = sel[0], o = lebt(id); if (!o) return;
+  const b = e.target.closest('[data-c]'); if (b && !helpAn()) ctxTu(b.dataset.c, b);
+};
+function ctxTu(v, b) {
+  const id = sel[0], o = lebt(id); if (!o) return;
   const F = {
+    mehr: () => { ctxAuf = true; maleCtx(); }, stil: () => pinselStart(o), aus: () => ausrichtWahl(b),
     hand: () => hand(id), nbild: () => { if (o.src) pop(b, `<div class="pl"><button data-v="n">${ic('image-plus')} Anderes Bild</button><button data-v="w">${ic('trash-2')} Bild entfernen</button></div>`, v => { popZu(); if (v === 'w') tu(() => upd(id, { src: undefined, bw: undefined, bh: undefined })); else { bildZiel = id; $('fBild').click(); } }); else { bildZiel = id; $('fBild').click(); } }, nlink: () => linkFenster(id), nnote: () => notiz(id), kom: () => kommentare(id),
     ast: () => astDazu(id), neben: () => astDaneben(id), text: () => schreibe(id), zahl: () => zahlen(id), weg: () => loesche(), dup: () => { kopiere(); fuegeEin(); S.neu(); },
     acol: () => farbWahl(b, PAL, o.col, c => tu(() => upd(id, { col: c }))), asym: () => symbolWahl(b, s => { tu(() => upd(id, { ic: s || undefined })); popZu(); }, true),
@@ -99,7 +108,7 @@ $('ctx').onclick = e => {
     vorn: () => tu(() => { let z = oben(); [...sel].map(lebt).sort((a, b) => a.z - b.z).forEach(q => upd(q.id, { z: z++ })); }), hinten: () => tu(() => { let z = unten(); [...sel].map(lebt).sort((a, b) => b.z - a.z).forEach(q => upd(q.id, { z: z-- })); })
   };
   F[v]?.();
-};
+}
 
 /* ---------- Kopfzeile ---------- */
 function maleKopf() {
@@ -140,7 +149,7 @@ $('bListeZu').onclick = () => { document.body.classList.remove('mit-liste'); set
 
 /* ---------- Fenster ---------- */
 let mZu = null;
-function modal(html, klasse = '', zuF = null) { popZu(); const m = $('modal'), d = m.firstElementChild; d.className = 'dlg ' + klasse; d.innerHTML = `<button class="ib d zu" data-zu aria-label="Schliessen">${ic('x')}</button>` + html; m.classList.remove('hidden'); mZu = zuF; d.querySelector('[autofocus]')?.focus(); return d; }
+function modal(html, klasse = '', zuF = null) { popZu(); const m = $('modal'), d = m.firstElementChild; d.className = 'dlg ' + klasse; d.innerHTML = `<button class="ib d zu" data-zu aria-label="Schliessen">${ic('x')}</button>` + html; m.classList.remove('hidden'); d.scrollTop = 0; mZu = zuF; d.querySelector('[autofocus]')?.focus(); return d; }
 function modalZu() { $('modal').classList.add('hidden'); const f = mZu; mZu = null; f?.(); }
 $('modal').addEventListener('click', e => { if (e.target === $('modal') || e.target.closest('[data-zu]')) modalZu(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').classList.contains('hidden')) { e.stopPropagation(); modalZu(); } }, true);
@@ -206,7 +215,7 @@ $('bSichern').onclick = e => pop($('bSichern'), `<div class="pl"><button data-v=
 Raum.wechsel = neu => {
   const n = Net.up(), a = Raum.an, L = [...Raum.leute.values()]; $('bRaum').innerHTML = a ? `<i class="pt ${n ? 'gut' : ''}"></i>${ic('users')}<span>${S.code}</span>` : `${ic('users')}<span>Zusammen</span>`;
   $('leute').innerHTML = a ? L.slice(0, 6).map(p => `<i style="background:${p.c};color:${tinte(p.c)}" title="${esc(p.n)}">${esc(p.n.slice(0, 2))}</i>`).join('') + (L.length > 6 ? `<i style="background:#6b6380">+${L.length - 6}</i>` : '') : '';
-  if (neu && S.id) toast(neu + ' ist im Raum.'); if (a) meld(); maleZeiger(); const f = $('raumInfo'); if (f) f.innerHTML = raumInfo();
+  maleNetz(); if (neu && S.id) toast(neu + ' ist im Raum.'); if (a) meld(); maleZeiger(); const f = $('raumInfo'); if (f) f.innerHTML = raumInfo();
 };
 const raumInfo = () => `<p>${Net.up() ? 'Verbunden.' : 'Verbindung wird gesucht. Du kannst weiterarbeiten, alles wird nachgeholt.'}</p><ul class="ll"><li><i style="background:${Raum.farbe}"></i>${esc(Raum.name || 'Ich')} (du)</li>${[...Raum.leute.values()].map(p => `<li><i style="background:${p.c}"></i>${esc(p.n)}</li>`).join('')}</ul>`;
 const raumLink = () => /^https?:/.test(location.protocol) ? location.href.split('#')[0] + '#raum=' + S.code : null;
@@ -244,19 +253,19 @@ const vorschau = l => svgVon(l instanceof Map ? l : ausVorlage(l, '')).svg.repla
 $('karten').onclick = async e => {
   const b = e.target.closest('.karte'); if (!b || helpAn()) return; const t = b.dataset.b, B = BEREICHE[t]; if (art === 'neu' && !nimmName($('iName').value)) { $('iName').focus(); return toast('Schreibe zuerst deinen Vornamen.'); }
   const eigV = (await DB.tu('vorlagen', 'readonly', s => s.getAll()).catch(() => [])).filter(v => v.typ === t);
-  const d = modal(`<h2>${B.name}</h2><p>Wähle eine Vorlage. Du kannst danach alles ändern.</p>${eigV.length ? `<h3>Eigene Vorlagen</h3><div class="vgrid">${eigV.map((v, i) => `<div class="vl ev"><button class="evb" data-e="${i}"><div class="vb">${vorschau(new Map(v.objs.map(pruefe).filter(Boolean).map(o => [o.id, o])))}</div><b>${esc(v.name)}</b></button><button class="ib d" data-ew="${i}" aria-label="Vorlage löschen">${ic('trash-2')}</button></div>`).join('')}</div><h3>Mitgelieferte Vorlagen</h3>` : ''}<div class="vgrid">${VORLAGEN[t].map((v, i) => `<button class="vl" data-i="${i}"><div class="vb">${v.name === 'Leer' ? '' : vorschau(v.f())}</div><b>${v.name}</b><span>${v.info}</span></button>`).join('')}</div>`, 'breit');
+  const d = modal(`<h2>${B.name}</h2><p>Wähle eine Vorlage. Du kannst danach alles ändern.</p>${eigV.length ? `<h3>Eigene Vorlagen</h3><div class="vgrid">${eigV.map((v, i) => `<div class="vl ev"><button class="evb" data-e="${i}"><div class="vb">${vorschau(new Map(v.objs.map(pruefe).filter(Boolean).map(o => [o.id, o])))}</div><b>${esc(v.name)}</b></button><button class="ib d" data-ew="${i}" aria-label="Vorlage löschen">${ic('trash-2')}</button></div>`).join('')}</div>` : ''}<div class="vfilter"><input id="vSuche" type="search" placeholder="Vorlage suchen" aria-label="Vorlage suchen"><button class="an" data-z="">Alle</button>${Object.keys(ZWECK).filter(z => VORLAGEN[t].some(v => zweckVon(v.name) === z)).map(z => `<button data-z="${z}">${z}</button>`).join('')}</div>${Object.keys(ZWECK).map(z => { const L = VORLAGEN[t].map((v, i) => [v, i]).filter(([v]) => zweckVon(v.name) === z); return L.length ? `<section class="vsec" data-sec="${z}"><h3>${z}</h3><div class="vgrid">${L.map(([v, i]) => `<button class="vl" data-i="${i}"><div class="vb">${v.name === 'Leer' ? '' : vorschau(v.f())}</div><b>${v.name}</b><span>${v.info}</span></button>`).join('')}</div></section>` : ''; }).join('')}<p class="vnix hidden">Keine passende Vorlage gefunden.</p>`, 'breit'); vorlagenFilter(d);
   d.onclick = async x => { const w = x.target.closest('[data-ew]'); if (w) { await DB.tu('vorlagen', 'readwrite', s => s.delete(eigV[+w.dataset.ew].id)); w.closest('.vl').remove(); return; } const i = x.target.closest('[data-i]')?.dataset.i, ei = x.target.closest('[data-e]')?.dataset.e; if (i === undefined && ei === undefined) return; modalZu(); const v = ei !== undefined ? { name: eigV[+ei].name, f: () => eigV[+ei].objs.map(pruefe).filter(o => o && o.id !== 'title') } : VORLAGEN[t][i], D = ausVorlage(v.f(), v.name === 'Leer' || t === 'mind' && i < 4 ? B.neu : v.name); neuLeer(); S.id = 'd' + rnd(12); D.get('meta').did = S.id; S.objs = D; S.lam = 1; insWerk(); if (art === 'neu') raumAuf(Raum.neuerCode()); else sichere(true); if (t === 'mind') { sel = ['root']; S.neu(); } };
 };
 function neuLeer() { if (Raum.an) Raum.stop(); S.objs = new Map(); S.lam = 0; S.undo = []; S.redo = []; S.cap = null; S.code = null; S.kl = 0; S.raus.clear(); S.log.clear(); S.ansicht = null; werAn = false; tutorial.stop(); handZu(); sel = []; zu = new Set(); edId = null; ed.classList.add('hidden'); teile.forEach(e => e.g.remove()); teile.clear(); $('zeilen').innerHTML = ''; }
-function insWerk() { document.body.className = 't-' + typ() + (SICHT.kontrast ? ' kontrast' : '') + (SICHT.gross ? ' grs' : ''); maleWer(); maleStill(); verlauf.basis(); $('leute').innerHTML = ''; baueLeiste(); $('bRaum').classList.toggle('hidden', typ() === 'info'); Raum.wechsel(); male(); allesZeigen(); $('tipp').textContent = { mind: 'Tab: neuer Ast. Enter: daneben. Ziehen: umhängen.', dia: 'Tippe auf einen grünen Pfeil, um weiterzubauen.', white: 'Doppelt tippen zum Schreiben. Zwei Finger verschieben die Ansicht.', info: 'Doppelt tippen zum Ändern.' }[typ()]; }
+function insWerk() { document.body.className = 't-' + typ() + (SICHT.kontrast ? ' kontrast' : '') + (SICHT.gross ? ' grs' : '') + TAB.klassen(); maleWer(); maleStill(); verlauf.basis(); $('leute').innerHTML = ''; baueLeiste(); $('bRaum').classList.toggle('hidden', typ() === 'info'); Raum.wechsel(); male(); allesZeigen(); $('tipp').textContent = { mind: 'Tab: neuer Ast. Enter: daneben. Ziehen: umhängen.', dia: 'Tippe auf einen grünen Pfeil, um weiterzubauen.', white: 'Doppelt tippen zum Schreiben. Zwei Finger verschieben die Ansicht.', info: 'Doppelt tippen zum Ändern.' }[typ()]; }
 function oeffne(p) { neuLeer(); S.id = p.id; mische(p.objs || []); S.log.clear(); S.code = p.code || null; S.kl = p.kl || 0; if (!lebt('meta')) return toast('Dieses Projekt ist beschädigt.'); S.raus.clear(); insWerk(); zeigeStand('Gespeichert'); }
-async function heim() { await klasse.zu(); if (handId) handZu(); Raum.lehr = 0; if (edId) fertig(); if ($('titel') === document.activeElement) $('titel').blur(); verlauf.zu(); await verlauf.schreib(); await sichere(true); const zurK = S.id && S.kl; S.kl = 0; if (Raum.an) Raum.stop(); S.id = null; tutorial.stop(); if (zurK) return klasse.auf(); document.body.className = 'home' + (SICHT.kontrast ? ' kontrast' : ''); document.title = 'AL-Mindmap'; setArt('allein'); projekte(); }
+async function heim() { await klasse.zu(); if (handId) handZu(); Raum.lehr = 0; if (edId) fertig(); if ($('titel') === document.activeElement) $('titel').blur(); verlauf.zu(); await verlauf.schreib(); await sichere(true); const zurK = S.id && S.kl; S.kl = 0; if (Raum.an) Raum.stop(); S.id = null; tutorial.stop(); if (zurK) return klasse.auf(); document.body.className = 'home' + (SICHT.kontrast ? ' kontrast' : '') + TAB.klassen(); document.title = 'AL-Mindmap'; setArt('allein'); projekte(); }
 $('bHeim').onclick = () => { if (!document.body.classList.contains('home') && !helpAn()) heim(); };
 const datum = t => new Date(t).toLocaleDateString('de-CH', { day: 'numeric', month: 'long' }) + ', ' + new Date(t).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
 let PR = [];
 async function projekte() {
   const z = $('projekte'); try { PR = (await DB.alle()).filter(p => !p.kl).sort((a, b) => b.updated - a.updated); } catch (e) { z.innerHTML = '<p>Dieser Browser kann hier nichts speichern. Sichere deine Arbeit als Datei.</p>'; return; }
-  z.innerHTML = PR.length ? PR.map((p, i) => { let v = ''; try { v = vorschau(new Map(p.objs.map(pruefe).filter(Boolean).map(o => [o.id, o]))); } catch (e) { } return `<div class="proj"><button class="auf" data-i="${i}"><span class="vb">${v}</span><span class="tx"><b>${esc(p.title)}</b><span>${BEREICHE[p.typ]?.name || ''}, ${datum(p.updated)}</span></span></button><button class="ib mehr" data-m="${i}" aria-label="Mehr">${ic('ellipsis-vertical')}</button></div>`; }).join('') : '<p>Hier erscheinen deine Projekte. Sie werden laufend in diesem Browser gespeichert.</p>';
+  maleWeiter(PR[0]); z.innerHTML = PR.length ? PR.map((p, i) => { let v = ''; try { v = vorschau(new Map(p.objs.map(pruefe).filter(Boolean).map(o => [o.id, o]))); } catch (e) { } return `<div class="proj"><button class="auf" data-i="${i}"><span class="vb">${v}</span><span class="tx"><b>${esc(p.title)}</b><span>${BEREICHE[p.typ]?.name || ''}, ${datum(p.updated)}</span></span></button><button class="ib mehr" data-m="${i}" aria-label="Mehr">${ic('ellipsis-vertical')}</button></div>`; }).join('') : '<p>Hier erscheinen deine Projekte. Sie werden laufend in diesem Browser gespeichert.</p>';
 }
 $('projekte').onclick = e => {
   if (helpAn()) return; const a = e.target.closest('[data-i]'), m = e.target.closest('[data-m]'); if (a) { const p = PR[+a.dataset.i]; return p && oeffne(p); }
@@ -272,8 +281,8 @@ $('heim').addEventListener('dragover', e => e.preventDefault()); $('heim').addEv
 const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 async function schriftAn(buf) { const f = new FontFace('Basis', buf.slice(0)); await f.load(); [...document.fonts].filter(x => x.family.replace(/["']/g, '') === 'Basis').forEach(x => document.fonts.delete(x)); document.getElementById('fBasis')?.remove(); document.fonts.add(f); mCache.clear(); schriftCss = SCHRIFT_UI + `@font-face{font-family:Basis;src:url(data:font/ttf;base64,${b64(buf)})}`; }
 $('bEinst').onclick = async () => {
-  if (helpAn()) return; const da = await DB.extra('schrift').catch(() => null); const d = modal(`<h2>Einstellungen</h2><p><b>Deutschschweizer Basisschrift:</b> ${da ? 'Sie ist auf diesem Gerät geladen.' : 'Aus rechtlichen Gründen ist sie nicht in der App enthalten. Lade hier die Datei DCH-Basisschrift.ttf einmal hinein. Bis dahin erscheint eine ähnliche Schulschrift.'}</p><div class="knr"><button class="gross" data-s>${da ? 'Andere Datei laden' : 'Schriftdatei laden'}</button></div><h3 style="margin:22px 0 8px">Ansicht auf diesem Gerät</h3><div class="pl"><button data-si="kontrast" class="${SICHT.kontrast ? 'an' : ''}">${ic('contrast')} Hoher Kontrast: ${SICHT.kontrast ? 'an' : 'aus'}</button><button data-si="gross" class="${SICHT.gross ? 'an' : ''}">${ic('a-large-small')} Grosse Schrift: ${SICHT.gross ? 'an' : 'aus'}</button></div><p style="margin:22px 0 0">AL-Mindmap Alpha ${VERSION}, Schulhaus Altstetterstrasse, Zürich. Im gemeinsamen Raum gehen Vorname und Inhalt verschlüsselt über öffentliche Vermittlungsdienste. Gespeichert wird nur auf den Geräten im Raum.</p>`);
-  d.onclick = e => { if (e.target.closest('[data-s]')) $('fSchrift').click(); const w = e.target.closest('[data-si]')?.dataset.si; if (w) { sichtSetz(w); const b = e.target.closest('[data-si]'); b.classList.toggle('an', SICHT[w]); b.lastChild.textContent = ` ${w === 'gross' ? 'Grosse Schrift' : 'Hoher Kontrast'}: ${SICHT[w] ? 'an' : 'aus'}`; } };
+  if (helpAn()) return; const da = await DB.extra('schrift').catch(() => null); const d = modal(`<h2>Einstellungen</h2><p><b>Deutschschweizer Basisschrift:</b> ${da ? 'Sie ist auf diesem Gerät geladen.' : 'Aus rechtlichen Gründen ist sie nicht in der App enthalten. Lade hier die Datei DCH-Basisschrift.ttf einmal hinein. Bis dahin erscheint eine ähnliche Schulschrift.'}</p><div class="knr"><button class="gross" data-s>${da ? 'Andere Datei laden' : 'Schriftdatei laden'}</button></div><h3 style="margin:22px 0 8px">Ansicht auf diesem Gerät</h3><div class="pl"><button data-si="kontrast" class="${SICHT.kontrast ? 'an' : ''}">${ic('contrast')} Hoher Kontrast: ${SICHT.kontrast ? 'an' : 'aus'}</button><button data-si="gross" class="${SICHT.gross ? 'an' : ''}">${ic('a-large-small')} Grosse Schrift: ${SICHT.gross ? 'an' : 'aus'}</button></div>${einstMehr()}<p style="margin:22px 0 0">AL-Mindmap Alpha ${VERSION}, Schulhaus Altstetterstrasse, Zürich. Im gemeinsamen Raum gehen Vorname und Inhalt verschlüsselt über öffentliche Vermittlungsdienste. Gespeichert wird nur auf den Geräten im Raum.</p>`);
+  d.onclick = e => { if (e.target.closest('[data-s]')) $('fSchrift').click(); einstKlick(e); const w = e.target.closest('[data-si]')?.dataset.si; if (w) { sichtSetz(w); const b = e.target.closest('[data-si]'); b.classList.toggle('an', SICHT[w]); b.lastChild.textContent = ` ${w === 'gross' ? 'Grosse Schrift' : 'Hoher Kontrast'}: ${SICHT[w] ? 'an' : 'aus'}`; } };
 };
 $('fSchrift').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const b = await f.arrayBuffer(); await schriftAn(b); await DB.extra('schrift', b); modalZu(); toast('Die Schrift ist geladen.'); karten(); projekte(); } catch (x) { toast('Diese Datei ist keine Schrift.'); } };
 

@@ -15,6 +15,7 @@ async def main():
     await g.click("#bHeim");await g.wait_for_timeout(300);await g.click(".karte[data-b=info]");await g.click(".vl[data-i='2']");await g.wait_for_timeout(300)
     await g.evaluate("""()=>{upd('t',{text:'So kommen wir zur Schule'});upd('u',{text:'Umfrage in unserer Klasse'});upd('w1',{text:'Minuten Schulweg'});upd('z1',{text:'9'});upd('w2',{text:'mit dem Trotti'});upd('c1',{text:'Unterwegs mit ...',data:[['zu Fuss',12,2],['Velo',6,0],['Trotti',3,5],['Tram',4,7]].map(([l,w,c])=>({l,w,c:PAL[c]}))});upd('c2',{text:'Mit anderen unterwegs?'});upd('q',{text:'Fast die Hälfte geht zu Fuss.'})}""");await g.wait_for_timeout(300);await g.screenshot(path=Z+"infografik.png")
     await g.click("#bHeim");await g.wait_for_timeout(300);await g.evaluate("setArt('allein')");await g.screenshot(path=Z+"start.png")
+    await g.evaluate("setArt('allein')");await g.click(".karte[data-b=mind]");await g.wait_for_timeout(400);await g.evaluate("document.activeElement.blur()");await g.screenshot(path=Z+"vorlagen.png");await g.keyboard.press("Escape")
     # Gruppen
     t=await mk();await t.click("#bLehr");await t.fill("#kN","Lehrperson");await t.fill("#kZ","6");await t.select_option("#kV","white:1");await t.click(".kform .gross");await t.wait_for_selector(".kg");cs=await t.locator(".kt b").all_inner_texts()
     I=["Spielplatz mit Rutschbahn","Ein Kletterbaum","Mehr Schatten","Tischtennis","Garten mit Beeren","Leseecke draussen","Wasserspiel","Trinkbrunnen"];K=[]

@@ -43,6 +43,7 @@ function maleOver() {
   for (const id of sel) { const b = VW.B.get(id); if (!b) continue; if (b.linie) s += `<path d="${b.linie.d}" fill="none" stroke="#2f6fdf" stroke-width="${8 * u}" opacity=".28" pointer-events="none"/>`; else if (!edId || edId !== id) s += rahmen(b, '#2f6fdf', M ? 3 : 2, M ? 5 : 0); }
   const e = sel.length === 1 && !akt?.los && !edId && !voteAn() ? sel[0] : null, o = e && lebt(e), b = e && VW.B.get(e);
   if (o && b) {
+    const u = TAB.f() / cam.z;
     const punkt = (hd, x, y, c = 'nwse-resize') => `<g data-hd="${hd}" style="cursor:${c}"><circle cx="${x}" cy="${y}" r="${17 * u}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${6.5 * u}" fill="#fff" stroke="#2f6fdf" stroke-width="${2.5 * u}"/></g>`;
     const plus = (hd, x, y) => `<g data-hd="${hd}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${21 * u}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${14 * u}" fill="#16935f" stroke="#fff" stroke-width="${2 * u}"/><path d="M${x - 6 * u} ${y}h${12 * u}M${x} ${y - 6 * u}v${12 * u}" stroke="#fff" stroke-width="${2.6 * u}" stroke-linecap="round"/></g>`;
     if (o.t === 'n') {
@@ -59,7 +60,7 @@ function maleOver() {
   if (akt?.over) s += akt.over(u);
   overG.innerHTML = s;
   stage.className = tool === 'hand' || leer ? leer && akt?.a === 'pan' || akt?.a === 'pan' ? 'zieht' : 'hand' : tool !== 'sel' ? 'kreuz' : '';
-  maleCtx();
+  maleCtx(); maleKarte();
 }
 function maleZeiger() {
   const z = $('zeiger'), da = new Set();
@@ -101,11 +102,11 @@ function astDazu(id, m) { beginne(); const n = neuerAst(id, m); sel = [n]; male(
 function astDaneben(id) { const o = lebt(id); if (!o || id === 'root') return astDazu('root'); beginne(); const n = neuerAst(o.p && lebt(o.p) ? o.p : 'root', {}, o); sel = [n]; male(); sichtbar(n); schreibe(n, { neu: true }); }
 function sichtbar(id) { const b = VW.B.get(id); if (!b) return; const r = stage.getBoundingClientRect(), x = cam.x + b.x * cam.z, y = cam.y + b.y * cam.z, w = b.w * cam.z, h = b.h * cam.z; let dx = 0, dy = 0; if (x < 60) dx = 60 - x; else if (x + w > r.width - 60) dx = r.width - 60 - x - w; if (y < 80) dy = 80 - y; else if (y + h > r.height - 80) dy = r.height - 80 - y - h; if (dx || dy) { cam.x += dx; cam.y += dy; setzCam(); } }
 function loesche(ids = sel) {
-  if (!ids.length) return;
+  if (!ids.length) return; const vorher = S.undo.length ? S.undo.at(-1) : null, anz = ids.filter(i => i !== 'root').length;
   tu(() => { const w = new Set(); for (const id of ids) { if (id === 'root') { toast('Das Thema in der Mitte bleibt.'); continue; } if (lebt(id)?.t === 'n') zweig(id).forEach(x => w.add(x)); else w.add(id); }
     for (const o of [...S.objs.values()]) if (!o.del && (o.t === 'c' || o.t === 'x') && (w.has(o.a.id) || w.has(o.b.id))) w.add(o.id);
     w.forEach(weg); });
-  sel = [];
+  sel = []; const e = S.undo.at(-1); if (!S.cap && e && e !== vorher) toast(anz > 1 ? anz + ' Elemente gelöscht.' : 'Gelöscht.', 'Zurückholen', () => zurueckholen(e));
 }
 const oben = () => Math.max(0, ...[...S.objs.values()].filter(o => !o.del).map(o => o.z || 0)) + 1;
 const unten = () => Math.min(0, ...[...S.objs.values()].filter(o => !o.del).map(o => o.z || 0)) - 1;
@@ -155,7 +156,7 @@ const ziele = (p, ohne = []) => { let r = null; for (const [id, b] of VW.B) if (
 stage.addEventListener('pointerdown', e => {
   if (e.target.closest('#ctx,#voteBar,#ed') || helpAn()) return;
   if (e.pointerType === 'pen') stiftDa = true;
-  finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); popZu();
+  finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); popZu(); clearTimeout(lang.t);
   if (finger.size === 2) { if (akt?.ab) akt.ab(); akt = null; const [a, b] = [...finger.values()]; griff = { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; S.neu(); return; }
   if (finger.size > 2) return;
   if (edId) { fertig(); male(); }
@@ -175,14 +176,16 @@ stage.addEventListener('pointerdown', e => {
   if (hd) return griffAn(hd, p, e);
   const f = { sel: waehle, stift: mal, marker: mal, radierer: radiere, linie: ziehLinie, notiz: setze, text: setze, form: setze, symbol: setze, chart: setze }[tool];
   if (f) f(p, e, o ? id : null);
+  if (tool === 'sel' && e.pointerType !== 'mouse') lang.start(e, o ? id : null);
 });
 stage.addEventListener('pointermove', e => {
   if (finger.has(e.pointerId)) finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (griff && finger.size >= 2) { const [a, b] = [...finger.values()], d = Math.hypot(a.x - b.x, a.y - b.y), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, r = stage.getBoundingClientRect(); cam.x += x - griff.x; cam.y += y - griff.y; if (griff.d > 0) zoom(d / griff.d, x - r.left, y - r.top); griff = { d, x, y }; return; }
   const p = inWelt(e); if (!praes.an) Raum.maus(p.x, p.y, sel);
-  if (akt?.zieh) { if (!akt.los && Math.hypot(e.clientX - akt.sx, e.clientY - akt.sy) < 5) return; akt.los = true; akt.zieh(p, e); }
+  if (akt?.zieh) { if (!akt.los && Math.hypot(e.clientX - akt.sx, e.clientY - akt.sy) < (e.pointerType === 'mouse' ? 5 : 9)) return; clearTimeout(lang.t); akt.los = true; akt.zieh(p, e); }
 });
 function hoch(e) {
+  clearTimeout(lang.t);
   finger.delete(e.pointerId); if (griff) { if (finger.size < 2) griff = null; return; }
   const a = akt; akt = null; if (!a) return; const p = inWelt(e);
   if (e.type === 'pointercancel') { a.ab ? a.ab() : a.ende?.(p, e); } else if (a.los) a.ende?.(p, e); else a.tap?.(p, e);
@@ -193,7 +196,9 @@ const start = (e, m) => (akt = { sx: e.clientX, sy: e.clientY, los: false, ...m 
 function pan(e) { let x = e.clientX, y = e.clientY; return start(e, { a: 'pan', zieh: (p, q) => { cam.x += q.clientX - x; cam.y += q.clientY - y; x = q.clientX; y = q.clientY; setzCam(); }, tap: () => { } }); }
 function waehle(p, e, id) {
   const doppelt = () => { const j = Date.now(), d = id && tipp.id === id && j - tipp.at < 380; tipp = { id, at: j }; return d; };
+  if (pinsel) return pinselAuf(id, e);
   if (!id) {
+    if (mehrere) { mehrere = false; toast('Mehrfachauswahl beendet.'); pan(e); return S.neu(); }
     if (!e.shiftKey) sel = [];
     if (istMind() || e.pointerType === 'touch') { pan(e); return; }
     let q = p; start(e, { zieh: n => { q = n; maleOver(); }, over: u => `<rect x="${Math.min(p.x, q.x)}" y="${Math.min(p.y, q.y)}" width="${Math.abs(q.x - p.x)}" height="${Math.abs(q.y - p.y)}" fill="#2f6fdf" fill-opacity=".1" stroke="#2f6fdf" stroke-width="${u}"/>`, ende: () => { const a = Math.min(p.x, q.x), b = Math.min(p.y, q.y), c = Math.max(p.x, q.x), d = Math.max(p.y, q.y); sel = [...new Set([...sel, ...[...VW.B].filter(([i, k]) => lebt(i) && k.x >= a && k.y >= b && k.x + k.w <= c && k.y + k.h <= d).map(k => k[0])])]; }, tap: () => { } });
@@ -201,7 +206,7 @@ function waehle(p, e, id) {
   }
   const o = lebt(id);
   if (o.t === 'n') { sel = [id]; ziehAst(p, e, id, doppelt); return S.neu(); }
-  if (e.shiftKey) sel = sel.includes(id) ? sel.filter(i => i !== id) : [...sel, id]; else if (!sel.includes(id)) sel = [id];
+  if (e.shiftKey || mehrere) sel = sel.includes(id) ? sel.filter(i => i !== id) : [...sel, id]; else if (!sel.includes(id)) sel = [id];
   const tap = (q, ev) => { if (doppelt()) ev?.pointerType === 'pen' && kannTinte(lebt(id)) ? hand(id) : bearbeite(id); };
   if (o.t === 'x' || (o.t === 'c' && sel.length === 1)) { start(e, { tap }); return S.neu(); }
   const A = sel.map(i => structuredClone(lebt(i))).filter(Boolean), start0 = huelle(A.filter(a => a.t !== 'c').map(kasten)), rest = [...VW.B].filter(([i, b]) => !sel.includes(i) && !b.linie && lebt(i)?.t !== 'p').map(b => b[1]); let hilf = [];
@@ -266,7 +271,7 @@ function ziehLinie(p, e) {
 }
 function mal(p, e) {
   sel = []; const mk = tool === 'marker', pts = [r1(p.x), r1(p.y)], st = { t: 'p', col: mk && opt.col === '#231c33' ? '#f2b705' : opt.col, lw: mk ? opt.lw * 4 + 6 : opt.lw, ...(mk ? { op: .4 } : {}) };
-  const fert = () => tu(() => put({ id: 'p' + rnd(9), ...st, pts: glaette(pts), z: oben() }));
+  const fert = () => tu(() => { const f = !mk && opt.sauber && erkenne(pts); if (f) put({ ...f, z: oben() }); else put({ id: 'p' + rnd(9), ...st, pts: glaette(pts), z: oben() }); });
   start(e, { los: true, zieh: (q, ev) => { for (const c of ev.getCoalescedEvents?.() || [ev]) { const w = inWelt(c); if (Math.hypot(w.x - pts.at(-2), w.y - pts.at(-1)) > 1.2 / cam.z) pts.push(r1(w.x), r1(w.y)); } maleOver(); }, over: () => `<path d="${strichPfad(pts)}" fill="none" stroke="${st.col}" stroke-width="${st.lw}" stroke-linecap="round" stroke-linejoin="round" opacity="${st.op || 1}"/>`, ende: fert }); akt.los = true;
 }
 function glaette(p) { const o = [p[0], p[1]]; const t = .9 / cam.z; for (let i = 2; i < p.length - 2; i += 2) { const a = o.at(-2), b = o.at(-1), c = p[i + 2], d = p[i + 3], l = Math.hypot(c - a, d - b) || 1, ab = Math.abs((c - a) * (b - p[i + 1]) - (a - p[i]) * (d - b)) / l; if (ab > t * .35 || Math.hypot(p[i] - a, p[i + 1] - b) > 14 / cam.z) o.push(p[i], p[i + 1]); } if (p.length > 2) o.push(p.at(-2), p.at(-1)); return o.slice(0, 11998); }
@@ -323,7 +328,7 @@ addEventListener('keydown', e => {
   const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), M = istMind(), id = sel[0], o = id && lebt(id), knopf = e.target.closest?.('button');
   if (c) { if (k === 'z') { e.preventDefault(); e.shiftKey ? vor() : rueck(); } else if (k === 'y') { e.preventDefault(); vor(); } else if (k === 'd') { e.preventDefault(); kopiere(); fuegeEin(); S.neu(); } else if (k === 'a' && !M) { e.preventDefault(); sel = [...VW.B.keys()].filter(lebt); S.neu(); } else if (k === 's') { e.preventDefault(); alsDatei(); } else if (k === 'x' && sel.length) { kopiere(); navigator.clipboard?.writeText('AL-Mindmap').catch(() => { }); loesche(); } return; }
   if (e.key === ' ' && !knopf) { e.preventDefault(); if (!leer) { leer = true; maleOver(); } return; }
-  if (e.key === 'Escape') { if (handId) return handZu(); popZu(); sel = []; setTool('sel'); return S.neu(); }
+  if (e.key === 'Escape') { if (handId) return handZu(); pinsel = null; mehrere = false; popZu(); sel = []; setTool('sel'); return S.neu(); }
   if (voteAn()) return;
   if ((e.key === 'Delete' || e.key === 'Backspace') && sel.length) { e.preventDefault(); return loesche(); }
   if (!o || (knopf && (e.key === 'Enter' || e.key === 'Tab'))) return;

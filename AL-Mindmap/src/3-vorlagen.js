@@ -16,6 +16,8 @@ const T = (id, x, y, w, h, text, fs = 18, m = {}) => F(id, 'text', x, y, w, h, t
 const G = (id, ic, x, y, s, col) => ({ id, t: 'g', ic, x, y, w: s, h: s, col, z: ++vz });
 const board = (typ, l, m = {}) => [{ id: 'meta', t: 'm', typ, bg: typ === 'info' ? 'leer' : 'punkte', ...m }, ...l];
 const spalten = (n, b, h, titel, farben) => titel.flatMap((t, i) => [F('sp' + i, 'rund', i * (b + 24), 0, b, h, '', { fill: mix(farben[i], '#ffffff', .88), stroke: mix(farben[i], '#ffffff', .4) }), F('st' + i, 'rund', i * (b + 24) + 14, 14, b - 28, 48, t, { fill: farben[i], stroke: 'none', fs: 18 })]);
+const decke = (F0, W, H) => board('white', [...F0.map(([x, y, w, h], i) => F('p' + i, 'rechteck', x, y, w, h, '', { fill: ['#e3edff', '#fbe1eb', '#dcf5ea', '#fff6c9', '#efe7ff'][i], stroke: PAL[[0, 7, 2, 4, 8][i]] })),
+  ...F0.map(([x, y, w, h], i) => T('n' + i, x + 20, y ? y + h - 50 : 14, 200, 36, 'Kind ' + (i + 1), 20)), F('mi', 'rund', W / 2 - 190, H / 2 - 105, 380, 210, 'Das finden wir gemeinsam', { fill: '#ffffff', stroke: '#231c33', fs: 20 })]);
 
 const VORLAGEN = {
   mind: [
@@ -27,7 +29,12 @@ const VORLAGEN = {
     { name: 'Buch vorstellen', info: 'Figuren, Handlung, eigene Meinung', f: () => mind('klassisch', ['Buchtitel', [['Figuren', 'users', ['Hauptfigur', 'Nebenfiguren']], ['Handlung', 'map', ['Anfang', 'Höhepunkt', 'Ende']], ['Ort und Zeit', 'clock', ['Wo?', 'Wann?']], ['Meine Meinung', 'star', ['Gefällt mir', 'Gefällt mir nicht']]]]) },
     { name: 'W-Fragen', info: 'Einen Text oder ein Ereignis erschliessen', f: () => mind('klassisch', ['Ereignis', [['Wer?', 'users'], ['Was?', 'search'], ['Wann?', 'clock'], ['Wo?', 'map-pin'], ['Wie?', 'wrench'], ['Warum?', 'lightbulb']]]) },
     { name: 'Geschichte planen', info: 'Von der Idee zum Ende', f: () => mind('zeit', ['Titel', [['Anfang', 'flag', ['Wer?', 'Wo und wann?']], ['Problem', 'triangle-alert', ['Was geschieht?']], ['Höhepunkt', 'mountain', ['Wie wird es spannend?']], ['Lösung', 'key', ['Wie geht es aus?']]]]) },
-    { name: 'Stammbaum', info: 'Eine Familie, echt oder erfunden', f: () => mind('baum', ['Grosseltern', [['Kind 1', ['Enkelkind', 'Enkelkind']], ['Kind 2', ['Enkelkind']], ['Kind 3', ['Enkelkind', 'Enkelkind']]]]) }
+    { name: 'Stammbaum', info: 'Eine Familie, echt oder erfunden', f: () => mind('baum', ['Grosseltern', [['Kind 1', ['Enkelkind', 'Enkelkind']], ['Kind 2', ['Enkelkind']], ['Kind 3', ['Enkelkind', 'Enkelkind']]]]) },
+    { name: 'Sachthema erforschen', info: 'Vom Vorwissen zu den Erkenntnissen', f: () => mind('klassisch', ['Unser Thema', [['Das weiss ich schon', 'brain', ['Vorwissen', 'Vermutung']], ['Meine Fragen', 'circle-help', ['Frage 1', 'Frage 2', 'Frage 3']], ['Quellen', 'book-open', ['Buch', 'Internetseite', 'Person fragen']], ['Das habe ich herausgefunden', 'search', ['Antwort 1', 'Antwort 2', 'Antwort 3']], ['Neue Wörter', 'star', ['Begriff und Erklärung']], ['Das zeige ich', 'camera', ['Bilder', 'Plakat oder Vortrag']]]]) },
+    { name: 'Tier erforschen', info: 'Aussehen, Lebensraum, Nahrung und mehr', f: () => mind('klassisch', ['Name des Tieres', [['Aussehen', 'paw-print', ['Grösse und Gewicht', 'Fell, Federn oder Haut', 'Besondere Merkmale']], ['Lebensraum', 'map', ['Wo lebt es?', 'Bau oder Nest']], ['Nahrung', 'utensils', ['Was frisst es?', 'Wie kommt es daran?']], ['Feinde und Schutz', 'triangle-alert', ['Natürliche Feinde', 'So schützt es sich', 'Ist es bedroht?']], ['Fortpflanzung', 'heart', ['Paarung', 'Jungtiere']], ['Erstaunliches', 'lightbulb', ['Wusstest du, dass ...?']]]]) },
+    { name: 'Wortfeld', info: 'Wörter mit ähnlicher Bedeutung, Beispiel «gehen»', f: () => mind('klassisch', ['gehen', [['schnell', 'zap', ['rennen', 'eilen', 'sausen']], ['langsam', 'clock', ['schlendern', 'bummeln', 'trödeln']], ['leise', 'moon', ['schleichen', 'huschen']], ['mühsam', 'mountain', ['humpeln', 'stapfen', 'sich schleppen']]]]) },
+    { name: 'Wortfamilie', info: 'Wörter mit gleichem Stamm, Beispiel «fahren»', f: () => mind('klassisch', ['fahren', [['Nomen', ['die Fahrt', 'der Fahrer', 'das Fahrrad', 'das Gefährt']], ['Verben', ['abfahren', 'erfahren', 'überfahren']], ['Adjektive', ['fahrbar', 'erfahren']], ['Zusammengesetzte Wörter', ['die Fahrkarte', 'der Fahrplan']]]]) },
+    { name: 'Lernplan', info: 'Für eine Prüfung: Was kann ich, was übe ich wann?', f: () => mind('klassisch', ['Meine Prüfung', [['Das kann ich schon', 'circle-check', ['Lernziel']], ['Das muss ich noch üben', 'target', ['Lernziel', 'Lernziel']], ['So übe ich', 'pencil', ['Aufgaben lösen', 'Jemandem erklären', 'Mich abfragen lassen']], ['Dann übe ich', 'calendar', ['Montag:', 'Mittwoch:', 'Freitag:']], ['Das muss ich fragen', 'circle-help', ['Frage']]]]) }
   ],
   dia: [
     { name: 'Leer', info: 'Beginne mit einer leeren Fläche', f: () => board('dia', []) },
@@ -47,7 +54,24 @@ const VORLAGEN = {
     { name: 'Ursache und Folge', info: 'Was führt wozu?', f: () => board('dia', [
       ...[0, 1, 2].map(i => F('u' + i, 'rund', 0, i * 110, 220, 80, 'Ursache ' + (i + 1), { fill: '#ffe7c2', stroke: '#f29d12' })), F('m', 'kreis', 330, 70, 220, 160, 'Ereignis', { fill: '#1f4fa6', stroke: 'none', fs: 22 }), ...[0, 1, 2].map(i => F('w' + i, 'rund', 660, i * 110, 220, 80, 'Folge ' + (i + 1), { fill: '#dcf5ea', stroke: '#16935f' })),
       ...[0, 1, 2].flatMap(i => [V('a' + i, 'u' + i, 'm', { st: 'bogen' }), V('b' + i, 'm', 'w' + i, { st: 'bogen' })])]) },
-    { name: 'Pro und Kontra', info: 'Argumente abwägen', f: () => board('dia', [F('fr', 'rund', 60, 0, 640, 80, 'Soll man ...?', { fill: '#1f4fa6', stroke: 'none', fs: 26 }), ...[['p', 0, 'Dafür', PAL[2], '#dcf5ea'], ['k', 400, 'Dagegen', PAL[6], '#ffe3e3']].flatMap(([k, x, t, c, h]) => [F(k + 't', 'rund', x, 120, 360, 56, t, { fill: c, stroke: 'none', fs: 22 }), ...[0, 1, 2].map(i => F(k + i, 'rund', x, 196 + i * 92, 360, 76, 'Argument ' + (i + 1), { fill: h, stroke: c }))]), F('m', 'rund', 60, 500, 640, 80, 'Meine Meinung', { fill: '#fff6c9', stroke: '#f2b705', fs: 20 })]) }
+    { name: 'Pro und Kontra', info: 'Argumente abwägen', f: () => board('dia', [F('fr', 'rund', 60, 0, 640, 80, 'Soll man ...?', { fill: '#1f4fa6', stroke: 'none', fs: 26 }), ...[['p', 0, 'Dafür', PAL[2], '#dcf5ea'], ['k', 400, 'Dagegen', PAL[6], '#ffe3e3']].flatMap(([k, x, t, c, h]) => [F(k + 't', 'rund', x, 120, 360, 56, t, { fill: c, stroke: 'none', fs: 22 }), ...[0, 1, 2].map(i => F(k + i, 'rund', x, 196 + i * 92, 360, 76, 'Argument ' + (i + 1), { fill: h, stroke: c }))]), F('m', 'rund', 60, 500, 640, 80, 'Meine Meinung', { fill: '#fff6c9', stroke: '#f2b705', fs: 20 })]) },
+    { name: 'Vergleichstabelle', info: 'Drei Dinge nach Merkmalen vergleichen', f: () => board('dia', [
+      F('e', 'rechteck', 0, 0, 200, 70, 'Merkmal', { fill: '#231c33', stroke: '#231c33' }), ...['Ding A', 'Ding B', 'Ding C'].map((t, i) => F('k' + i, 'rechteck', 200 + i * 240, 0, 240, 70, t, { fill: PAL[[0, 2, 5][i]], stroke: '#231c33', fs: 22 })),
+      ...[0, 1, 2, 3, 4].flatMap(r => [F('m' + r, 'rechteck', 0, 70 + r * 90, 200, 90, 'Merkmal ' + (r + 1), { fill: '#ebe9f0' }), ...[0, 1, 2].map(i => F('z' + r + i, 'rechteck', 200 + i * 240, 70 + r * 90, 240, 90, '', { fill: ['#e3edff', '#dcf5ea', '#ffe7c2'][i] }))]),
+      F('f', 'rund', 0, 550, 920, 80, 'Das fällt uns auf:', { fill: '#fff6c9', stroke: '#f2b705' })]) },
+    { name: 'Nahrungskette', info: 'Wer wird von wem gefressen?', f: () => board('dia', [
+      F('s', 'kreis', 20, 0, 130, 130, 'Sonne', { fill: '#ffd23f', stroke: '#f29d12' }),
+      ...[['Gras', 'Pflanze', 2], ['Heuschrecke', 'Pflanzenfresser', 3], ['Frosch', 'Fleischfresser', 5], ['Ringelnatter', 'Fleischfresser', 7], ['Mäusebussard', 'Endglied', 6]].flatMap(([t, a, c], i) => [F('k' + i, 'rund', i * 250, 200, 180, 90, t, { fill: PAL[c], stroke: 'none', fs: 20 }), T('a' + i, i * 250 - 10, 302, 200, 30, a, 16, { al: 'middle', tc: '#6b6380' })]),
+      V('c', 's', 'k0', { st: 'gerade', dash: 1, col: '#f29d12' }), ...[0, 1, 2, 3].map(i => V('c' + i, 'k' + i, 'k' + (i + 1), { st: 'gerade', lw: 4 })),
+      T('l', 250, 40, 760, 36, 'Der Pfeil bedeutet: «wird gefressen von»', 20, { tc: '#6b6380' })]) },
+    { name: 'Nahrungsnetz', info: 'Mehrere Nahrungsketten hängen zusammen', f: () => board('dia', [
+      ...[['g', 'Gräser', 130, 460, 2], ['e', 'Eicheln', 610, 460, 2], ['h', 'Heuschrecke', 0, 250, 3], ['m', 'Maus', 370, 250, 3], ['i', 'Eichhörnchen', 740, 250, 3], ['f', 'Frosch', 0, 40, 5], ['b', 'Mäusebussard', 247, 40, 6], ['u', 'Fuchs', 493, 40, 6], ['r', 'Baummarder', 740, 40, 6]].map(([k, t, x, y, c]) => F(k, 'rund', x, y, 180, 76, t, { fill: PAL[c], stroke: 'none' })),
+      ...['gh', 'gm', 'em', 'ei', 'hf', 'mb', 'mu', 'ir'].map(p => V('c' + p, p[0], p[1], { st: 'gerade' })), V('cfb', 'f', 'b', { st: 'gerade' }),
+      T('l', 130, 570, 660, 34, 'Der Pfeil bedeutet: «wird gefressen von»', 20, { al: 'middle', tc: '#6b6380' })]) },
+    { name: 'Spannungsbogen', info: 'Wie spannend ist welche Stelle?', f: () => board('dia', [
+      { id: 'ay', t: 'c', a: { x: 0, y: 520 }, b: { x: 0, y: 0 }, st: 'gerade', lw: 4, z: ++vz }, { id: 'ax', t: 'c', a: { x: 0, y: 520 }, b: { x: 1080, y: 520 }, st: 'gerade', lw: 4, z: ++vz }, T('ty', 16, -12, 160, 32, 'Spannung', 20), T('tx', 930, 532, 150, 32, 'Verlauf', 20, { al: 'end' }),
+      { id: 'p', t: 'p', col: '#e2373f', lw: 7, z: ++vz, pts: Array.from({ length: 51 }, (_, i) => { const u = i / 50, h = u < .7 ? 40 + 380 * Math.pow(u / .7, 1.7) : 420 - 320 * (1 - Math.cos((u - .7) / .3 * Math.PI)) / 2; return [Math.round(30 + u * 1000), Math.round(500 - h)]; }).flat() },
+      ...[['Einleitung', 20, 330, 0], ['Etwas passiert', 210, 230, 1], ['Es wird schwieriger', 400, 110, 5], ['Höhepunkt', 640, -40, 6], ['Schluss', 940, 170, 2]].map(([t, x, y, c], i) => F('k' + i, 'rund', x, y, 170, 84, t, { fill: mix(PAL[c], '#ffffff', .86), stroke: PAL[c] }))]) }
   ],
   white: [
     { name: 'Leer', info: 'Zeichnen, schreiben, Zettel kleben', f: () => board('white', []) },
@@ -58,7 +82,17 @@ const VORLAGEN = {
     { name: 'Aufgaben planen', info: 'Zu tun, in Arbeit, fertig', f: () => board('white', [...spalten(3, 280, 520, ['Zu tun', 'In Arbeit', 'Fertig'], [PAL[6], PAL[5], PAL[2]]), ...[0, 1].map(i => F('z' + i, 'notiz', 20, 82 + i * 116, 240, 96, 'Aufgabe ' + (i + 1), { fill: NF[0], stroke: 'none' }))]) },
     { name: 'Vorwissen', info: 'Weiss ich, will ich wissen, habe ich gelernt', f: () => board('white', spalten(3, 290, 480, ['Das weiss ich', 'Das will ich wissen', 'Das habe ich gelernt'], [PAL[0], PAL[8], PAL[1]])) },
     { name: 'Rückblick', info: 'Gut, schwierig, nächstes Mal', f: () => board('white', spalten(3, 280, 480, ['Das lief gut', 'Das war schwierig', 'Nächstes Mal'], [PAL[2], PAL[6], PAL[0]])) },
-    { name: 'Experiment', info: 'Vermuten, beobachten, erklären', f: () => board('white', [F('fr', 'rund', 0, 0, 920, 76, 'Unsere Forscherfrage', { fill: '#0e7c70', stroke: 'none', fs: 26 }), ...[['Das vermuten wir', PAL[8]], ['Das brauchen wir', PAL[5]], ['So gehen wir vor', PAL[0]], ['Das beobachten wir', PAL[2]], ['So erklären wir es', PAL[7]], ['Skizze', PAL[10]]].flatMap(([t, c], i) => { const x = i % 3 * 310, y = 100 + Math.floor(i / 3) * 290; return [F('b' + i, 'rund', x, y, 300, 276, '', { fill: mix(c, '#ffffff', .9), stroke: mix(c, '#ffffff', .4) }), F('t' + i, 'rund', x + 12, y + 12, 276, 46, t, { fill: c, stroke: 'none', fs: 18 })]; })]) }
+    { name: 'Experiment', info: 'Vermuten, beobachten, erklären', f: () => board('white', [F('fr', 'rund', 0, 0, 920, 76, 'Unsere Forscherfrage', { fill: '#0e7c70', stroke: 'none', fs: 26 }), ...[['Das vermuten wir', PAL[8]], ['Das brauchen wir', PAL[5]], ['So gehen wir vor', PAL[0]], ['Das beobachten wir', PAL[2]], ['So erklären wir es', PAL[7]], ['Skizze', PAL[10]]].flatMap(([t, c], i) => { const x = i % 3 * 310, y = 100 + Math.floor(i / 3) * 290; return [F('b' + i, 'rund', x, y, 300, 276, '', { fill: mix(c, '#ffffff', .9), stroke: mix(c, '#ffffff', .4) }), F('t' + i, 'rund', x + 12, y + 12, 276, 46, t, { fill: c, stroke: 'none', fs: 18 })]; })]) },
+    { name: 'Klassenrat', info: 'Lob, Anliegen, Lösungen, Abmachungen', f: () => board('white', [
+      ...[['Leitung:', 0], ['Protokoll:', 1], ['Zeit:', 2]].map(([t, i]) => F('r' + i, 'rund', i * 397, -84, 374, 60, t, { fill: '#ffffff', stroke: '#6b6380', al: 'start' })), ...spalten(4, 274, 480, ['Das war gut', 'Anliegen', 'Mögliche Lösungen', 'Das machen wir ab'], [PAL[2], PAL[6], PAL[5], PAL[0]]),
+      ...[0, 1, 2, 3].map(i => F('z' + i, 'notiz', i * 298 + 57, 86, 160, 130, '', { fill: NF[[3, 1, 4, 2][i]], stroke: 'none' }))]) },
+    { name: 'Projekt planen', info: 'Ziel, Rollen, Material, Schritte und Termine', f: () => board('white', [
+      F('z', 'rund', 0, 0, 1000, 84, 'Unser Ziel:', { fill: '#1f4fa6', stroke: 'none', fs: 26 }),
+      ...[['Wer macht was?', 0, 108, 488, 250, 8], ['Das brauchen wir', 512, 108, 488, 250, 5], ['Schritte und Termine', 0, 382, 1000, 250, 1]].flatMap(([t, x, y, w, h, c], i) => [F('b' + i, 'rund', x, y, w, h, '', { fill: mix(PAL[c], '#ffffff', .9), stroke: mix(PAL[c], '#ffffff', .4) }), F('t' + i, 'rund', x + 12, y + 12, 260, 46, t, { fill: PAL[c], stroke: 'none' })]),
+      ...[0, 1, 2].map(i => F('w' + i, 'rund', 16, 176 + i * 58, 456, 48, 'Name: Aufgabe', { fill: '#ffffff', stroke: '#d3c4f1', al: 'start', fs: 16 })), ...[0, 1, 2].map(i => F('m' + i, 'rund', 528, 176 + i * 58, 456, 48, 'Material: Wer bringt es mit?', { fill: '#ffffff', stroke: '#ffd3a3', al: 'start', fs: 16 })),
+      ...[0, 1, 2, 3].flatMap(i => [F('s' + i, 'notiz', 24 + i * 250, 460, 190, 104, (i + 1) + '. Schritt', { fill: NF[i], stroke: 'none' }), T('d' + i, 24 + i * 250, 580, 190, 28, 'bis am ...', 16, { al: 'middle', tc: '#6b6380' })]), ...[0, 1, 2].map(i => V('c' + i, 's' + i, 's' + (i + 1), { st: 'gerade' }))]) },
+    { name: 'Platzdeckchen für 3', info: 'Zuerst denkt jedes Kind für sich, dann gemeinsam', f: () => decke([[0, 0, 480, 320], [480, 0, 480, 320], [0, 320, 960, 320]], 960, 640) },
+    { name: 'Platzdeckchen für 5', info: 'Zuerst denkt jedes Kind für sich, dann gemeinsam', f: () => decke([[0, 0, 400, 350], [400, 0, 400, 350], [800, 0, 400, 350], [0, 350, 600, 350], [600, 350, 600, 350]], 1200, 700) }
   ],
   info: [
     { name: 'Leer', info: 'Leeres Blatt, A4 hoch', f: () => board('info', [], { page: 'hoch', col: '#ffffff' }) },
@@ -80,9 +114,25 @@ const VORLAGEN = {
     { name: 'Vergleich', info: 'Zwei Dinge nebeneinander', f: () => board('info', [
       F('l', 'rechteck', 0, 0, 562, 794, '', { fill: '#e3edff', stroke: 'none' }), F('r', 'rechteck', 562, 0, 561, 794, '', { fill: '#ffe7c2', stroke: 'none' }), F('v', 'kreis', 501, 50, 120, 120, 'oder', { fill: '#231c33', stroke: 'none', fs: 24 }),
       T('tl', 40, 60, 420, 70, 'Erstes', 42, { tc: '#1f4fa6', al: 'middle' }), T('tr', 660, 60, 420, 70, 'Zweites', 42, { tc: '#a85f00', al: 'middle' }),
-      ...[0, 1, 2, 3].flatMap(i => [G('gl' + i, 'circle-check', 60, 220 + i * 126, 50, PAL[0]), T('l' + i, 134, 224 + i * 126, 380, 40, 'Merkmal', 22), G('gr' + i, 'circle-check', 622, 220 + i * 126, 50, PAL[5]), T('r' + i, 696, 224 + i * 126, 380, 40, 'Merkmal', 22)])], { page: 'quer', col: '#ffffff' }) }
+      ...[0, 1, 2, 3].flatMap(i => [G('gl' + i, 'circle-check', 60, 220 + i * 126, 50, PAL[0]), T('l' + i, 134, 224 + i * 126, 380, 40, 'Merkmal', 22), G('gr' + i, 'circle-check', 622, 220 + i * 126, 50, PAL[5]), T('r' + i, 696, 224 + i * 126, 380, 40, 'Merkmal', 22)])], { page: 'quer', col: '#ffffff' }) },
+    { name: 'Umfrage auswerten', info: 'Frage, Diagramme und die wichtigsten Ergebnisse', f: () => board('info', [
+      F('h', 'rechteck', 0, 0, 794, 160, '', { fill: '#1f4fa6', stroke: 'none' }), G('hg', 'users', 46, 44, 72, '#ffffff'), T('t', 146, 32, 600, 60, 'Unsere Umfrage', 38, { tc: '#ffffff' }), T('f', 146, 100, 600, 34, 'Welche Frage haben wir gestellt?', 20, { tc: '#e3edff' }),
+      ...[['users', 'So viele haben mitgemacht:'], ['calendar', 'Dann haben wir gefragt:']].flatMap(([i, t], n) => [F('r' + n, 'rund', 46 + n * 360, 186, 342, 76, '', { fill: '#e3edff', stroke: 'none' }), G('rg' + n, i, 60 + n * 360, 202, 42, '#1f4fa6'), T('rt' + n, 114 + n * 360, 210, 266, 28, t, 16)]),
+      { id: 'c1', t: 'h', kind: 'balken', x: 46, y: 286, w: 702, h: 300, text: 'So wurde geantwortet', data: ['Antwort A', 'Antwort B', 'Antwort C', 'Antwort D'].map((l, i) => ({ l, w: [9, 6, 5, 3][i], c: PAL[[0, 2, 5, 7][i]] })), z: 900 },
+      { id: 'c2', t: 'h', kind: 'kreis', x: 46, y: 612, w: 702, h: 190, text: 'Anteile', data: ['Antwort A', 'Antwort B', 'Antwort C', 'Antwort D'].map((l, i) => ({ l, w: [9, 6, 5, 3][i], c: PAL[[0, 2, 5, 7][i]] })), z: 901 },
+      F('e', 'rund', 46, 826, 702, 246, '', { fill: '#fff6c9', stroke: 'none' }), T('et', 72, 840, 640, 40, 'Das haben wir herausgefunden', 24), ...[0, 1, 2].flatMap(i => [F('n' + i, 'kreis', 72, 892 + i * 57, 44, 44, String(i + 1), { fill: '#f29d12', stroke: 'none', fs: 18 }), T('x' + i, 132, 898 + i * 57, 590, 30, ['Die meisten ...', 'Am wenigsten ...', 'Überrascht hat uns, dass ...'][i], 18)])], { page: 'hoch', col: '#ffffff' }) }
   ]
 };
+/* Gruppen für die Auswahl: Name der Vorlage -> Zweck */
+const ZWECK = {
+  'Grundformen': ['Leer', 'Klassisch', 'Baum', 'Zeitstrahl', 'Fischgrät', 'Flussdiagramm', 'Kreislauf'],
+  'Ideen und Meinungen': ['Ideen sammeln', 'Platzdeckchen', 'Platzdeckchen für 3', 'Platzdeckchen für 5', 'Pro und Kontra', 'Klassenrat', 'Rückblick'],
+  'Vergleichen': ['Venn mit 2 Kreisen', 'Venn mit 3 Kreisen', 'Vergleichstabelle', 'Vergleich'],
+  'Sprache': ['Buch vorstellen', 'W-Fragen', 'Geschichte planen', 'Wortfeld', 'Wortfamilie', 'Spannungsbogen'],
+  'Forschen und Natur': ['Sachthema erforschen', 'Tier erforschen', 'Stammbaum', 'Ursache und Folge', 'Nahrungskette', 'Nahrungsnetz', 'Vorwissen', 'Experiment', 'Steckbrief', 'Zahlen und Fakten', 'Umfrage auswerten'],
+  'Planen': ['Vortrag planen', 'Lernplan', 'Aufgaben planen', 'Projekt planen', 'Schritt für Schritt']
+};
+const zweckVon = n => Object.keys(ZWECK).find(k => ZWECK[k].includes(n)) || 'Grundformen';
 const BEREICHE = {
   mind: { name: 'Mindmap', info: 'Gedanken ordnen, von der Mitte aus', col: '#1f4fa6', neu: 'Meine Mindmap' },
   dia: { name: 'Diagramm', info: 'Abläufe, Vergleiche und Kreisläufe', col: '#16935f', neu: 'Mein Diagramm' },

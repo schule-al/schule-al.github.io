@@ -37,6 +37,7 @@
 
 <main id="heim">
   <div class="wrap">
+    <section id="weiter" class="hidden"></section>
     <section class="wie">
       <h1>Wie möchtest du arbeiten?</h1>
       <div class="arten" role="group" aria-label="Arbeitsweise">
@@ -51,7 +52,7 @@
         <p id="reinMsg" role="status"></p>
       </form>
     </section>
-    <section id="wasSec"><div class="mkopf"><h2>Was möchtest du machen?</h2><button class="kn" id="bTut" data-h="Kurz lernen|In fünf kleinen Schritten baust du deine erste Mindmap.">[[graduation-cap]] Neu hier? In 5 Schritten lernen</button></div><div class="karten" id="karten"></div></section>
+    <section id="wasSec"><div class="mkopf"><h2>Was möchtest du machen?</h2><button class="kn" id="bTut" data-h="Kurz lernen|Zu jedem Bereich gibt es eine Einführung in fünf kleinen Schritten.">[[graduation-cap]] Neu hier? In 5 Schritten lernen</button></div><div class="karten" id="karten"></div></section>
     <section id="meineSec"><div class="mkopf"><h2>Meine Projekte</h2><button class="kn" id="bDatei" data-h="Datei öffnen|Öffnet ein Projekt, das als Datei gespeichert wurde (.almap).">[[folder-open]] Datei öffnen</button></div><div class="projekte" id="projekte"></div></section>
   </div>
 </main>
@@ -65,6 +66,8 @@
     <div id="zeiger"></div>
     <textarea id="ed" class="hidden" spellcheck="true" lang="de-CH"></textarea>
     <div id="ctx" class="hidden" role="toolbar" aria-label="Auswahl bearbeiten"></div>
+    <div id="netz" class="hidden" role="status"></div>
+    <svg id="karte" class="hidden" aria-label="Übersichtskarte"></svg>
     <div id="voteBar" class="hidden"></div>
     <div id="stillBar" class="hidden"></div>
     <div id="werBar" class="hidden"></div>

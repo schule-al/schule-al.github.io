@@ -1,6 +1,6 @@
 'use strict';
 /* AL-Mindmap – Kern: Hilfsfunktionen, Dokument, Rückgängig, Speichern, gemeinsamer Raum */
-const VERSION = '0.2';
+const VERSION = '0.4';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rnd = n => { const A = 'abcdefghijkmnpqrstuvwxyz23456789', b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map(x => A[x % 32]).join(''); };
